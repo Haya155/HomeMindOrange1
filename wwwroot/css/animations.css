@@ -1,0 +1,20 @@
+/* Fade-up animation for the individual-user pages (added by js/animations.js).
+   Uses a keyframe animation so each page's own hover effects keep working. */
+.reveal { opacity: 0; }
+.reveal.show { opacity: 1; animation: reveal-up .6s ease backwards; }
+
+@keyframes reveal-up {
+    from { opacity: 0; transform: translateY(22px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal.show { animation: none; }
+}
+
+/* Page change fade for pages without the app shell (services, policies) */
+body:not(.app-page) { transition: opacity .18s ease; }
+body:not(.app-page).leaving { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    body:not(.app-page) { transition: none; }
+}

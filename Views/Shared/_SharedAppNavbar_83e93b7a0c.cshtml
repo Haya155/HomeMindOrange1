@@ -1,0 +1,43 @@
+<header class="app-nav">
+<div class="app-nav-inner">
+<a aria-label="HOMEmind" class="app-logo" href="~/dashboard">
+<span class="app-logo-icon"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span>
+<span class="app-logo-text">HOME<span>mind</span></span>
+</a>
+<nav aria-label="Main navigation" class="app-links">
+<a class="app-link" href="~/dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="app-link" href="~/my-devices"><i aria-hidden="true" class="bi bi-cpu"></i><span>My Devices</span></a>
+<a class="app-link" href="~/services-history"><i aria-hidden="true" class="bi bi-tools"></i><span>Services</span></a>
+<a class="app-link" href="~/my-technicians"><i aria-hidden="true" class="bi bi-person-badge"></i><span>Technicians</span></a>
+<a aria-current="page" class="app-link active" href="~/ai-assistant"><i aria-hidden="true" class="bi bi-stars"></i><span>AI Assistant</span></a>
+<div class="app-drop">
+<button class="app-link" type="button"><i aria-hidden="true" class="bi bi-grid"></i><span>Manage</span><i aria-hidden="true" class="bi bi-chevron-down caret"></i></button>
+<div class="app-drop-menu">
+<a href="~/live-dispatch"><i aria-hidden="true" class="bi bi-broadcast"></i>Live Service</a>
+<a href="~/management/maintenance-history"><i aria-hidden="true" class="bi bi-clock-history"></i>Maintenance History</a>
+<a href="~/management/warranty"><i aria-hidden="true" class="bi bi-shield-check"></i>Warranty Center</a>
+<a href="~/management/repair-replace"><i aria-hidden="true" class="bi bi-arrow-left-right"></i>Repair vs Replace</a>
+</div>
+</div>
+</nav>
+<div class="app-actions">
+<a class="app-cta" href="~/live-dispatch"><i aria-hidden="true" class="bi bi-tools"></i><span>Request Service</span></a>
+<a aria-label="Notifications" class="app-bell" href="~/notifications"><i aria-hidden="true" class="bi bi-bell"></i><span class="dot"></span></a>
+<div class="app-drop">
+<button aria-label="Account menu" class="app-avatar-btn" type="button">
+<partial name="~/Views/Shared/_UserAvatar.cshtml" />
+<span class="app-user-copy"><strong>Haya Ahmad</strong><small>Home Owner</small></span>
+<i aria-hidden="true" class="bi bi-chevron-down app-user-chevron"></i>
+</button>
+<div class="app-drop-menu right">
+<div class="app-menu-head"><strong>Haya Ahmad</strong><small>Home Owner</small></div>
+
+<a href="~/profile"><i aria-hidden="true" class="bi bi-person"></i>My Profile</a>
+<a href="~/notifications"><i aria-hidden="true" class="bi bi-bell"></i>Notifications</a>
+<hr/>
+<a class="danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i>Log out</a>
+</div>
+</div>
+</div>
+</div>
+</header>

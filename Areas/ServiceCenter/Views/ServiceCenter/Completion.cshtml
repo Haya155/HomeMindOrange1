@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Complete Warranty Service | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-technician";
+}
+
+@section Head {
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/><link href="~/css/workspace.css" rel="stylesheet"/><link href="~/css/app-shell.css" rel="stylesheet"/>  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout"><partial name="~/Views/Shared/_SharedAppNavbar_453547ba1a.cshtml" /><main class="main-content"><div class="page-stack"><section class="center-note"><i class="bi bi-shield-check"></i><div><strong>Warranty service</strong> · Record the work result and test the device after maintenance.</div></section><article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">SERVICE REPORT</p><h2>Complete warranty service</h2></div></div><form action="~/service-center-requests" class="form-grid" id="centerCompletionForm"><div><label for="centerRequest">Request ID</label><input id="centerRequest" readonly="" value="HM-212"/></div><div><label for="centerDevice">Device</label><input id="centerDevice" readonly="" value="LG Washing Machine"/></div><div class="full"><label for="centerFault">Problem found</label><input id="centerFault" placeholder="Describe the issue found" required=""/></div><div class="full"><label for="centerWork">Work completed</label><textarea id="centerWork" placeholder="Describe the repair and checks completed" required="" rows="4"></textarea></div><div class="full"><label for="centerParts">Parts replaced (if any)</label><input id="centerParts" placeholder="Enter replaced parts or leave empty"/></div><div class="full"><label><input required="" type="checkbox"/> I tested the device after maintenance and recorded the result.</label></div><div class="full"><button class="btn-primary-custom" type="submit"><i class="bi bi-check-circle"></i> Save service result</button></div></form></article></div></main></div>
+
+@section Scripts {
+<script>const q=new URLSearchParams(location.search);const b=q.get("brand");const d=q.get("device");const r=q.get("request");const c=q.get("center");const origin=q.get("origin")||"individual";if(b){document.getElementById("centerDevice").value=b+" "+d;document.getElementById("centerRequest").value=r||"HM-212";document.getElementById("centerCompletionForm").action="/service-center-requests?source="+encodeURIComponent(origin)+"&center="+encodeURIComponent(c||"")+"&brand="+encodeURIComponent(b)+"&device="+encodeURIComponent(d||"")+"&request="+encodeURIComponent(r||"");}</script><script src="~/js/service-center-completion.js"></script><script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

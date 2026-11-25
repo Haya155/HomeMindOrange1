@@ -1,0 +1,19 @@
+﻿
+namespace HomeMindOrange1.Models;
+
+public class ServiceCenter
+{
+    public int ServiceCenterId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Address { get; set; }
+    public string? PhoneNumber { get; set; }
+
+    public string UserId { get; set; } = string.Empty;
+    public ApplicationUser User { get; set; } = null!;
+
+    public ICollection<Technician> Technicians { get; set; }
+        = new List<Technician>();
+
+    public ICollection<ServiceCenterBrand> Brands { get; set; }
+        = new List<ServiceCenterBrand>();
+}

@@ -1,0 +1,591 @@
+@{
+    ViewData["Title"] = "Notifications | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="~/css/notifications.css">
+    <link rel="stylesheet" href="~/css/animations.css">
+    <link rel="stylesheet" href="~/css/app-shell.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout">
+
+    <!-- ================= NAVBAR ================= -->
+<partial name="~/Views/Shared/_SharedAppNavbar_d2ec0f8745.cshtml" />
+
+<!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+        <!-- ================= PAGE HEADER ================= -->
+
+        <div class="page-header">
+
+            <div>
+
+                <p class="page-label">
+                    UPDATES & ALERTS
+                </p>
+
+                <h1>Notifications</h1>
+
+                <p class="page-description">
+                    Stay updated with your devices, maintenance reminders,
+                    service requests, warranties, and important account activity.
+                </p>
+
+            </div>
+
+
+            <input type="checkbox" id="markRead" class="visually-hidden">
+            <label for="markRead" class="mark-read-button">
+                <i class="bi bi-check2-all" aria-hidden="true"></i>
+                Mark all as read
+            </label>
+
+        </div>
+
+
+        <!-- ================= NOTIFICATION SUMMARY ================= -->
+
+        <section class="notification-summary">
+
+            <div class="summary-item">
+
+                <div class="summary-icon unread-icon">
+                    <i class="bi bi-envelope-fill" aria-hidden="true"></i>
+                </div>
+
+                <div>
+                    <span>Unread</span>
+                    <strong data-count="4">4</strong>
+                </div>
+
+            </div>
+
+
+            <div class="summary-item">
+
+                <div class="summary-icon service-icon">
+                    <i class="bi bi-tools" aria-hidden="true"></i>
+                </div>
+
+                <div>
+                    <span>Service Updates</span>
+                    <strong data-count="3">3</strong>
+                </div>
+
+            </div>
+
+
+            <div class="summary-item">
+
+                <div class="summary-icon warranty-icon">
+                    <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+                </div>
+
+                <div>
+                    <span>Warranty Alerts</span>
+                    <strong data-count="1">1</strong>
+                </div>
+
+            </div>
+
+
+            <div class="summary-item">
+
+                <div class="summary-icon reminder-icon">
+                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                </div>
+
+                <div>
+                    <span>Reminders</span>
+                    <strong data-count="2">2</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= NOTIFICATIONS ================= -->
+
+        <section class="notifications-section">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <p class="section-label">
+                        RECENT ACTIVITY
+                    </p>
+
+                    <h2>All Notifications</h2>
+
+                </div>
+
+                <span class="notification-count">
+                    7 notifications
+                </span>
+
+            </div>
+
+
+            <div class="notifications-list">
+
+
+                <!-- ================= NOTIFICATION 1 ================= -->
+
+                <article class="notification-card unread">
+
+                    <div class="notification-icon service-notification">
+                        <i class="bi bi-receipt" aria-hidden="true"></i>
+                    </div>
+
+                    <div class="notification-content">
+
+                        <div class="notification-title-row">
+
+                            <h3>Invoice Ready</h3>
+
+                            <span class="unread-dot"></span>
+
+                        </div>
+
+                        <p>
+                            Omar Saleh finished your Water Heater repair and sent the
+                            invoice: 40.00 JOD. Confirm the work and pay the technician directly (cash or CliQ).
+                        </p>
+
+                        <div class="notification-meta">
+
+                            <span>
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                10 minutes ago
+                            </span>
+
+                            <span>
+                                <i class="bi bi-credit-card" aria-hidden="true"></i>
+                                Payment
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <a href="~/invoice-payment" class="notification-action">
+                        Review & Pay
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                </article>
+
+                <article class="notification-card unread">
+
+                    <div class="notification-icon service-notification">
+                        <i class="bi bi-person-check-fill" aria-hidden="true"></i>
+                    </div>
+
+
+                    <div class="notification-content">
+
+                        <div class="notification-title-row">
+
+                            <h3>Estimate Ready</h3>
+
+                            <span class="unread-dot"></span>
+
+                        </div>
+
+                        <p>
+                            Ahmad Khalil inspected your Air Conditioner and sent an estimate of 35.00 JOD. Approve it before the work starts. It is valid for 48 hours.
+                        </p>
+
+                        <div class="notification-meta">
+
+                            <span>
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                15 minutes ago
+                            </span>
+
+                            <span>
+                                <i class="bi bi-tools" aria-hidden="true"></i>
+                                Service Request
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <a href="~/live-dispatch" class="notification-action">
+                        View Service
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                </article>
+
+
+                <!-- ================= NOTIFICATION 2 ================= -->
+
+                <article class="notification-card unread">
+
+                    <div class="notification-icon warranty-notification">
+                        <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+                    </div>
+
+
+                    <div class="notification-content">
+
+                        <div class="notification-title-row">
+
+                            <h3>Warranty Expiring Soon</h3>
+
+                            <span class="unread-dot"></span>
+
+                        </div>
+
+                        <p>
+                            Your LG Refrigerator warranty will expire
+                            in 23 days. Check your warranty coverage.
+                        </p>
+
+                        <div class="notification-meta">
+
+                            <span>
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                2 hours ago
+                            </span>
+
+                            <span>
+                                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                                Warranty
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <a href="~/management/warranty" class="notification-action">
+                        View Warranty
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                </article>
+
+
+                <!-- ================= NOTIFICATION 3 ================= -->
+
+                <article class="notification-card unread">
+
+                    <div class="notification-icon maintenance-notification">
+                        <i class="bi bi-calendar-check-fill" aria-hidden="true"></i>
+                    </div>
+
+
+                    <div class="notification-content">
+
+                        <div class="notification-title-row">
+
+                            <h3>Maintenance Reminder</h3>
+
+                            <span class="unread-dot"></span>
+
+                        </div>
+
+                        <p>
+                            Your Washing Machine is due for maintenance.
+                            Schedule a service to keep it running efficiently.
+                        </p>
+
+                        <div class="notification-meta">
+
+                            <span>
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                Yesterday
+                            </span>
+
+                            <span>
+                                <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                                Maintenance
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <a href="~/live-dispatch" class="notification-action">
+                        Schedule Service
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                </article>
+
+
+                <!-- ================= NOTIFICATION 4 ================= -->
+
+                <article class="notification-card">
+
+                    <div class="notification-icon completed-notification">
+                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    </div>
+
+
+                    <div class="notification-content">
+
+                        <div class="notification-title-row">
+
+                            <h3>Service Completed</h3>
+
+                        </div>
+
+                        <p>
+                            Your Water Heater repair was successfully completed.
+                            The service cost was 40 JOD.
+                        </p>
+
+                        <div class="notification-meta">
+
+                            <span>
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                Sep 28, 2026
+                            </span>
+
+                            <span>
+                                <i class="bi bi-receipt" aria-hidden="true"></i>
+                                40 JOD
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <a href="~/management/maintenance-history" class="notification-action">
+                        View History
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                </article>
+
+
+                <!-- ================= NOTIFICATION 5 ================= -->
+
+                <article class="notification-card">
+
+                    <div class="notification-icon service-notification">
+                        <i class="bi bi-broadcast-pin" aria-hidden="true"></i>
+                    </div>
+
+
+                    <div class="notification-content">
+
+                        <div class="notification-title-row">
+
+                            <h3>Service Request Received</h3>
+
+                        </div>
+
+                        <p>
+                            Your refrigerator repair request is ready. Choose an available technician to continue.
+                        </p>
+
+                        <div class="notification-meta">
+
+                            <span>
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                Oct 6, 2026
+                            </span>
+
+                            <span>
+                                <i class="bi bi-person-workspace" aria-hidden="true"></i>
+                                Technician Selection
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <a href="~/services-history" class="notification-action">
+                        View Request
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                </article>
+
+
+                <!-- ================= NOTIFICATION 6 ================= -->
+
+                <article class="notification-card">
+
+                    <div class="notification-icon reminder-notification">
+                        <i class="bi bi-calendar-event-fill" aria-hidden="true"></i>
+                    </div>
+
+
+                    <div class="notification-content">
+
+                        <div class="notification-title-row">
+
+                            <h3>Upcoming Maintenance</h3>
+
+                        </div>
+
+                        <p>
+                            Your Air Conditioner is scheduled for its next
+                            recommended maintenance on December 28, 2026.
+                        </p>
+
+                        <div class="notification-meta">
+
+                            <span>
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                Oct 4, 2026
+                            </span>
+
+                            <span>
+                                <i class="bi bi-calendar3" aria-hidden="true"></i>
+                                Upcoming
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <a href="~/management/maintenance-history" class="notification-action">
+                        View Schedule
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                </article>
+
+
+                <!-- ================= NOTIFICATION 7 ================= -->
+
+                <article class="notification-card">
+
+                    <div class="notification-icon device-notification">
+                        <i class="bi bi-cpu-fill" aria-hidden="true"></i>
+                    </div>
+
+
+                    <div class="notification-content">
+
+                        <div class="notification-title-row">
+
+                            <h3>Device Added Successfully</h3>
+
+                        </div>
+
+                        <p>
+                            Your Ariston Water Heater has been added to
+                            your HOMEmind device list.
+                        </p>
+
+                        <div class="notification-meta">
+
+                            <span>
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                Oct 3, 2026
+                            </span>
+
+                            <span>
+                                <i class="bi bi-cpu" aria-hidden="true"></i>
+                                My Devices
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <a href="~/my-devices" class="notification-action">
+                        View Devices
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                </article>
+
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= NOTIFICATION INFO ================= -->
+
+        <section class="notification-info">
+
+            <div class="info-icon">
+                <i class="bi bi-bell" aria-hidden="true"></i>
+            </div>
+
+            <div>
+
+                <h3>Stay informed</h3>
+
+                <p>
+                    HOMEmind will notify you about important maintenance dates,
+                    warranty expiration, service updates, and technician activity.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" />
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="app-tabbar" aria-label="Quick navigation">
+    <a class="tab" href="~/dashboard"><i class="bi bi-house" aria-hidden="true"></i><span>Home</span></a>
+    <a class="tab" href="~/my-devices"><i class="bi bi-cpu" aria-hidden="true"></i><span>Devices</span></a>
+    <a class="tab tab-main" href="~/ai-assistant"><span class="tab-main-icon"><i class="bi bi-stars" aria-hidden="true"></i></span><span>AI</span></a>
+    <a class="tab" href="~/services-history"><i class="bi bi-tools" aria-hidden="true"></i><span>Services</span></a>
+    <label class="tab active" for="more-toggle"><i class="bi bi-grid" aria-hidden="true"></i><span>More</span></label>
+</nav>
+
+<input type="checkbox" id="more-toggle" class="more-toggle" aria-label="Open more menu">
+<label for="more-toggle" class="more-overlay" aria-label="Close menu"></label>
+<div class="more-sheet">
+    <div class="more-handle"></div>
+    <p class="more-title">More</p>
+    <div class="more-grid">
+        <a class="more-item" href="~/my-technicians"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Technicians</span></a>
+        <a class="more-item" href="~/live-dispatch"><i class="bi bi-broadcast" aria-hidden="true"></i><span>Request Service</span></a>
+        <a class="more-item" href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span></a>
+        <a class="more-item" href="~/management/maintenance-history"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Maintenance History</span></a>
+        <a class="more-item" href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Warranty Center</span></a>
+        <a class="more-item" href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Repair vs Replace</span></a>
+        <a class="more-item" href="~/profile"><i class="bi bi-person" aria-hidden="true"></i><span>My Profile</span></a>
+        <a class="more-item danger" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Log out</span></a>
+    </div>
+</div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/animations.js"></script>
+<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

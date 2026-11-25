@@ -1,0 +1,46 @@
+<header class="app-nav">
+    <div class="app-nav-inner">
+        <a class="app-logo" href="~/dashboard" aria-label="HOMEmind">
+            <span class="app-logo-icon"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span>
+            <span class="app-logo-text">HOME<span>mind</span></span>
+        </a>
+
+        <nav class="app-links" aria-label="Main navigation">
+            <a class="app-link" href="~/dashboard"><i class="bi bi-house" aria-hidden="true"></i><span>Home</span></a>
+            <a class="app-link" href="~/my-devices"><i class="bi bi-cpu" aria-hidden="true"></i><span>My Devices</span></a>
+            <a class="app-link" href="~/services-history"><i class="bi bi-tools" aria-hidden="true"></i><span>Services</span></a>
+            <a class="app-link" href="~/my-technicians"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Technicians</span></a>
+            <a class="app-link" href="~/ai-assistant"><i class="bi bi-stars" aria-hidden="true"></i><span>AI Assistant</span></a>
+            <div class="app-drop">
+                <button class="app-link active" type="button"><i class="bi bi-grid" aria-hidden="true"></i><span>Manage</span><i class="bi bi-chevron-down caret" aria-hidden="true"></i></button>
+                <div class="app-drop-menu">
+                    <a href="~/live-dispatch"><i class="bi bi-broadcast" aria-hidden="true"></i>Live Service</a>
+                    <a class="active" href="~/management/maintenance-history"><i class="bi bi-clock-history" aria-hidden="true"></i>Maintenance History</a>
+                    <a href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i>Warranty Center</a>
+                    <a href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Repair vs Replace</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="app-actions">
+            <a class="app-cta" href="~/live-dispatch"><i class="bi bi-tools" aria-hidden="true"></i><span>Request Service</span></a>
+            <a class="app-bell" href="~/notifications" aria-label="Notifications"><i class="bi bi-bell" aria-hidden="true"></i><span class="dot"></span></a>
+            <div class="app-drop">
+                <button class="app-avatar-btn" type="button" aria-label="Account menu">
+                    <partial name="~/Views/Shared/_UserAvatar.cshtml" />
+                    <span class="app-user-copy"><strong>Haya Ahmad</strong><small>Home Owner</small></span>
+                    <i class="bi bi-chevron-down app-user-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="app-drop-menu right">
+<div class="app-menu-head"><strong>Haya Ahmad</strong><small>Home Owner</small></div>
+
+                    <a href="~/profile"><i class="bi bi-person" aria-hidden="true"></i>My Profile</a>
+                    
+                    <a href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i>Notifications</a>
+                    <hr>
+                    <a class="danger" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i>Log out</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

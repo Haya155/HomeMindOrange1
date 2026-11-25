@@ -1,0 +1,129 @@
+@{
+    ViewData["Title"] = "Services | HOMEmind";
+    ViewData["BodyClass"] = "hm-services-page";
+}
+
+@section Head {
+<meta name="description" content="Explore HOMEmind equipment management, AI support, warranty, and maintenance services.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="~/css/services.css">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+  <nav class="navbar navbar-expand-xl hm-navbar">
+    <div class="container">
+      <a class="navbar-brand hm-brand" href="~/home"><span class="hm-brand-icon"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span><span>HOME<span class="hm-brand-accent">mind</span></span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#hmNav" aria-label="Toggle navigation"><i class="bi bi-list"></i></button>
+      <div class="collapse navbar-collapse" id="hmNav">
+        <div class="navbar-nav mx-auto">
+          <a class="nav-link" href="~/home">Home</a>
+          <a class="nav-link active" href="~/services">Services</a>
+          <a class="nav-link" href="~/home#how-it-works">How it works</a>
+          <a class="nav-link" href="~/company-plans">For companies</a>
+        </div>
+        <div class="hm-nav-actions"><a class="hm-login" href="~/login">Log in</a><a class="hm-button hm-button-primary" href="~/login?signup=true">Get started</a></div>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="services-hero">
+      <div class="container">
+        <p class="hm-eyebrow"><span></span> HOMEmind SERVICES</p>
+        <h1>Everything your equipment needs.</h1>
+        <p>Open a service, or view its details first.</p>
+      </div>
+    </section>
+
+    <section class="services-list" id="services-list">
+      <div class="container">
+        <div class="services-grid">
+          <article class="service-card" data-service="device-management">
+            <div class="service-card-top"><span class="service-icon"><i class="bi bi-cpu"></i></span><span class="service-number">01</span></div>
+            <h2><a class="service-card-link" href="~/login?serviceKey=device-management" data-service-go="device-management">Device Management</a></h2>
+            <p>Keep device details, locations, and documents together.</p>
+            <button class="service-view-button" type="button" data-service-open="device-management">View details <i class="bi bi-arrow-up-right"></i></button>
+          </article>
+          <article class="service-card" data-service="ai-troubleshooting">
+            <div class="service-card-top"><span class="service-icon"><i class="bi bi-robot"></i></span><span class="service-number">02</span></div>
+            <h2><a class="service-card-link" href="~/login?serviceKey=ai-troubleshooting" data-service-go="ai-troubleshooting">AI Troubleshooting</a></h2>
+            <p>Describe a problem and explore possible causes with AI.</p>
+            <button class="service-view-button" type="button" data-service-open="ai-troubleshooting">View details <i class="bi bi-arrow-up-right"></i></button>
+          </article>
+          <article class="service-card" data-service="technician-services">
+            <div class="service-card-top"><span class="service-icon"><i class="bi bi-tools"></i></span><span class="service-number">03</span></div>
+            <h2><a class="service-card-link" href="~/login?serviceKey=technician-services" data-service-go="technician-services">Technician Services</a></h2>
+            <p>Request professional help and follow the repair.</p>
+            <button class="service-view-button" type="button" data-service-open="technician-services">View details <i class="bi bi-arrow-up-right"></i></button>
+          </article>
+          <article class="service-card" data-service="maintenance-tracking">
+            <div class="service-card-top"><span class="service-icon"><i class="bi bi-calendar2-check"></i></span><span class="service-number">04</span></div>
+            <h2><a class="service-card-link" href="~/login?serviceKey=maintenance-tracking" data-service-go="maintenance-tracking">Maintenance Tracking</a></h2>
+            <p>See upcoming maintenance and active service requests.</p>
+            <button class="service-view-button" type="button" data-service-open="maintenance-tracking">View details <i class="bi bi-arrow-up-right"></i></button>
+          </article>
+          <article class="service-card" data-service="warranty-reminders">
+            <div class="service-card-top"><span class="service-icon"><i class="bi bi-shield-check"></i></span><span class="service-number">05</span></div>
+            <h2><a class="service-card-link" href="~/login?serviceKey=warranty-reminders" data-service-go="warranty-reminders">Warranty & Reminders</a></h2>
+            <p>Track warranty dates and upcoming maintenance.</p>
+            <button class="service-view-button" type="button" data-service-open="warranty-reminders">View details <i class="bi bi-arrow-up-right"></i></button>
+          </article>
+          <article class="service-card" data-service="repair-vs-replace">
+            <div class="service-card-top"><span class="service-icon"><i class="bi bi-arrow-left-right"></i></span><span class="service-number">06</span></div>
+            <h2><a class="service-card-link" href="~/login?serviceKey=repair-vs-replace" data-service-go="repair-vs-replace">Repair vs. Replace</a></h2>
+            <p>Compare repair estimates with replacement value.</p>
+            <button class="service-view-button" type="button" data-service-open="repair-vs-replace">View details <i class="bi bi-arrow-up-right"></i></button>
+          </article>
+          <article class="service-card" data-service="maintenance-history">
+            <div class="service-card-top"><span class="service-icon"><i class="bi bi-clock-history"></i></span><span class="service-number">07</span></div>
+            <h2><a class="service-card-link" href="~/login?serviceKey=maintenance-history" data-service-go="maintenance-history">Maintenance History</a></h2>
+            <p>Review previous repairs, parts, and service results.</p>
+            <button class="service-view-button" type="button" data-service-open="maintenance-history">View details <i class="bi bi-arrow-up-right"></i></button>
+          </article>
+          <article class="service-card" data-service="company-management">
+            <div class="service-card-top"><span class="service-icon"><i class="bi bi-buildings"></i></span><span class="service-number">08</span></div>
+            <h2><a class="service-card-link" href="~/login?serviceKey=company-management" data-service-go="company-management">Organization Management</a></h2>
+            <p>Manage equipment and maintenance across multiple sites.</p>
+            <button class="service-view-button" type="button" data-service-open="company-management">View details <i class="bi bi-arrow-up-right"></i></button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="service-route-section">
+      <div class="container">
+        <div class="service-route-card">
+          <span class="service-route-icon"><i class="bi bi-shield-check"></i></span>
+          <div><h2>Device still under warranty?</h2><p>Start with the brand’s authorized agent. Otherwise, request an independent technician.</p></div>
+          <a href="~/login?signup=true" class="hm-button hm-button-light">Get started <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <partial name="~/Views/Shared/_SharedServicesFooter_a02862f5bd.cshtml" />
+
+  <div class="modal fade" id="serviceDetailModal" tabindex="-1" aria-labelledby="serviceModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content hm-service-modal">
+        <div class="modal-header"><div class="hm-modal-heading"><span class="service-icon" id="serviceModalIcon"><i class="bi bi-stars"></i></span><div><p class="hm-modal-label">SERVICE DETAILS</p><h2 class="modal-title" id="serviceModalTitle">Service</h2></div></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body"><p id="serviceModalIntro" class="hm-modal-intro"></p><ul id="serviceModalFeatures" class="hm-modal-features"></ul><p id="serviceModalNote" class="hm-modal-note"></p></div>
+        <div class="modal-footer"><button type="button" class="hm-modal-cancel" data-bs-dismiss="modal">Close</button><button type="button" class="hm-button hm-button-primary" id="serviceModalContinue">Use this service <i class="bi bi-arrow-right"></i></button></div>
+      </div>
+    </div>
+  </div>
+
+@section Scripts {
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="~/js/services-catalog.js"></script>
+  <script src="~/js/demo-auth.js"></script>
+<script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

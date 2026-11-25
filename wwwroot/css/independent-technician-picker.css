@@ -1,0 +1,97 @@
+/* Independent technician picker: shares the provider-card design used across HOMEmind. */
+.independent-technician-picker {
+  margin: 22px 0 18px;
+  padding: 24px;
+  border: 1px solid #DCE8EE;
+  border-radius: 18px;
+  background: #FFFFFF;
+}
+.independent-technician-picker[hidden] { display: none !important; }
+.technician-picker-heading { margin-bottom: 18px; }
+.technician-picker-heading .page-label { margin-bottom: 7px; }
+.technician-picker-heading h3 {
+  margin: 0 0 6px;
+  color: #123B5D;
+  font-size: 20px;
+  font-weight: 750;
+}
+.technician-picker-heading p:last-child {
+  margin: 0;
+  color: #64748B;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.technician-picker-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.technician-picker-steps li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  background: #F8FAFC;
+  color: #718096;
+  font-size: 12px;
+}
+.technician-picker-steps li.active {
+  border-color: #B8DDD7;
+  background: #F0F9F7;
+  color: #123B5D;
+}
+.technician-picker-steps li span {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  border-radius: 50%;
+  background: #E7EEF3;
+  color: #52677A;
+  font-size: 11px;
+  font-weight: 800;
+}
+.technician-picker-steps li.active span {
+  background: #2A9D8F;
+  color: #FFFFFF;
+}
+.technician-picker-steps strong { font-weight: 650; }
+.technician-provider-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.technician-provider-grid .provider-card { min-height: 245px; }
+.technician-provider-grid .provider-facts { gap: 8px; }
+.technician-provider-grid .provider-facts li { align-items: flex-start; }
+.technician-provider-grid .provider-facts strong { max-width: 65%; }
+.technician-provider-grid .provider-facts strong.provider-available { color: #15803D; }
+.technician-provider-grid .provider-facts strong.provider-busy { color: #B45309; }
+.provider-card-unavailable { opacity: .68; background: #F8FAFC; }
+.provider-card-unavailable .provider-select-disabled {
+  background: #E9EEF2;
+  border-color: #E9EEF2;
+  color: #718096;
+  cursor: not-allowed;
+}
+.technician-picker-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 15px 0 0;
+  color: #718096;
+  font-size: 12px;
+}
+.technician-picker-hint i { color: #2A9D8F; }
+@media (max-width: 900px) {
+  .technician-provider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .technician-picker-steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .independent-technician-picker { padding: 16px; }
+  .technician-provider-grid { grid-template-columns: 1fr; }
+  .technician-provider-grid .provider-card { min-height: 0; }
+}

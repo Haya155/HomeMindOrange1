@@ -1,0 +1,532 @@
+@model HomeMindOrange1.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Profile | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="~/css/profile.css">
+    <link rel="stylesheet" href="~/css/animations.css">
+    <link rel="stylesheet" href="~/css/app-shell.css">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout">
+
+
+<partial name="~/Views/Shared/_SharedAppNavbar_2d5247beb4.cshtml" />
+
+
+
+    <main class="main-content">
+
+
+        <div class="page-header">
+
+            <div>
+
+                <p class="page-label">ACCOUNT</p>
+
+                <h1>My Profile</h1>
+
+                <p class="page-description">
+                    Manage your personal information and account settings.
+                </p>
+
+            </div>
+
+            <a href="~/dashboard" class="back-button">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                Back to Dashboard
+            </a>
+
+        </div>
+
+        <section class="profile-overview">
+
+            <div class="profile-main">
+
+                <div class="profile-avatar">
+                    @if (!string.IsNullOrWhiteSpace(Model.ProfilePicturePath))
+                    {
+                        <img src="@Url.Content(Model.ProfilePicturePath)" alt="Profile picture" class="profile-avatar-image" />
+                    }
+                    else
+                    {
+                        @(string.Join("", (Model.FullName ?? "U").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x => char.ToUpperInvariant(x[0]))))
+                    }
+                </div>
+
+                <div class="profile-identity">
+
+                    <h2>@Model.FullName</h2>
+
+                    <p>
+                        <i class="bi bi-person" aria-hidden="true"></i>
+                        Home Owner
+                    </p>
+
+                    <span class="profile-status">
+                        <span></span>
+                        Active Account
+                    </span>
+
+                </div>
+
+            </div>
+
+            <a href="#editProfile" class="edit-profile-button">
+                <i class="bi bi-pencil" aria-hidden="true"></i>
+                Edit Profile
+            </a>
+
+        </section>
+
+
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success" role="status">@TempData["Success"]</div>
+        }
+
+        <section id="editProfile" class="profile-card mb-4">
+            <div class="card-header">
+                <div class="card-icon blue"><i class="bi bi-pencil-square" aria-hidden="true"></i></div>
+                <div><h3>Edit Personal Information</h3><p>Update your account details</p></div>
+            </div>
+            <form asp-area="Individual" asp-controller="Profile" asp-action="Profile" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                <div class="mb-3">
+                    <label for="fullName" class="form-label">Full Name</label>
+                    <input id="fullName" name="fullName" value="@Model.FullName" type="text" class="form-control" required maxlength="150" />
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input id="email" value="@Model.Email" type="email" class="form-control" readonly />
+                </div>
+                <div class="mb-3">
+                    <label for="phoneNumber" class="form-label">Phone Number</label>
+                    <input id="phoneNumber" name="phoneNumber" value="@Model.PhoneNumber" type="tel" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label for="city" class="form-label">City</label>
+
+                    <input id="city"
+                           type="text"
+                           name="city"
+                           value="@Model.City"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Enter your city" />
+                </div>
+                <div class="mb-3">
+                    <label for="profilePicture" class="form-label">Profile Picture (optional)</label>
+                    <input id="profilePicture" name="profilePicture" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+                    <small class="text-muted">JPG, PNG or WebP — maximum 2 MB. Without a picture, your initials will appear.</small>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.ProfilePicturePath))
+                {
+                    <div class="mb-3">
+                        <label class="form-check-label">
+                            <input type="checkbox" name="removePicture" value="true" class="form-check-input" />
+                            Remove current picture and show my initials
+                        </label>
+                    </div>
+                }
+                <button type="submit" class="edit-profile-button">Save Changes</button>
+            </form>
+        </section>
+
+        <!-- ================= PROFILE GRID ================= -->
+
+        <div class="profile-grid">
+
+            <!-- ================= PERSONAL INFORMATION ================= -->
+
+            <section class="profile-card">
+
+                <div class="card-header">
+
+                    <div class="card-icon blue">
+                        <i class="bi bi-person-vcard-fill" aria-hidden="true"></i>
+                    </div>
+
+                    <div>
+                        <h3>Personal Information</h3>
+                        <p>Your basic account information</p>
+                    </div>
+
+                </div>
+
+
+                <div class="information-grid">
+
+                    <div class="information-item">
+
+                        <span class="information-label">
+                            Full Name
+                        </span>
+
+                        <strong>
+                            @Model.FullName
+                        </strong>
+
+                    </div>
+
+
+                    <div class="information-item">
+
+                        <span class="information-label">
+                            Email Address
+                        </span>
+
+                        <strong>
+                            @Model.Email
+                        </strong>
+
+                    </div>
+
+
+                    <div class="information-item">
+
+                        <span class="information-label">
+                            Phone Number
+                        </span>
+
+                        <strong>
+                            @(Model.PhoneNumber ?? "Not provided")
+                        </strong>
+
+                    </div>
+
+
+                    <div class="information-item">
+
+                        <span class="information-label">
+                            Location
+                        </span>
+
+                        <strong>
+                            @(string.IsNullOrWhiteSpace(Model.City)
+                                ? "Not provided"
+                                : Model.City)
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= ACCOUNT INFORMATION ================= -->
+
+            <section class="profile-card">
+
+                <div class="card-header">
+
+                    <div class="card-icon teal">
+                        <i class="bi bi-person-check-fill" aria-hidden="true"></i>
+                    </div>
+
+                    <div>
+                        <h3>Account Information</h3>
+                        <p>Your HOMEmind account details</p>
+                    </div>
+
+                </div>
+
+
+                <div class="information-grid">
+
+                    <div class="information-item">
+
+                        <span class="information-label">
+                            Account Type
+                        </span>
+
+                        <strong>
+                            Home Owner
+                        </strong>
+
+                    </div>
+
+
+                    <div class="information-item">
+
+                        <span class="information-label">
+                            Account Status
+                        </span>
+
+                        <strong class="status-active">
+                            Active
+                        </strong>
+
+                    </div>
+
+
+                    <div class="information-item">
+
+                        <span class="information-label">
+                            Member Since
+                        </span>
+
+                        <strong>
+                            @(Model.CreatedAt?.ToString("MMMM yyyy") ?? "Not available")
+                        </strong>
+
+                    </div>
+
+
+                    <div class="information-item">
+
+                        <span class="information-label">
+                            Registered Devices
+                        </span>
+
+                        <strong>
+                            @ViewBag.DevicesCount Devices
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- ================= SECURITY ================= -->
+
+        <section class="profile-card security-card">
+
+            <div class="card-header">
+
+                <div class="card-icon orange">
+                    <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                </div>
+
+                <div>
+                    <h3>Security</h3>
+                    <p>Manage your account security</p>
+                </div>
+
+            </div>
+
+
+            <div class="security-row">
+
+                <div class="security-information">
+
+                    <div class="security-row-icon">
+                        <i class="bi bi-key-fill" aria-hidden="true"></i>
+                    </div>
+
+                    <div>
+
+                        <strong>Password</strong>
+
+                        <p>
+                            Your password is securely protected.
+                        </p>
+
+                    </div>
+
+                </div>
+
+               
+                <a href="#changePasswordForm" class="secondary-button">
+                    Change Password
+                </a>
+
+
+            </div>
+
+
+            <div class="security-row">
+
+                <div class="security-information">
+
+                    <div class="security-row-icon">
+                        <i class="bi bi-envelope-check-fill" aria-hidden="true"></i>
+                    </div>
+
+                    <div>
+
+                        <strong>Email Verification</strong>
+
+                        <p>
+                            @(Model.EmailConfirmed ? "Your email address is verified." : "Your email address is not verified yet.")
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <span class="verified-badge">
+                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    @(Model.EmailConfirmed ? "Verified" : "Not verified")
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <section id="changePasswordForm" class="profile-card mb-4">
+
+            <div class="card-header">
+                <div class="card-icon orange">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+
+                <div>
+                    <h3>Change Password</h3>
+                    <p>Update your account password securely</p>
+                </div>
+            </div>
+
+            @if (TempData["PasswordSuccess"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["PasswordSuccess"]
+                </div>
+            }
+
+            @if (TempData["PasswordError"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["PasswordError"]
+                </div>
+            }
+
+            <form asp-area="Individual" asp-controller="Profile"
+                  asp-action="ChangePassword"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label for="currentPassword" class="form-label">
+                        Current Password
+                    </label>
+
+                    <input id="currentPassword"
+                           type="password"
+                           name="currentPassword"
+                           class="form-control"
+                           autocomplete="current-password"
+                           required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="newPassword" class="form-label">
+                        New Password
+                    </label>
+
+                    <input id="newPassword"
+                           type="password"
+                           name="newPassword"
+                           class="form-control"
+                           autocomplete="new-password"
+                           required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="confirmPassword" class="form-label">
+                        Confirm New Password
+                    </label>
+
+                    <input id="confirmPassword"
+                           type="password"
+                           name="confirmPassword"
+                           class="form-control"
+                           autocomplete="new-password"
+                           required />
+                </div>
+
+                <button type="submit" class="edit-profile-button">
+                    Update Password
+                </button>
+
+            </form>
+        </section>
+
+        <!-- ================= ACCOUNT NOTE ================= -->
+
+        <section class="account-note">
+
+            <div class="account-note-icon">
+                <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+            </div>
+
+            <div>
+
+                <h3>Keep your information up to date</h3>
+
+                <p>
+                    Accurate contact information helps HOMEmind keep you
+                    informed about service requests, maintenance reminders,
+                    warranty alerts, and important account updates.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" />
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="app-tabbar" aria-label="Quick navigation">
+    <a class="tab" href="~/dashboard"><i class="bi bi-house" aria-hidden="true"></i><span>Home</span></a>
+    <a class="tab" href="~/my-devices"><i class="bi bi-cpu" aria-hidden="true"></i><span>Devices</span></a>
+    <a class="tab tab-main" href="~/ai-assistant"><span class="tab-main-icon"><i class="bi bi-stars" aria-hidden="true"></i></span><span>AI</span></a>
+    <a class="tab" href="~/services-history"><i class="bi bi-tools" aria-hidden="true"></i><span>Services</span></a>
+    <label class="tab active" for="more-toggle"><i class="bi bi-grid" aria-hidden="true"></i><span>More</span></label>
+</nav>
+
+<input type="checkbox" id="more-toggle" class="more-toggle" aria-label="Open more menu">
+<label for="more-toggle" class="more-overlay" aria-label="Close menu"></label>
+<div class="more-sheet">
+    <div class="more-handle"></div>
+    <p class="more-title">More</p>
+    <div class="more-grid">
+        <a class="more-item" href="~/my-technicians"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Technicians</span></a>
+        <a class="more-item" href="~/live-dispatch"><i class="bi bi-broadcast" aria-hidden="true"></i><span>Request Service</span></a>
+        <a class="more-item" href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span></a>
+        <a class="more-item" href="~/management/maintenance-history"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Maintenance History</span></a>
+        <a class="more-item" href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Warranty Center</span></a>
+        <a class="more-item" href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Repair vs Replace</span></a>
+        <a class="more-item" href="~/profile"><i class="bi bi-person" aria-hidden="true"></i><span>My Profile</span></a>
+        <a class="more-item danger" href="~/home"><i class="bi bi-house" aria-hidden="true"></i><span>Back to Home</span></a>
+    </div>
+</div>
+
+</div>
+
+@section Scripts {
+<script src="~/js/profile.js"></script>
+
+    <script src="~/js/animations.js"></script>
+<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

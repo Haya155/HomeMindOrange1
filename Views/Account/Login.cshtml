@@ -1,0 +1,30 @@
+﻿@model HomeMindOrange1.ViewModels.LoginViewModel
+
+<h2>Login</h2>
+
+<form asp-controller="Account" asp-action="Login" method="post">
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div>
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class="form-control" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div>
+        <input asp-for="RememberMe" />
+        <label asp-for="RememberMe"></label>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">
+        Login
+    </button>
+
+</form>

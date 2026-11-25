@@ -1,0 +1,56 @@
+/* Focused, in-page detail popups used by the individual user cycle. */
+.hm-user-dialog {
+    width: min(92vw, 620px);
+    max-width: 620px;
+    max-height: min(86vh, 760px);
+    padding: 0;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    background: #FFFFFF;
+    color: #172033;
+    box-shadow: 0 24px 80px rgba(11, 41, 66, .22);
+    overflow: auto;
+}
+.hm-user-dialog::backdrop { background: rgba(7, 30, 49, .55); backdrop-filter: blur(3px); }
+.hm-user-dialog__head { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; padding:24px 26px 18px; border-bottom:1px solid #EAF0F4; }
+.hm-user-dialog__eyebrow { margin:0 0 6px; color:#2A9D8F; font-size:10px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; }
+.hm-user-dialog__title { margin:0; color:#123B5D; font-size:22px; font-weight:750; line-height:1.25; }
+.hm-user-dialog__close { width:34px; height:34px; flex:0 0 34px; border:0; border-radius:10px; color:#526579; background:#F1F6F8; font-size:22px; line-height:1; }
+.hm-user-dialog__body { padding:22px 26px 26px; }
+.hm-user-dialog__summary { display:flex; align-items:center; gap:12px; margin-bottom:18px; padding:13px 15px; border-radius:13px; background:#F3F8FA; }
+.hm-user-dialog__icon { display:grid; place-items:center; width:42px; height:42px; flex:0 0 42px; border-radius:12px; background:#EAF4F8; color:#123B5D; font-size:19px; }
+.hm-user-dialog__summary strong { display:block; color:#123B5D; font-size:14px; }
+.hm-user-dialog__summary span { display:block; margin-top:3px; color:#64748B; font-size:12px; }
+.hm-user-dialog__badge { display:inline-flex; margin-left:auto; padding:6px 10px; border-radius:999px; color:#12685F; background:#E6F6F2; font-size:11px; font-weight:700; white-space:nowrap; }
+.hm-user-dialog__rows { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0; }
+.hm-user-dialog__row { padding:12px 13px; border:1px solid #E8EEF2; border-radius:11px; min-width:0; }
+.hm-user-dialog__row dt { margin:0 0 5px; color:#738397; font-size:11px; }
+.hm-user-dialog__row dd { margin:0; color:#123B5D; font-size:13px; font-weight:650; overflow-wrap:anywhere; }
+.hm-user-dialog__note { margin:16px 0 0; padding:12px 14px; border-radius:11px; background:#F5F8FA; color:#64748B; font-size:12px; line-height:1.6; }
+.hm-user-dialog__actions { display:flex; justify-content:flex-end; gap:9px; margin-top:20px; }
+.hm-user-dialog__button { border:1px solid #123B5D; border-radius:10px; padding:10px 16px; color:#FFFFFF; background:#123B5D; font:600 12px Inter,Arial,sans-serif; }
+.hm-user-dialog__button:hover { background:#0B2942; }
+.hm-user-dialog__timeline { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:20px 0 16px; }
+.hm-user-dialog__step { position:relative; text-align:center; color:#8B9AAA; font-size:10px; line-height:1.35; }
+.hm-user-dialog__step::before { content:""; display:block; width:25px; height:25px; margin:0 auto 8px; border-radius:50%; border:2px solid #D8E2E9; background:#FFFFFF; }
+.hm-user-dialog__step.is-done { color:#12685F; font-weight:700; }
+.hm-user-dialog__step.is-done::before { border-color:#2A9D8F; background:#2A9D8F; box-shadow:inset 0 0 0 6px #FFFFFF; }
+.hm-user-dialog__step.is-current { color:#123B5D; font-weight:800; }
+.hm-user-dialog__step.is-current::before { border:6px solid #2A9D8F; background:#FFFFFF; }
+.device-preview-button { font: inherit; cursor:pointer; }
+.device-preview-button:focus-visible, .warranty-preview-button:focus-visible, [data-track-service]:focus-visible { outline:3px solid rgba(42,157,143,.35); outline-offset:3px; }
+.warranty-preview-button { font-family:inherit; cursor:pointer; }
+[data-track-service] { font-family:inherit; cursor:pointer; }
+@media(max-width:520px) {
+  .hm-user-dialog__head { padding:20px 18px 15px; }
+  .hm-user-dialog__body { padding:18px; }
+  .hm-user-dialog__rows { grid-template-columns:1fr; }
+  .hm-user-dialog__timeline { gap:3px; }
+  .hm-user-dialog__step { font-size:9px; }
+}
+/* Button versions inherit the same visual treatment as the former text links. */
+button.details-link { padding:0; border:0; background:transparent; color:#123B5D; font-size:12px; font-weight:650; }
+button.warranty-preview-button { padding:8px 0; }
+button[data-track-service] { padding:8px 0; background:transparent; color:#123B5D; font-size:12px; font-weight:650; }
+button[data-track-service]:hover, button.warranty-preview-button:hover { color:#2A9D8F; }
+.device-card button.device-details { border:0; }

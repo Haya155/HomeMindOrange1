@@ -1,0 +1,642 @@
+
+@model IReadOnlyList<HomeMindOrange1.Models.ServiceRequest>
+
+@{
+    ViewData["Title"] = "Services & History | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual";
+
+    var pending = Model.Where(r =>
+        r.RequestStatus == "Pending" ||
+        r.RequestStatus == "Escalated").ToList();
+
+    var active = Model.Where(r =>
+        r.RequestStatus == "Assigned" ||
+        r.RequestStatus == "InProgress" ||
+        r.RequestStatus == "WaitingApproval").ToList();
+
+    var completed = Model.Where(r =>
+        r.RequestStatus == "Completed").ToList();
+
+    var current = Model.Where(r =>
+        r.RequestStatus != "Completed" &&
+        r.RequestStatus != "Cancelled").ToList();
+
+    var now = DateTime.UtcNow;
+}
+
+@section Head {
+    <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"
+          rel="icon" type="image/svg+xml" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet" href="~/css/services-history.css" />
+    <link rel="stylesheet" href="~/css/user-detail-popups.css" />
+    <link rel="stylesheet" href="~/css/service-tracking-view.css" />
+    <link rel="stylesheet" href="~/css/service-flow.css" />
+    <link rel="stylesheet" href="~/css/payments.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+    <link rel="stylesheet" href="~/css/app-shell.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/css/global-polish.css" />
+    <link rel="stylesheet" href="~/css/customer-service-requests.css" />
+    <link rel="stylesheet" href="~/css/ai-floating-assistant.css" />
+    <link rel="stylesheet" href="~/css/workflow.css" />
+    <link rel="stylesheet" href="~/css/theme.css" />
+    <link rel="stylesheet" href="~/css/logo.css" />
+}
+
+<div class="dashboard-layout">
+
+    <!-- ================= NAVBAR ================= -->
+
+    <partial name="~/Views/Shared/_SharedAppNavbar_7f9432199e.cshtml" />
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+        <!-- ================= PAGE HEADER ================= -->
+
+        <div class="page-header">
+
+            <div>
+                <p class="page-label">SERVICE MANAGEMENT</p>
+
+                <h1>Services & History</h1>
+
+                <p class="page-description">
+                    Track your service requests, technician visits, and completed
+                    equipment services in one place.
+                </p>
+            </div>
+
+            <a href="~/live-dispatch" class="primary-button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                Request Service
+            </a>
+
+        </div>
+
+        <!-- ================= MESSAGES ================= -->
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success" role="alert">
+                <i class="bi bi-check-circle me-2"></i>
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                @TempData["Error"]
+            </div>
+        }
+
+        <!-- ================= SERVICE TRACKING ================= -->
+
+        <section id="serviceTrackingView"
+                 class="hm-service-tracking-view"
+                 hidden
+                 aria-live="polite">
+        </section>
+
+        <!-- ================= SUMMARY CARDS ================= -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon active-icon">
+                    <i class="bi bi-broadcast-pin"></i>
+                </div>
+
+                <div>
+                    <span>Active Services</span>
+                    <strong>@active.Count</strong>
+                    <small>Currently in progress</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon pending-icon">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+
+                <div>
+                    <span>Pending Requests</span>
+                    <strong>@pending.Count</strong>
+                    <small>Waiting for provider</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon completed-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div>
+                    <span>Completed</span>
+                    <strong>@completed.Count</strong>
+                    <small>Services completed</small>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon cost-icon">
+                    <i class="bi bi-receipt"></i>
+                </div>
+
+                <div>
+                    <span>Total Spent</span>
+                    <strong>—</strong>
+                    <small>Available after payment integration</small>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================= ACTIVE SERVICES ================= -->
+
+        <section class="section-block">
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="section-label">CURRENT SERVICES</p>
+                    <h2>Active & Pending Services</h2>
+                </div>
+
+                <span class="count-badge">
+                    @current.Count Requests
+                </span>
+
+            </div>
+
+            <div class="service-list">
+
+                @if (current.Count == 0)
+                {
+                    <div class="service-card">
+                        <div class="service-info">
+                            <h3>No active service requests yet</h3>
+                            <p>
+                                Start by requesting service for one of your devices.
+                            </p>
+                        </div>
+                    </div>
+                }
+
+                @foreach (var request in current)
+                {
+                    var providerName =
+                        request.Technician?.User?.FullName ??
+                        request.ServiceCenter?.Name ??
+                        "Not Assigned";
+
+                    var statusClass =
+                        request.RequestStatus == "InProgress" ||
+                        request.RequestStatus == "Assigned"
+                        ? "progress"
+                        : "pending";
+
+                    <article class="service-card"
+                             data-service-id="@request.ServiceRequestId">
+
+                        <div class="service-main">
+
+                            <div class="device-icon @(statusClass == "pending" ? "pending-device" : "")">
+                                <i class="bi bi-tools"></i>
+                            </div>
+
+                            <div class="service-info">
+
+                                <div class="service-title-row">
+
+                                    <h3>@request.Device?.Name</h3>
+
+                                    <span class="status @statusClass">
+                                        @request.RequestStatus
+                                    </span>
+
+                                </div>
+
+                                <p class="device-name">
+                                    @request.Device?.Manufacturer?.Name ·
+                                    @request.Device?.Location ·
+                                    Request HM-@request.ServiceRequestId
+                                </p>
+
+                                <div class="service-meta">
+
+                                    <span>
+                                        <i class="bi bi-tools"></i>
+                                        @(string.IsNullOrWhiteSpace(request.ProblemTitle)
+                                            ? "Service"
+                                            : request.ProblemTitle)
+                                    </span>
+
+                                    <span>
+                                        <i class="bi bi-calendar3"></i>
+                                        @request.CreatedAt.ToString("MMM dd, yyyy")
+                                    </span>
+
+                                    <span>
+                                        <i class="bi bi-person"></i>
+                                        @providerName
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="service-side">
+
+                            <div class="price">—</div>
+
+                            <button type="button"
+                                    class="details-link"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#requestDetails-@request.ServiceRequestId">
+
+                                View Details
+                                <i class="bi bi-arrow-right"></i>
+
+                            </button>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+        </section>
+
+        <!-- ================= SERVICE HISTORY ================= -->
+
+        <section class="section-block history-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="section-label">SERVICE HISTORY</p>
+                    <h2>Recent Completed Services</h2>
+                </div>
+
+                <div class="view-all-group">
+
+                    <a href="~/rate-technician" class="view-all">
+                        Rate a Technician
+                        <i class="bi bi-star" aria-hidden="true"></i>
+                    </a>
+
+                    <a href="~/management/maintenance-history"
+                       class="view-all">
+                        View Full History
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="history-card">
+
+                <div class="history-table">
+
+                    <div class="table-row table-header">
+                        <span>Device</span>
+                        <span>Service</span>
+                        <span>Technician</span>
+                        <span>Date</span>
+                        <span>Cost</span>
+                        <span>Status</span>
+                    </div>
+
+                    @if (!completed.Any())
+                    {
+                        <p class="p-4 mb-0">
+                            No completed services yet.
+                        </p>
+                    }
+
+                    @foreach (var request in completed)
+                    {
+                        var canReport =
+                            request.CompletedAt.HasValue &&
+                            request.CompletedAt.Value <= now &&
+                            request.CompletedAt.Value.AddDays(14) >= now;
+
+                        <div class="table-row">
+
+                            <!-- DEVICE -->
+
+                            <div class="table-device">
+
+                                <span class="mini-icon">
+                                    <i class="bi bi-tools"></i>
+                                </span>
+
+                                <div>
+                                    <strong>@request.Device?.Name</strong>
+                                    <small>@request.Device?.Manufacturer?.Name</small>
+                                </div>
+
+                            </div>
+
+                            <!-- SERVICE -->
+
+                            <span>@request.ProblemTitle</span>
+
+                            <!-- TECHNICIAN -->
+
+                            <span>
+                                @(request.Technician?.User?.FullName ??
+                                  request.ServiceCenter?.Name ??
+                                  "Not Assigned")
+                            </span>
+
+                            <!-- DATE -->
+
+                            <span>
+                                @(request.CompletedAt ?? request.CreatedAt).ToString("MMM dd, yyyy")
+                            </span>
+
+                            <!-- COST -->
+
+                            <strong>—</strong>
+
+                            <!-- STATUS AND REPORT BUTTON -->
+
+                            <div>
+
+                                <span class="completed-status">
+                                    Completed
+                                </span>
+
+                                @if (request.ProblemReport != null)
+                                {
+                                    <span class="badge bg-warning text-dark d-block mt-2">
+                                        @(request.ProblemReport.Status == "Pending"
+                                            ? "Report Pending"
+                                            : request.ProblemReport.Status)
+                                    </span>
+                                }
+                                else if (canReport)
+                                {
+                                    <a asp-controller="Individual"
+                                       asp-action="ReportProblem"
+                                       asp-route-serviceRequestId="@request.ServiceRequestId"
+                                       class="view-all d-block mt-2">
+                                        <i class="bi bi-flag" aria-hidden="true"></i>
+                                        Report a Problem
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small d-block mt-2">
+                                        Report Period Expired
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ================= CTA ================= -->
+
+        <section class="service-cta">
+
+            <div>
+
+                <span>NEED PROFESSIONAL HELP?</span>
+
+                <h2>
+                    Something wrong with your equipment?
+                </h2>
+
+                <p>
+                    Choose an available technician for your next repair.
+                </p>
+
+            </div>
+
+            <a href="~/live-dispatch" class="cta-button">
+                Request a Technician
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+
+        </section>
+
+        <!-- ================= REQUEST DETAILS MODALS ================= -->
+
+        @foreach (var request in Model)
+        {
+            <div class="modal fade"
+                 id="requestDetails-@request.ServiceRequestId"
+                 tabindex="-1"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+
+                            <h5 class="modal-title">
+                                Request HM-@request.ServiceRequestId
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close">
+                            </button>
+
+                        </div>
+
+                        <div class="modal-body">
+
+                            <p>
+                                <strong>Device:</strong>
+                                @request.Device?.Name
+                            </p>
+
+                            <p>
+                                <strong>Manufacturer:</strong>
+                                @request.Device?.Manufacturer?.Name
+                            </p>
+
+                            <p>
+                                <strong>Status:</strong>
+                                @request.RequestStatus
+                            </p>
+
+                            <p>
+                                <strong>Warranty:</strong>
+                                @request.WarrantyStatus
+                            </p>
+
+                            <p>
+                                <strong>Provider:</strong>
+                                @(request.Technician?.User?.FullName ??
+                                  request.ServiceCenter?.Name ??
+                                  "Not Assigned")
+                            </p>
+
+                            <p>
+                                <strong>Created:</strong>
+                                @request.CreatedAt.ToString("MMM dd, yyyy")
+                            </p>
+
+                            <p>
+                                <strong>Problem:</strong>
+                                @request.ProblemDescription
+                            </p>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+                                Close
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+
+    <partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" />
+
+    <!-- ================= MOBILE TAB BAR ================= -->
+
+    <nav class="app-tabbar" aria-label="Quick navigation">
+
+        <a class="tab" href="~/dashboard">
+            <i class="bi bi-house" aria-hidden="true"></i>
+            <span>Home</span>
+        </a>
+
+        <a class="tab" href="~/my-devices">
+            <i class="bi bi-cpu" aria-hidden="true"></i>
+            <span>Devices</span>
+        </a>
+
+        <a class="tab tab-main" href="~/ai-assistant">
+            <span class="tab-main-icon">
+                <i class="bi bi-stars" aria-hidden="true"></i>
+            </span>
+            <span>AI</span>
+        </a>
+
+        <a class="tab active" href="~/services-history">
+            <i class="bi bi-tools" aria-hidden="true"></i>
+            <span>Services</span>
+        </a>
+
+        <label class="tab" for="more-toggle">
+            <i class="bi bi-grid" aria-hidden="true"></i>
+            <span>More</span>
+        </label>
+
+    </nav>
+
+    <!-- ================= MORE MENU ================= -->
+
+    <input type="checkbox"
+           id="more-toggle"
+           class="more-toggle"
+           aria-label="Open more menu" />
+
+    <label for="more-toggle"
+           class="more-overlay"
+           aria-label="Close menu">
+    </label>
+
+    <div class="more-sheet">
+
+        <div class="more-handle"></div>
+
+        <p class="more-title">More</p>
+
+        <div class="more-grid">
+
+            <a class="more-item" href="~/my-technicians">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>
+                <span>Technicians</span>
+            </a>
+
+            <a class="more-item" href="~/live-dispatch">
+                <i class="bi bi-broadcast" aria-hidden="true"></i>
+                <span>Request Service</span>
+            </a>
+
+            <a class="more-item" href="~/notifications">
+                <i class="bi bi-bell" aria-hidden="true"></i>
+                <span>Notifications</span>
+            </a>
+
+            <a class="more-item" href="~/management/maintenance-history">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                <span>Maintenance History</span>
+            </a>
+
+            <a class="more-item" href="~/management/warranty">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <span>Warranty Center</span>
+            </a>
+
+            <a class="more-item" href="~/management/repair-replace">
+                <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                <span>Repair vs Replace</span>
+            </a>
+
+            <a class="more-item" href="~/profile">
+                <i class="bi bi-person" aria-hidden="true"></i>
+                <span>My Profile</span>
+            </a>
+
+            <a class="more-item danger" href="~/home">
+                <i class="bi bi-box-arrow-left" aria-hidden="true"></i>
+                <span>Log out</span>
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/animations.js"></script>
+    <script src="~/js/ai-floating-assistant.js"></script>
+}

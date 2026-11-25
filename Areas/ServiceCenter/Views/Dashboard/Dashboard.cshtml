@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "Agent Dashboard | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-service-center";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="~/css/workspace.css" rel="stylesheet"/>
+<link href="~/css/app-shell.css" rel="stylesheet"/>
+<link href="~/css/service-flow.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link rel="stylesheet" href="~/css/workflow.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout">
+<partial name="~/Views/Shared/_SharedAppNavbar_a4906b1000.cshtml" />
+<main class="main-content">
+<section class="welcome-section"><div><span class="welcome-tag"><i aria-hidden="true" class="bi bi-patch-check"></i> LG authorized agent · Amman</span><h2>Welcome back, LG Amman Service</h2><p>Warranty requests for LG devices.</p></div><a class="btn-primary-custom" href="~/service-center-requests"><i aria-hidden="true" class="bi bi-inbox"></i> View Requests</a></section>
+<section class="stats-grid" aria-label="Overview">
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-inbox"></i></span><span class="stat-caption">New</span></div><p class="stat-value" data-count="2">2</p><p class="stat-label">New warranty requests</p><span class="stat-footnote">Answer within 4 hours</span></article>
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-tools"></i></span><span class="stat-caption">Active</span></div><p class="stat-value" data-count="3">3</p><p class="stat-label">Jobs in progress</p><span class="stat-footnote">Assigned to your staff</span></article>
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i aria-hidden="true" class="bi bi-check2-circle"></i></span><span class="stat-caption">Completed</span></div><p class="stat-value" data-count="18">18</p><p class="stat-label">Completed this month</p><span class="stat-footnote">Warranty repairs</span></article>
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-people"></i></span><span class="stat-caption">Team</span></div><p class="stat-value" data-count="3">3</p><p class="stat-label">Staff technicians</p><span class="stat-footnote">2 available</span></article>
+</section>
+<section class="content-grid">
+<article class="panel requests-panel"><div class="panel-header"><div><p class="panel-eyebrow">NEEDS YOUR ANSWER</p><h2>Latest Requests</h2></div><a class="text-link" href="~/service-center-requests">View all <i aria-hidden="true" class="bi bi-arrow-right"></i></a></div>
+<div class="page-stack">
+<article class="job-card"><div><h3>LG Washing Machine <span class="badge badge-new">New</span></h3><p>Loud noise during spinning.</p><small><i aria-hidden="true" class="bi bi-person"></i> Haya Ahmad &nbsp; <i aria-hidden="true" class="bi bi-geo-alt"></i> Amman</small></div><div class="job-actions"><a class="btn-primary-custom" href="~/service-center-requests">Review</a></div></article>
+<article class="job-card"><div><h3>LG Refrigerator <span class="badge badge-progress">Assigned</span></h3><p>Temperature alarm.</p><small><i aria-hidden="true" class="bi bi-person-gear"></i> Omar Qudah</small></div><div class="job-actions"><a class="btn-outline-custom" href="~/service-center-requests">Open</a></div></article>
+</div></article>
+<article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">SUBSCRIPTION</p><h2>Agent plan</h2></div></div>
+<div class="agent-plan"><strong>30 <small>JOD / month</small></strong><span class="badge badge-paid">Free trial</span></div>
+<p class="stat-label">24 days left, then 30 JOD per month.</p>
+<a class="btn-outline-custom" href="~/provider-plans?type=service-center">Manage subscription</a></article>
+</section>
+<section class="quick-access-section"><div class="section-heading"><div><p class="panel-eyebrow">SHORTCUTS</p><h2>Quick Access</h2></div></div>
+<div class="quick-links-grid">
+<a class="quick-link-card" href="~/service-center-requests"><span class="quick-icon quick-blue"><i aria-hidden="true" class="bi bi-clipboard2-check"></i></span><span><strong>Review Requests</strong><small>Check coverage and assign</small></span><i aria-hidden="true" class="bi bi-arrow-up-right quick-arrow"></i></a>
+<a class="quick-link-card" href="~/service-center-staff"><span class="quick-icon quick-teal"><i aria-hidden="true" class="bi bi-people"></i></span><span><strong>Technicians</strong><small>Your staff and workload</small></span><i aria-hidden="true" class="bi bi-arrow-up-right quick-arrow"></i></a>
+<a class="quick-link-card" href="~/service-center-history"><span class="quick-icon quick-purple"><i aria-hidden="true" class="bi bi-journal-check"></i></span><span><strong>History</strong><small>Completed warranty jobs</small></span><i aria-hidden="true" class="bi bi-arrow-up-right quick-arrow"></i></a>
+</div></section>
+<partial name="~/Views/Shared/_SharedAdminFooter_519a2a9992.cshtml" />
+</main>
+<partial name="~/Views/Shared/_SharedAppFooter_1234b78853.cshtml" />
+<nav aria-label="Quick navigation" class="app-tabbar">
+<a class="tab" href="~/service-center-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab tab-main" href="~/service-center-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
+<a class="tab" href="~/service-center-staff"><i aria-hidden="true" class="bi bi-people"></i><span>Team</span></a>
+<a class="tab" href="~/service-center-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>Profile</span></a>
+</nav>
+</div>
+
+@section Scripts {
+<script src="~/js/animations.js"></script>
+<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+<script src="~/js/demo-actions.js"></script>
+}

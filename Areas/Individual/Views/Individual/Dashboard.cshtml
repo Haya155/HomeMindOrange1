@@ -1,0 +1,301 @@
+@model HomeMindOrange1.ViewModels.IndividualDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css"
+    >
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="~/css/dashboard.css">
+    <link rel="stylesheet" href="~/css/animations.css">
+    <link rel="stylesheet" href="~/css/app-shell.css">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+    <div class="dashboard-layout">
+
+        <!-- ================= NAVBAR ================= -->
+<partial name="~/Views/Shared/_SharedAppNavbar_9edaff1861.cshtml" />
+
+<!-- ================= MAIN AREA ================= -->
+
+        <main class="main-content">
+
+            <!-- Top Header -->
+            <header class="top-header">
+
+                <div>
+                    <h1>
+                        Welcome, <span>@Model.FullName</span>
+                    </h1>
+
+                    <p class="welcome-text">
+                        Here's what's happening with your equipment.
+                    </p>
+                </div>
+
+                <div class="header-actions">
+
+                    <a href="~/add-device" class="primary-action">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        <span>Add Device</span>
+                    </a>
+
+                </div>
+
+            </header>
+
+            <!-- ================= STATISTICS ================= -->
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon blue">
+                        <i class="bi bi-cpu" aria-hidden="true"></i>
+                    </div>
+
+                    <div class="stat-content">
+                        <span>MY DEVICES</span>
+                        <strong data-count="@Model.DeviceCount">@Model.DeviceCount</strong>
+                        <small>Registered devices</small>
+                    </div>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-icon teal">
+                        <i class="bi bi-tools" aria-hidden="true"></i>
+                    </div>
+
+                    <div class="stat-content">
+                        <span>SERVICE REQUESTS</span>
+                        <strong data-count="@Model.RequestCount">@Model.RequestCount</strong>
+                        <small>Opened this month</small>
+                    </div>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-icon orange">
+                        <i class="bi bi-broadcast" aria-hidden="true"></i>
+                    </div>
+
+                    <div class="stat-content">
+                        <span>ACTIVE SERVICES</span>
+                        <strong data-count="@Model.ActiveCount">@Model.ActiveCount</strong>
+                        <small>Currently in progress</small>
+                    </div>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <div class="stat-icon green">
+                        <i class="bi bi-shield-check" aria-hidden="true"></i>
+                    </div>
+
+                    <div class="stat-content">
+                        <span>WARRANTY ALERTS</span>
+                        <strong data-count="@Model.WarrantyCount">@Model.WarrantyCount</strong>
+                        <small>Expiring soon</small>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ================= DASHBOARD GRID ================= -->
+
+            <section class="dashboard-grid">
+
+                <!-- Recent Services -->
+                <div class="dashboard-card recent-services">
+
+                    <div class="card-header">
+
+                        <h2>Recent Services</h2>
+
+                        <a href="~/services-history" class="view-link">
+                            View All
+                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                        </a>
+
+                    </div>
+
+                    <div class="service-list">
+                        @if (Model.RecentServices.Count == 0)
+                        {
+                            <p>No service requests yet.</p>
+                        }
+                        @foreach (var request in Model.RecentServices)
+                        {
+                            <div class="service-item">
+                                <div class="service-icon"><i class="bi bi-tools"></i></div>
+                                <div class="service-details">
+                                    <strong>@request.ProblemTitle</strong>
+                                    <span>@request.Device.Name · @request.Device.Manufacturer.Name · @request.CreatedAt.ToString("MMM d, yyyy")</span>
+                                </div>
+                                <span class="status @(request.RequestStatus == "Completed" ? "completed" : request.RequestStatus == "Cancelled" ? "" : "in-progress")">@request.RequestStatus</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Warranty -->
+                <div class="dashboard-card warranty-card">
+
+                    <div class="card-header">
+
+                        <h2>Expiring Soon</h2>
+
+                        <a href="~/management/warranty" class="view-link">
+                            View All
+                        </a>
+
+                    </div>
+
+                    @if (Model.ExpiringDevice is { } device && device.WarrantyEndDate.HasValue)
+                    {
+                        var days = (device.WarrantyEndDate.Value.Date - DateTime.Today).Days;
+                        <div class="warranty-device">
+                            <div class="device-icon"><i class="bi bi-shield-check"></i></div>
+                            <div class="device-details">
+                                <strong>@device.Manufacturer.Name @device.Name</strong>
+                                <span>Warranty expires in <b>@days days</b></span>
+                            </div>
+                            <i class="bi bi-chevron-right"></i>
+                        </div>
+                        @if (device.PurchaseDate.HasValue && device.WarrantyEndDate.Value.Date > device.PurchaseDate.Value.Date)
+                        {
+                            var total = (device.WarrantyEndDate.Value.Date - device.PurchaseDate.Value.Date).TotalDays;
+                            var elapsed = (DateTime.Today - device.PurchaseDate.Value.Date).TotalDays;
+                            var percent = (int)Math.Clamp(elapsed / total * 100, 0, 100);
+                            <div class="warranty-progress">
+                                <div class="progress-info"><span>Warranty period</span><strong>@percent%</strong></div>
+                                <div class="progress" role="progressbar" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="progress-bar" style="width: @(percent)%;"></div>
+                                </div>
+                            </div>
+                        }
+                        <a asp-area="Individual" asp-controller="Devices" asp-action="DeviceDetails" asp-route-id="@device.DeviceId" class="warranty-button">View Warranty Details <i class="bi bi-arrow-right"></i></a>
+                    }
+                    else
+                    {
+                        <p>No warranties expiring soon.</p>
+                    }
+                </div>
+            </section>
+
+            <!-- ================= DEVICES ================= -->
+
+            <section class="dashboard-card devices-card">
+
+                <div class="card-header">
+
+                    <h2>Your Devices</h2>
+
+                    <a href="~/my-devices" class="view-link">
+                        View All
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+
+                </div>
+
+                <div class="devices-grid">
+                    @if (Model.Devices.Count == 0)
+                    {
+                        <p>No devices registered yet.</p>
+                    }
+                  @foreach (var item in Model.Devices)
+            {
+                var active = item.WarrantyEndDate.HasValue &&
+                             item.WarrantyEndDate.Value.Date >= DateTime.Today;
+
+                <div class="device-card">
+                    <div class="device-card-top">
+                        <div class="device-icon">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+
+                        <span class="device-status @(active ? "active" : "maintenance")">
+                            @(active ? "Warranty Active" : item.WarrantyEndDate.HasValue ? "Warranty Expired" : "No Warranty Date")
+                        </span>
+                    </div>
+
+                    <h3>@item.Name</h3>
+                    <p>@item.Manufacturer.Name · @item.Location</p>
+
+                    <div class="device-footer">
+                        <span>Warranty</span>
+                        <strong>
+                            @(active ? $"{(item.WarrantyEndDate!.Value.Date - DateTime.Today).Days} days" : item.WarrantyEndDate.HasValue ? "Expired" : "Not specified")
+                        </strong>
+                    </div>
+                </div>
+            }
+                </div>
+            </section>
+
+        </main>
+
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" />
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="app-tabbar" aria-label="Quick navigation">
+    <a class="tab active" href="~/dashboard"><i class="bi bi-house" aria-hidden="true"></i><span>Home</span></a>
+    <a class="tab" href="~/my-devices"><i class="bi bi-cpu" aria-hidden="true"></i><span>Devices</span></a>
+    <a class="tab tab-main" href="~/ai-assistant"><span class="tab-main-icon"><i class="bi bi-stars" aria-hidden="true"></i></span><span>AI</span></a>
+    <a class="tab" href="~/services-history"><i class="bi bi-tools" aria-hidden="true"></i><span>Services</span></a>
+    <label class="tab" for="more-toggle"><i class="bi bi-grid" aria-hidden="true"></i><span>More</span></label>
+</nav>
+
+<input type="checkbox" id="more-toggle" class="more-toggle" aria-label="Open more menu">
+<label for="more-toggle" class="more-overlay" aria-label="Close menu"></label>
+<div class="more-sheet">
+    <div class="more-handle"></div>
+    <p class="more-title">More</p>
+    <div class="more-grid">
+        <a class="more-item" href="~/my-technicians"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Technicians</span></a>
+        <a class="more-item" href="~/live-dispatch"><i class="bi bi-broadcast" aria-hidden="true"></i><span>Request Service</span></a>
+        <a class="more-item" href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span></a>
+        <a class="more-item" href="~/management/maintenance-history"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Maintenance History</span></a>
+        <a class="more-item" href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Warranty Center</span></a>
+        <a class="more-item" href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Repair vs Replace</span></a>
+        <a class="more-item" href="~/profile"><i class="bi bi-person" aria-hidden="true"></i><span>My Profile</span></a>
+        <a class="more-item danger" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Log out</span></a>
+    </div>
+</div>
+
+    </div>
+
+@section Scripts {
+    <script src="~/js/animations.js"></script>
+<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

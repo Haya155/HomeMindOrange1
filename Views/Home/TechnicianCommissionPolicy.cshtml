@@ -1,0 +1,59 @@
+@{
+    ViewData["Title"] = "Technician Commission Policy | HOMEmind";
+}
+
+@section Head {
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23123B5D'/%3E%3Cpath d='M16 7 6.5 15H9v9h14v-9h2.5z' fill='%23fff'/%3E%3Cpath d='M16 22.2c-2.6-1.8-3.9-3-3.9-4.5 0-1.1.8-1.9 1.8-1.9.8 0 1.6.4 2.1 1.1.5-.7 1.3-1.1 2.1-1.1 1 0 1.8.8 1.8 1.9 0 1.5-1.3 2.7-3.9 4.5z' fill='%232A9D8F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="~/css/policies.css">
+<link rel="stylesheet" href="~/css/animations.css">
+}
+
+<header class="policy-nav"><a class="policy-brand" href="~/home" aria-label="HOMEmind home"><span class="policy-logo-icon"><i class="bi bi-house-heart-fill" aria-hidden="true"></i></span><span>HOME<span>mind</span></span></a><nav class="policy-nav-links"><a href="~/home">Home</a><a href="~/company-plans">Company Plans</a><a href="~/terms">Terms</a><a href="~/privacy-policy">Privacy</a></nav></header>
+<main class="policy-shell">
+<section class="policy-hero"><p class="policy-kicker">HOMEmind · Clear and transparent</p><h1>Technician Commission Policy</h1><p>This page explains the intended 10% commission model before a technician registers. The final agreement should be accepted before technicians can receive real paid requests.</p></section>
+
+<section class="policy-card">
+  <h2>1. Commission rate</h2>
+  <div class="policy-callout"><strong>HOMEmind commission: 10%</strong> of the full approved invoice for each completed service, including labor, spare parts, and other charges agreed with the customer.</div>
+</section>
+
+<section class="policy-card">
+  <h2>2. Example calculation</h2>
+  <p>For an approved invoice of 100 JOD: HOMEmind commission is 10 JOD and the technician's share is 90 JOD before the technician's own expenses, taxes, or other obligations.</p>
+</section>
+
+<section class="policy-card">
+  <h2>3. Automatic deduction when platform payment is available</h2>
+  <p>When a customer pays through HOMEmind's integrated payment system, the 10% commission is intended to be deducted automatically from the completed service payment before the technician's remaining share is settled.</p>
+  <p>If a customer pays outside HOMEmind, or the integrated payment feature is not available, the commission will be shown as due in the technician's account and must be settled using the payment process HOMEmind communicates. The website prototype does not currently process or deduct real payments.</p>
+</section>
+
+<section class="policy-card">
+  <h2>4. Completion, invoice, and disputes</h2>
+  <ul>
+    <li>The technician must submit an accurate invoice and mark the service complete.</li>
+    <li>The commission is calculated from the approved final invoice, not from an estimate that was never charged.</li>
+    <li>Cancelled services with no completed work should not incur a completed-service commission; refunds, partial completion, and disputed invoices must be reviewed and adjusted fairly.</li>
+    <li>Technicians must not falsify invoices or bypass the platform to avoid an agreed commission on a service introduced through HOMEmind.</li>
+  </ul>
+</section>
+
+<section class="policy-card">
+  <h2>5. Records and statements</h2>
+  <p>The technician workspace should show each service invoice, the 10% calculation, deduction or payment status, adjustments, and any outstanding balance. A statement should distinguish amounts deducted automatically from amounts still due.</p>
+</section>
+
+<section class="policy-card">
+  <h2>6. Acceptance and updates</h2>
+  <p>Technicians should review and accept this policy before completing registration. Material changes should be communicated and accepted where required. The final policy must specify supported payment methods, settlement timing, dispute handling, and any applicable tax treatment.</p>
+</section>
+
+<partial name="~/Views/Shared/_SharedPolicyFooter_2815391682.cshtml" />
+</main>
+
+@section Scripts {
+<script src="~/js/animations.js"></script>
+}

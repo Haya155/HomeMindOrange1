@@ -1,0 +1,64 @@
+/* Shared visual rules: one typeface and consistent detail popups. */
+body,
+button,
+input,
+select,
+textarea,
+.btn,
+.form-control,
+.form-select,
+.modal,
+.dropdown-menu {
+  font-family: "Inter", Arial, sans-serif !important;
+}
+
+h1, h2, h3, h4, h5, h6, p, a, span, li, label, td, th, strong, small, div, button, input, select, textarea {
+  font-family: "Inter", Arial, sans-serif;
+}
+button, input, select, textarea { font-size: inherit; }
+
+.hm-view-dialog {
+  width: min(1080px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100vh - 28px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #E2EAF0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 28px 90px rgba(11, 41, 66, .24);
+}
+.hm-view-dialog::backdrop { background: rgba(8, 29, 46, .58); backdrop-filter: blur(3px); }
+.hm-view-dialog__bar {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 20px;
+  border-bottom: 1px solid #E8EEF2;
+  background: #fff;
+}
+.hm-view-dialog__title { min-width: 0; overflow: hidden; color: #123B5D; font-size: 14px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.hm-view-dialog__close {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  color: #526579;
+  background: #F1F5F8;
+  font-size: 19px;
+  cursor: pointer;
+}
+.hm-view-dialog__close:hover { color: #123B5D; background: #E7EEF3; }
+.hm-view-dialog__frame { display: block; width: 100%; height: min(78vh, 850px); border: 0; background: #F7FAFC; }
+@media (max-width: 640px) {
+  .hm-view-dialog { width: calc(100vw - 14px); max-height: calc(100vh - 14px); border-radius: 13px; }
+  .hm-view-dialog__bar { height: 52px; padding: 0 14px; }
+  .hm-view-dialog__frame { height: calc(100vh - 72px); }
+}
+
+.hm-request-confirmation{display:flex;align-items:flex-start;gap:12px;margin:16px 0 20px;padding:15px 18px;border:1px solid #cfe8df;border-radius:13px;background:#f0faf6;color:#315c50}.hm-request-confirmation>i{margin-top:2px;color:#23977f;font-size:20px}.hm-request-confirmation strong{display:block;margin-bottom:3px;color:#176b5d;font-size:14px}.hm-request-confirmation p{margin:0;color:#58766d;font-size:12px;line-height:1.6}

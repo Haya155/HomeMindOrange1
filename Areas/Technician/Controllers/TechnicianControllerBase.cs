@@ -1,0 +1,49 @@
+using HomeMindOrange1.Data;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using HomeMindOrange1.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Filters;
+namespace HomeMindOrange1.Areas.Technician.Controllers
+{
+    [Authorize(Roles = "Technician")]
+    public abstract class TechnicianControllerBase : Controller
+    {
+        private readonly SignInManager<ApplicationUser> _signInManager;
+
+        private readonly ApplicationDbContext _context;
+
+        protected TechnicianControllerBase( ApplicationDbContext context,SignInManager<ApplicationUser> signInManager)
+        {
+            _context = context;
+            _signInManager = signInManager;
+        }
+
+        protected async Task<bool> IsApprovedAsync()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            return await _context.Technicians
+                .AnyAsync(t => t.UserId == userId && t.IsApproved);
+        }
+
+        public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        {
+            bool approved = await IsApprovedAsync();
+
+            if (!approved)
+            {
+                await _signInManager.SignOutAsync();
+
+                context.Result = RedirectToAction(
+                    "Login", "Account", new { area = "" });
+
+                return;
+            }
+
+            await next();
+        }
+    }
+}

@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "For Companies | HOMEmind";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="~/css/policies.css" rel="stylesheet"/>
+<link href="~/css/animations.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<main class="policy-shell">
+<header class="policy-nav"><a aria-label="HOMEmind home" class="policy-brand" href="~/home"><span class="policy-logo-icon"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span><span>HOME<span>mind</span></span></a><nav class="policy-nav-links"><a href="~/home">Home</a><a aria-current="page" href="~/company-plans">For Companies</a><a href="~/terms">Terms</a><a href="~/privacy-policy">Privacy</a></nav></header>
+<main class="policy-main"><section class="policy-hero"><p class="policy-eyebrow">FOR ORGANIZATIONS</p><h1>Manage all your equipment in one place.</h1><p>HOMEmind helps companies manage multiple locations, equipment, maintenance, warranties, and service teams from one workspace.</p></section>
+<div class="plans-grid">
+<section class="plan-card"><div class="plan-icon"><i aria-hidden="true" class="bi bi-buildings"></i></div><h2>Multiple Locations</h2><p>Keep equipment records organized across branches, buildings, and sites.</p><ul><li>Location-based equipment lists</li><li>Maintenance schedules</li><li>Warranty reminders</li></ul></section>
+<section class="plan-card"><div class="plan-icon"><i aria-hidden="true" class="bi bi-people"></i></div><h2>Technician Management</h2><p>Assign work to your employees or request support from HOMEmind’s service network.</p><ul><li>Company technician assignments</li><li>Authorized agents</li><li>Independent technicians</li></ul></section>
+<section class="plan-card"><div class="plan-icon"><i aria-hidden="true" class="bi bi-graph-up"></i></div><h2>Maintenance Insights</h2><p>Follow service history and understand recurring equipment problems.</p><ul><li>Repair and maintenance history</li><li>Equipment health overview</li><li>Repair-versus-replace insights</li></ul></section>
+</div><section class="policy-card"><h2>How service payments work</h2><p>Your company pays an independent technician after the repair is completed and the final invoice is sent. Warranty-center visits and work by your own employees are recorded in your maintenance history.</p></section>
+<partial name="~/Views/Shared/_SharedPolicyFooter_db4705392a.cshtml" /></main>
+</main>
+
+@section Scripts {
+<script src="~/js/animations.js"></script>
+<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

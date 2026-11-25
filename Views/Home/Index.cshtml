@@ -1,0 +1,329 @@
+@{
+    ViewData["Title"] = "HOMEmind - Smart Home Maintenance";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<!-- Home CSS -->
+<link href="~/css/home.css" rel="stylesheet"/>
+<link href="~/css/global-polish.css" rel="stylesheet"/>
+<link href="~/css/home-lean.css" rel="stylesheet"/>
+<!-- Hero Animation CSS (inline, no extra file needed) -->
+<style>
+/* HOMEmind full-hero animation (inline SVG, everything scoped under .hm-anim / .hm-bg) */
+.hero-section{position:relative;overflow:hidden}
+.hero-section .container{position:relative;z-index:2}
+.hm-bg{position:absolute;inset:0;z-index:1;pointer-events:none}
+.hm-anim,.hm-anim svg{display:block;width:100%;height:100%}
+.hero-content{position:relative}
+.hero-content::before{content:"";position:absolute;z-index:-1;inset:-36px -70px -36px -90px;border-radius:44px;background:radial-gradient(ellipse at 38% 50%,rgba(247,250,252,.92) 0,rgba(247,250,252,.7) 48%,rgba(247,250,252,0) 74%)}
+.hero-content>*{animation:hm-in .8s cubic-bezier(.2,.7,.2,1) both}
+.hero-content>*:nth-child(2){animation-delay:.08s}.hero-content>*:nth-child(3){animation-delay:.16s}.hero-content>*:nth-child(4){animation-delay:.24s}.hero-content>*:nth-child(5){animation-delay:.32s}
+@@keyframes hm-in{from{opacity:0;transform:translateY(16px)}}
+@@media (prefers-reduced-motion:reduce){.hero-content>*{animation:none}.hm-anim svg *{animation-play-state:paused!important}}
+@@media (max-width:991px){.hm-bg{opacity:.3}.hero-content::before{inset:-20px -20px}}
+.hm-anim svg{font-family:inherit}
+.hm-anim svg *{transform-box:fill-box;transform-origin:center}
+.hm-anim .hm-px{transition:transform .5s ease-out}
+.hm-anim .hm-px-back{transform:translate(calc(var(--mx,0) * -6px),calc(var(--my,0) * -4px))}
+.hm-anim .hm-px-front{transform:translate(calc(var(--mx,0) * -16px),calc(var(--my,0) * -10px))}
+.hm-anim .fl{animation:hm-fl 4s ease-in-out infinite alternate}
+@@keyframes hm-fl{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+.hm-anim .pa{animation:hm-pa 8s ease-in-out infinite}@@keyframes hm-pa{50%{transform:translate(-8px,4px)}}
+.hm-anim .pb{animation:hm-pb 8s ease-in-out infinite}@@keyframes hm-pb{50%{transform:translate(4px,-2px)}}
+.hm-anim .dash{stroke-dasharray:6 10;animation:hm-dd 2s linear infinite}@@keyframes hm-dd{to{stroke-dashoffset:-32}}
+.hm-anim .pul{animation:hm-pr 2s ease-out infinite}@@keyframes hm-pr{from{transform:scale(1);opacity:.7}to{transform:scale(2.6);opacity:0}}
+.hm-anim .spin{animation:hm-sp 4s linear infinite}.hm-anim .spin8{animation:hm-sp 8s linear infinite}@@keyframes hm-sp{to{transform:rotate(360deg)}}
+.hm-anim .blk{animation:hm-bl 2s ease-in-out infinite}@@keyframes hm-bl{50%{opacity:.25}}
+.hm-anim .eq{transform-origin:50% 100%;animation:hm-eq 2s ease-in-out infinite}@@keyframes hm-eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.hm-anim .b{transform-origin:0 50%}
+.hm-anim .wr{animation:hm-wr 8s ease-in-out infinite}
+@@keyframes hm-wr{0%,21%{opacity:0;transform:scale(.5)}25%,78%{opacity:1;transform:scale(1)}82%,100%{opacity:0;transform:scale(.5)}}
+.hm-anim .ok{animation:hm-ok 8s ease-in-out infinite}
+@@keyframes hm-ok{0%,80%{opacity:0;transform:scale(.4)}86%,93%{opacity:1;transform:scale(1)}98%,100%{opacity:0;transform:scale(1)}}
+.hm-anim .ai{animation:hm-ai 8s ease-in-out infinite}
+@@keyframes hm-ai{0%,27%{opacity:0;transform:translate(-24px,16px) scale(.9)}32%,49%{opacity:1;transform:none}54%,100%{opacity:0;transform:translate(0,12px) scale(.95)}}
+.hm-anim .sv{animation:hm-sv 8s ease-in-out infinite}
+@@keyframes hm-sv{0%,52%{opacity:0;transform:translate(-24px,16px) scale(.9)}57%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:translate(0,12px) scale(.95)}}
+.hm-anim .s1{animation:hm-s1 8s infinite}.hm-anim .s2{animation:hm-s2 8s infinite}.hm-anim .s3{animation:hm-s3 8s infinite}
+@@keyframes hm-s1{0%,31%{opacity:.3}34%,51%{opacity:1}54%,100%{opacity:.3}}
+@@keyframes hm-s2{0%,38%{opacity:.3}41%,51%{opacity:1}54%,100%{opacity:.3}}
+@@keyframes hm-s3{0%,44%{opacity:.3}47%,51%{opacity:1}54%,100%{opacity:.3}}
+.hm-anim .ap{animation:hm-ap 8s ease-in-out infinite}
+@@keyframes hm-ap{0%,32%{transform:scaleX(0)}48%,51%{transform:scaleX(1)}54%,100%{transform:scaleX(0)}}
+.hm-anim .t1{animation:hm-t1 8s infinite}.hm-anim .t2{animation:hm-t2 8s infinite}.hm-anim .t3{animation:hm-t3 8s infinite}
+@@keyframes hm-t1{0%,55%{opacity:.3}58%,93%{opacity:1}97%,100%{opacity:.3}}
+@@keyframes hm-t2{0%,61%{opacity:.3}64%,93%{opacity:1}97%,100%{opacity:.3}}
+@@keyframes hm-t3{0%,81%{opacity:.3}84%,93%{opacity:1}97%,100%{opacity:.3}}
+.hm-anim .sp{animation:hm-sp2 8s ease-in-out infinite}
+@@keyframes hm-sp2{0%,56%{transform:scaleX(0)}82%,93%{transform:scaleX(1)}97%,100%{transform:scaleX(0)}}
+.hm-anim .van{animation:hm-van 8s ease-in-out infinite}
+@@keyframes hm-van{0%,50%{transform:translateX(-420px)}70%,88%{transform:translateX(1010px)}100%{transform:translateX(1760px)}}
+.hm-anim .tl{animation:hm-tl 8s infinite}@@keyframes hm-tl{0%,69%{opacity:0}72%,84%{opacity:1}88%,100%{opacity:0}}
+.hm-anim .bd{animation:hm-bd 8s ease-in-out infinite}
+@@keyframes hm-bd{0%,70%{opacity:0;transform:translate(0,0)}72%{opacity:1;transform:translate(0,0)}78%,83%{opacity:1;transform:translate(0,-285px)}86%,100%{opacity:0;transform:translate(0,-285px)}}
+.hm-anim .gr{animation:hm-gr 8s ease-in-out infinite}@@keyframes hm-gr{0%,76%{opacity:0}79%,83%{opacity:1}86%,100%{opacity:0}}
+.hm-anim .hb{animation:hm-hb 8s ease-in-out infinite}
+@@keyframes hm-hb{0%,22%{fill:#2A9D8F;transform:scaleX(1)}30%,78%{fill:#f97316;transform:scaleX(.5)}88%,100%{fill:#2A9D8F;transform:scaleX(1)}}
+.hm-anim .md{animation:hm-md 8s ease-in-out infinite}
+@@keyframes hm-md{0%,24%{fill:#2A9D8F}30%,78%{fill:#f97316}86%,100%{fill:#2A9D8F}}
+.hm-anim .hi{animation:hm-hi 8s ease-in-out infinite}
+@@keyframes hm-hi{0%,86%{opacity:0;transform:scale(.3)}90%,96%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.hm-anim .wb{animation:hm-wb 8s ease-in-out infinite}@@keyframes hm-wb{50%{transform:scaleX(.95)}}
+    </style>
+<link href="~/css/ai-floating-assistant.css" rel="stylesheet"/>
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+<nav class="navbar navbar-expand-xl home-navbar">
+<div class="container">
+<!-- LOGO -->
+<a class="navbar-brand home-logo" href="~/home">
+<div class="logo-icon">
+<svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg>
+</div>
+<span class="logo-text">
+                HOME<span>mind</span>
+</span>
+</a>
+<!-- MOBILE BUTTON -->
+<button class="navbar-toggler" data-bs-target="#mainNavbar" data-bs-toggle="collapse" type="button">
+<i aria-hidden="true" class="bi bi-list"></i>
+</button>
+<!-- NAVIGATION -->
+<div class="collapse navbar-collapse" id="mainNavbar">
+<ul class="navbar-nav mx-auto mb-2 mb-xl-0">
+<li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+<li class="nav-item"><a class="nav-link" href="#services">Services</a></li>
+<li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+<li class="nav-item"><a class="nav-link" href="#roles">Join Us</a></li>
+<li class="nav-item"><a class="nav-link" href="~/company-plans">For Companies</a></li>
+<li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+</ul>
+<!-- NAV BUTTONS -->
+<div class="navbar-actions">
+<a class="login-link" href="~/login">
+                    Login
+                </a>
+<a class="btn-primary-custom hero-btn" href="~/login?signup=true">
+                    Get Started
+                    <i aria-hidden="true" class="bi bi-arrow-right"></i>
+</a>
+</div>
+</div>
+</div>
+</nav>
+<!-- =====================================================
+     HERO
+===================================================== -->
+<section class="hero-section" id="home">
+<!-- Animated hero background (full section, fades out on the text side) -->
+<div class="hm-bg">
+<div class="hm-anim">
+<svg aria-label="HOMEmind connects your home equipment to AI troubleshooting and technician service" preserveaspectratio="xMaxYMid slice" role="img" viewbox="-800 -60 2400 820" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="hm-g1" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#123B5D"></stop><stop offset="1" stop-color="#2A9D8F"></stop></lineargradient>
+<lineargradient id="hm-g2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#EDF3F8"></stop></lineargradient>
+<lineargradient id="hm-g3" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#EAF4F8"></stop><stop offset="1" stop-color="#DDF1EE"></stop></lineargradient>
+<lineargradient gradientunits="userSpaceOnUse" id="hm-st" x1="-500" x2="900" y1="0" y2="0"><stop offset="0" stop-color="#2A9D8F" stop-opacity="0"></stop><stop offset="1" stop-color="#2A9D8F" stop-opacity=".8"></stop></lineargradient>
+<lineargradient gradientunits="userSpaceOnUse" id="hm-gf" x1="-100" x2="1000" y1="0" y2="0"><stop offset="0" stop-color="#262626"></stop><stop offset="1" stop-color="#fff"></stop></lineargradient>
+<mask height="820" id="hm-gm" maskunits="userSpaceOnUse" width="2800" x="-900" y="-60"><rect fill="url(#hm-gf)" height="820" width="2800" x="-900" y="-60"></rect></mask>
+<radialgradient id="hm-o1"><stop offset="0" stop-color="#2A9D8F" stop-opacity=".17"></stop><stop offset="1" stop-color="#2A9D8F" stop-opacity="0"></stop></radialgradient>
+<radialgradient id="hm-o2"><stop offset="0" stop-color="#123B5D" stop-opacity=".09"></stop><stop offset="1" stop-color="#123B5D" stop-opacity="0"></stop></radialgradient>
+<pattern height="38" id="hm-dots" patternunits="userSpaceOnUse" width="38"><circle cx="2" cy="2" fill="#123B5D" fill-opacity=".2" r="1.5"></circle></pattern>
+<filter height="160%" id="hm-sh" width="140%" x="-20%" y="-20%"><fedropshadow dx="0" dy="10" flood-color="#123B5D" flood-opacity=".14" stddeviation="12"></fedropshadow></filter>
+</defs>
+<!-- AMBIENT: spans the whole hero -->
+<circle cx="1250" cy="330" fill="url(#hm-o1)" r="560"></circle><circle cx="820" cy="640" fill="url(#hm-o2)" r="320"></circle>
+<rect fill="url(#hm-dots)" height="820" mask="url(#hm-gm)" width="2800" x="-900" y="-60"></rect>
+<g fill="none" stroke="url(#hm-st)" stroke-linecap="round" stroke-width="2.2">
+<path class="dash" d="M-800 300 C-100 300 300 250 940 332"></path><path class="dash" d="M-800 455 C-50 455 450 430 940 430" style="animation-delay:-.7s"></path><path class="dash" d="M-800 585 C-100 600 400 560 940 520" style="animation-delay:-1.4s"></path></g>
+<g fill="#2A9D8F"><circle cx="940" cy="332" r="4.5"></circle><circle cx="940" cy="430" r="4.5"></circle><circle cx="940" cy="520" r="4.5"></circle><circle class="pul" cx="940" cy="430" r="5"></circle></g>
+<rect fill="#E6EEF5" height="40" width="2800" x="-900" y="640"></rect><line class="dash" stroke="#fff" stroke-dasharray="16 16" stroke-width="3" style="animation-duration:1.2s" x1="-900" x2="1800" y1="660" y2="660"></line>
+<!-- HOUSE -->
+<g class="hm-px hm-px-back"><g class="pb">
+<ellipse cx="1220" cy="606" fill="#123B5D" opacity=".08" rx="360" ry="16"></ellipse>
+<rect fill="url(#hm-g2)" filter="url(#hm-sh)" height="345" rx="14" stroke="#d3deec" stroke-width="2" width="560" x="940" y="255"></rect>
+<rect fill="#DFE9F2" height="40" width="560" x="940" y="560"></rect>
+<g stroke="#d3deec" stroke-width="2"><line x1="1080" x2="1080" y1="262" y2="560"></line><line x1="1220" x2="1220" y1="262" y2="560"></line><line x1="1360" x2="1360" y1="262" y2="560"></line></g>
+<polygon fill="#E4EEF4" points="915,257 1215,158 1525,257" stroke="#123B5D" stroke-linejoin="round" stroke-width="7"></polygon>
+<!-- AC -->
+<rect fill="#fff" height="42" rx="12" stroke="#cfdbea" stroke-width="2" width="104" x="958" y="292"></rect><rect fill="#e3ebf5" height="5" rx="2.5" width="84" x="968" y="322"></rect><rect fill="#d6e2f2" height="6" rx="3" width="36" x="968" y="301"></rect><circle class="blk" cx="1046" cy="304" fill="#2A9D8F" r="3.5"></circle>
+<g opacity=".6" stroke="#5FB3A9" stroke-linecap="round" stroke-width="3"><line class="dash" x1="976" x2="976" y1="344" y2="372"></line><line class="dash" style="animation-delay:-.7s" x1="1010" x2="1010" y1="344" y2="372"></line><line class="dash" style="animation-delay:-1.3s" x1="1044" x2="1044" y1="344" y2="372"></line></g>
+<g transform="translate(1010,313)"><g class="gr"><circle class="spin8" fill="none" r="40" stroke="#2A9D8F" stroke-dasharray="9 9" stroke-width="3" style="animation-duration:3s"></circle></g></g>
+<!-- Fridge -->
+<rect fill="#fff" height="225" rx="13" stroke="#cfdbea" stroke-width="2" width="90" x="1105" y="335"></rect><line stroke="#d6e2f2" stroke-width="3" x1="1105" x2="1195" y1="412" y2="412"></line><rect fill="#b7c8de" height="36" rx="3" width="6" x="1176" y="360"></rect><rect fill="#b7c8de" height="54" rx="3" width="6" x="1176" y="430"></rect><circle class="blk" cx="1121" cy="352" fill="#2A9D8F" r="4" style="animation-delay:-1s"></circle>
+<!-- Washer -->
+<rect fill="#fff" height="110" rx="13" stroke="#cfdbea" stroke-width="2" width="100" x="1240" y="450"></rect><rect fill="#eef3fa" height="12" rx="6" width="78" x="1251" y="461"></rect><circle cx="1264" cy="467" fill="#7FBFB6" r="3.5"></circle><circle class="blk" cx="1316" cy="467" fill="#2A9D8F" r="3" style="animation-delay:-.5s"></circle>
+<circle cx="1290" cy="518" fill="#eef3fa" r="31" stroke="#b7c8de" stroke-width="4"></circle><g class="spin"><circle cx="1290" cy="518" fill="url(#hm-g3)" r="22"></circle><path d="M1290 498a20 20 0 0 1 20 20" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5"></path><circle cx="1281" cy="527" fill="#fff" opacity=".8" r="3.5"></circle></g>
+<!-- TV -->
+<rect fill="#fff" height="64" rx="8" stroke="#b7c8de" stroke-width="3" width="100" x="1380" y="398"></rect><rect fill="url(#hm-g3)" height="52" rx="5" width="88" x="1386" y="404"></rect>
+<g fill="url(#hm-g1)" opacity=".85"><rect class="eq" height="28" rx="3" width="9" x="1400" y="424"></rect><rect class="eq" height="28" rx="3" style="animation-delay:-.5s" width="9" x="1416" y="424"></rect><rect class="eq" height="28" rx="3" style="animation-delay:-1s" width="9" x="1432" y="424"></rect><rect class="eq" height="28" rx="3" style="animation-delay:-1.5s" width="9" x="1448" y="424"></rect></g>
+<rect fill="#cfdbea" height="18" width="16" x="1422" y="462"></rect><rect fill="#fff" height="80" rx="11" stroke="#cfdbea" stroke-width="2" width="110" x="1375" y="480"></rect><rect fill="#e3ebf5" height="7" rx="3.5" width="76" x="1392" y="500"></rect>
+</g></g>
+<!-- FRONT: dashboard, connections, panels -->
+<g class="hm-px hm-px-front">
+<g class="pa" fill="none" opacity=".8" stroke="#2A9D8F" stroke-linecap="round" stroke-width="2.2">
+<path class="dash" d="M1010 290 C1010 230 990 200 990 152"></path><path class="dash" d="M1150 335 C1150 250 1130 200 1130 152" style="animation-delay:-.5s"></path><path class="dash" d="M1290 450 C1290 300 1270 200 1270 152" style="animation-delay:-1s"></path><path class="dash" d="M1430 398 C1430 300 1410 200 1410 152" style="animation-delay:-1.5s"></path></g>
+<g transform="translate(1066,292)"><g class="wr"><circle class="pul" fill="#f97316" r="11"></circle><circle fill="#f97316" r="11"></circle><line stroke="#fff" stroke-linecap="round" stroke-width="2.6" x1="0" x2="0" y1="-5" y2="1"></line><circle cy="6" fill="#fff" r="1.6"></circle></g>
+<g class="ok"><circle fill="url(#hm-g1)" r="14"></circle><path d="M-5 0l4 4 7-8" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path></g></g>
+<g class="pa"><g class="fl"><g transform="translate(940,40)"><rect fill="#fff" filter="url(#hm-sh)" height="112" rx="22" stroke="#e1e9f4" stroke-width="2" width="580"></rect>
+<circle cx="30" cy="24" fill="url(#hm-g1)" r="9"></circle><text fill="#123B5D" font-size="13" font-weight="700" x="46" y="29">HOMEmind</text>
+<g fill="#2A9D8F"><rect class="eq" height="20" rx="2" width="5" x="520" y="14"></rect><rect class="eq" height="20" rx="2" style="animation-delay:-.6s" width="5" x="531" y="14"></rect><rect class="eq" height="20" rx="2" style="animation-delay:-1.2s" width="5" x="542" y="14"></rect><rect class="eq" height="20" rx="2" style="animation-delay:-.3s" width="5" x="553" y="14"></rect></g>
+<g transform="translate(16,46)"><rect fill="#F4F8FB" height="56" rx="14" width="129"></rect><circle cx="26" cy="28" fill="#EAF4F8" r="13"></circle><path d="M17 28h5l3-6 4 11 3-5h4" fill="none" stroke="#123B5D" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><rect fill="#d6e2f2" height="6" rx="3" width="50" x="50" y="13"></rect><rect fill="#e1e9f3" height="8" rx="4" width="64" x="50" y="34"></rect><rect class="b hb" height="8" rx="4" width="64" x="50" y="34"></rect></g><g transform="translate(157,46)"><rect fill="#F4F8FB" height="56" rx="14" width="129"></rect><circle cx="26" cy="28" fill="#EAF4F8" r="13"></circle><path d="M26 21l7 3v5c0 4-3 6-7 8-4-2-7-4-7-8v-5z" fill="none" stroke="#123B5D" stroke-linejoin="round" stroke-width="2"></path><rect fill="#d6e2f2" height="6" rx="3" width="50" x="50" y="13"></rect><rect fill="#e1e9f3" height="8" rx="4" width="64" x="50" y="34"></rect><rect class="b wb" fill="#3E7CA6" height="8" rx="4" transform="scale(.74 1)" width="64" x="50" y="34"></rect></g><g transform="translate(298,46)"><rect fill="#F4F8FB" height="56" rx="14" width="129"></rect><circle cx="26" cy="28" fill="#EAF4F8" r="13"></circle><g class="spin8"><circle cx="26" cy="28" fill="none" r="6" stroke="#123B5D" stroke-dasharray="4 3" stroke-width="2.4"></circle></g><rect fill="#d6e2f2" height="6" rx="3" width="50" x="50" y="13"></rect><rect fill="#e1e9f3" height="8" rx="4" width="64" x="50" y="34"></rect><rect class="b" fill="#5FB3A9" height="8" rx="4" transform="scale(.58 1)" width="64" x="50" y="34"></rect><circle class="md" cx="112" cy="16" r="4"></circle></g><g transform="translate(439,46)"><rect fill="#F4F8FB" height="56" rx="14" width="129"></rect><circle cx="26" cy="28" fill="#EAF4F8" r="13"></circle><circle cx="26" cy="28" fill="none" r="7" stroke="#123B5D" stroke-width="2"></circle><path d="M26 24v4l3 2" fill="none" stroke="#123B5D" stroke-linecap="round" stroke-width="2"></path><rect fill="#d6e2f2" height="6" rx="3" width="50" x="50" y="13"></rect><rect fill="#e1e9f3" height="8" rx="4" width="64" x="50" y="34"></rect><g fill="#7FBFB6"><circle cx="54" cy="38" r="4"></circle><circle cx="72" cy="38" r="4"></circle><circle cx="90" cy="38" r="4"></circle></g><circle class="hi" cx="108" cy="38" fill="#2A9D8F" r="5"></circle></g></g></g></g>
+<g class="pa"><g class="fl" style="animation-delay:-2s"><g transform="translate(1100,446)"><g class="ai"><rect fill="#fff" filter="url(#hm-sh)" height="160" rx="20" stroke="#e1e9f4" width="270"></rect>
+<circle cx="28" cy="26" fill="#2A9D8F" r="8"></circle><rect fill="#d6e2f2" height="8" rx="4" width="70" x="46" y="22"></rect>
+<rect fill="#e1e9f3" height="4" rx="2" width="140" x="65" y="68"></rect><rect class="b ap" fill="url(#hm-g1)" height="4" rx="2" width="140" x="65" y="68"></rect><g class="s1"><circle cx="45" cy="70" fill="#ffedd5" r="20"></circle><line stroke="#f97316" stroke-linecap="round" stroke-width="3.4" x1="45" x2="45" y1="62" y2="71"></line><circle cx="45" cy="78" fill="#f97316" r="2.2"></circle></g>
+<g class="s2"><circle cx="135" cy="70" fill="#DDF1EE" r="20"></circle><g class="spin8"><circle cx="135" cy="70" fill="none" r="8" stroke="#1F7A70" stroke-dasharray="5 3.5" stroke-width="3.4"></circle></g><circle cx="135" cy="70" fill="#1F7A70" r="2.6"></circle></g><g class="s3"><circle cx="225" cy="70" fill="url(#hm-g1)" r="20"></circle><path d="M216 70l6 6 11-12" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"></path></g><g fill="#7FBFB6"><rect class="eq" height="34" rx="4" width="8" x="40" y="108"></rect><rect class="eq" height="34" rx="4" style="animation-delay:-.4s" width="8" x="62" y="108"></rect><rect class="eq" height="34" rx="4" style="animation-delay:-1.1s" width="8" x="84" y="108"></rect><rect class="eq" height="34" rx="4" style="animation-delay:-.7s" width="8" x="106" y="108"></rect><rect class="eq" height="34" rx="4" style="animation-delay:-1.5s" width="8" x="128" y="108"></rect></g><rect fill="#d6e2f2" height="8" rx="4" width="70" x="160" y="118"></rect><rect fill="#e8eef7" height="8" rx="4" width="46" x="160" y="132"></rect></g></g><g transform="translate(1100,446)"><g class="sv"><rect fill="#fff" filter="url(#hm-sh)" height="160" rx="20" stroke="#e1e9f4" width="270"></rect>
+<circle cx="28" cy="26" fill="#123B5D" r="8"></circle><rect fill="#d6e2f2" height="8" rx="4" width="70" x="46" y="22"></rect>
+<rect fill="#e1e9f3" height="4" rx="2" width="140" x="65" y="68"></rect><rect class="b sp" fill="url(#hm-g1)" height="4" rx="2" width="140" x="65" y="68"></rect><g class="t1"><circle cx="45" cy="70" fill="#EAF4F8" r="20"></circle><rect fill="none" height="21" rx="3" stroke="#123B5D" stroke-width="2.4" width="18" x="36" y="60"></rect><line stroke="#123B5D" stroke-linecap="round" stroke-width="2" x1="40" x2="50" y1="67" y2="67"></line><line stroke="#123B5D" stroke-linecap="round" stroke-width="2" x1="40" x2="48" y1="73" y2="73"></line></g>
+<g class="t2"><circle cx="135" cy="70" fill="#DDF1EE" r="20"></circle><path d="M127 78l11-11" stroke="#1F7A70" stroke-linecap="round" stroke-width="4"></path><circle cx="141" cy="64" fill="none" r="5.5" stroke="#1F7A70" stroke-width="3"></circle></g><g class="t3"><circle cx="225" cy="70" fill="url(#hm-g1)" r="20"></circle><path d="M216 70l6 6 11-12" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"></path></g><rect fill="#eef3fa" height="10" rx="5" width="190" x="40" y="112"></rect><rect fill="#f4f7fb" height="10" rx="5" width="120" x="40" y="132"></rect></g></g></g></g>
+<line class="tl dash" stroke="#123B5D" stroke-linecap="round" stroke-width="2.6" x1="1010" x2="1010" y1="334" y2="610"></line>
+<g transform="translate(1010,622)"><g class="bd"><circle fill="url(#hm-g1)" filter="url(#hm-sh)" r="16"></circle><path d="M-6 6l9-9" stroke="#fff" stroke-linecap="round" stroke-width="4"></path><circle cx="5" cy="-5" fill="none" r="4.5" stroke="#fff" stroke-width="2.6"></circle></g></g>
+</g>
+<!-- TECHNICIAN VAN: drives across the whole hero -->
+<g transform="translate(0,636)"><g class="van">
+<rect fill="#fff" height="38" rx="9" stroke="#123B5D" stroke-width="2.5" width="80" x="-46" y="-36"></rect><path d="M34 -28h14q8 0 11 8l3 12v10H34z" fill="#123B5D"></path><path d="M40 -22h8q4 0 6 5l2 6H40z" fill="#EAF4F8"></path>
+<rect fill="#2A9D8F" height="6" width="80" x="-46" y="-12"></rect><path d="M-26 -22l9-9" stroke="#123B5D" stroke-linecap="round" stroke-width="4"></path><circle cx="-14" cy="-30" fill="none" r="5" stroke="#123B5D" stroke-width="3"></circle>
+<g fill="#123B5D"><circle cx="-24" cy="4" r="9"></circle><circle cx="40" cy="4" r="9"></circle></g><g fill="#fff"><circle cx="-24" cy="4" r="3.5"></circle><circle cx="40" cy="4" r="3.5"></circle></g></g></g>
+</svg>
+</div>
+</div><!-- /hm-bg -->
+<div class="container">
+<div class="row align-items-center hero-row">
+<!-- HERO TEXT -->
+<div class="col-lg-6">
+<div class="hero-content">
+<span class="hero-badge">
+<i aria-hidden="true" class="bi bi-stars"></i>
+
+                        Smart Home Maintenance
+
+                    </span>
+<h1>Your Home.<br>Understood.<br>Always Maintained.</h1>
+<p class="hero-description">Manage devices, warranties, and maintenance in one place.</p>
+<div class="hero-buttons">
+<a class="btn-primary-custom hero-btn" href="~/login">
+
+                            Get Started
+
+                            <i aria-hidden="true" class="bi bi-arrow-right"></i>
+</a>
+<a class="btn-outline-custom hero-btn" href="#how-it-works">
+<i aria-hidden="true" class="bi bi-play-circle"></i>
+
+                            See How It Works
+
+                        </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="hx-section alt" id="services"><div class="container">
+<div class="hx-head"><span class="hx-eyebrow">Services</span><h2>Everything you can manage</h2></div>
+<div class="hx-grid cols-4">
+<a class="hx-card hx-reveal" href="~/login?serviceKey=device-management">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-cpu-fill"></i></span>
+<h3>Device Management</h3><p>Devices, dates and documents in one record.</p>
+<span class="hx-link">Manage <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-reveal" href="~/login?serviceKey=ai-troubleshooting">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-stars"></i></span>
+<h3>AI Troubleshooting</h3><p>Describe a fault and get safe first checks.</p>
+<span class="hx-link">Ask AI <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-reveal" href="~/login?serviceKey=technician-services">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-tools"></i></span>
+<h3>Technician Services</h3><p>Request a technician and track the job.</p>
+<span class="hx-link">Request <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-reveal" href="~/login?serviceKey=maintenance-tracking">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-journal-check"></i></span>
+<h3>Maintenance Tracking</h3><p>Service requests and progress at a glance.</p>
+<span class="hx-link">Track <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-reveal" href="~/login?serviceKey=warranty-reminders">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-shield-check"></i></span>
+<h3>Warranty Reminders</h3><p>Never miss a warranty end date.</p>
+<span class="hx-link">View <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-reveal" href="~/login?serviceKey=repair-vs-replace">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-arrow-left-right"></i></span>
+<h3>Repair vs Replace</h3><p>Compare repair cost with replacement.</p>
+<span class="hx-link">Compare <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-reveal" href="~/login?serviceKey=maintenance-history">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-clock-history"></i></span>
+<h3>Maintenance History</h3><p>Every repair and part on record.</p>
+<span class="hx-link">Open <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-reveal" href="~/login?serviceKey=company-management">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-buildings"></i></span>
+<h3>Organization Management</h3><p>Sites, equipment and teams together.</p>
+<span class="hx-link">Manage <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+</div></div></section>
+
+<section class="hx-section" id="how-it-works"><div class="container">
+<div class="hx-head center"><span class="hx-eyebrow">How it works</span><h2>Four simple steps</h2></div>
+<div class="hx-grid cols-4 hx-steps">
+<div class="hx-step hx-reveal"><span class="num">1</span><h3>Add your devices</h3><p>Brand, model and warranty.</p></div>
+<div class="hx-step hx-reveal"><span class="num">2</span><h3>Describe the problem</h3><p>Get instant AI guidance.</p></div>
+<div class="hx-step hx-reveal"><span class="num">3</span><h3>Get the right provider</h3><p>Agent or technician, by warranty.</p></div>
+<div class="hx-step hx-reveal"><span class="num">4</span><h3>Keep your history</h3><p>Every job saved to the device.</p></div>
+</div></div></section>
+
+<section class="hx-section alt" id="roles"><div class="container">
+<div class="hx-head center"><span class="hx-eyebrow">Join us</span><h2>Built for every role</h2></div>
+<div class="hx-grid cols-4">
+<a class="hx-card hx-role hx-reveal" href="~/login?signup=true&amp;type=individual">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-house-heart"></i></span>
+<h3>Individuals</h3><p>Manage your devices</p>
+<span class="price none" style="margin-top:14px">Free for homeowners.</span>
+<span class="hx-link" style="padding-top:6px">Get started <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-role hx-reveal" href="~/login?signup=true&amp;type=technician">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-tools"></i></span>
+<h3>Technicians</h3><p>Grow your service work</p>
+<span class="price " style="margin-top:14px">30 days free · 20 JOD/mo</span>
+<span class="hx-link" style="padding-top:6px">Join as technician <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-role hx-reveal" href="~/login?signup=true&amp;type=service-center">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-patch-check"></i></span>
+<h3>Brand agents</h3><p>Receive warranty requests</p>
+<span class="price " style="margin-top:14px">30 days free · 30 JOD/mo</span>
+<span class="hx-link" style="padding-top:6px">Join as agent <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-role hx-reveal" href="~/login?signup=true&amp;type=company">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-buildings"></i></span>
+<h3>Companies</h3><p>Run equipment at scale</p>
+<span class="price none" style="margin-top:14px">Manage every site in one place.</span>
+<span class="hx-link" style="padding-top:6px">Get started <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+</div></div></section>
+
+<section class="hx-cta"><div class="container"><div class="hx-cta-box">
+<h2>Take better care of your equipment.</h2>
+<a class="btn-cta" href="~/login?signup=true">Get Started <i aria-hidden="true" class="bi bi-arrow-right"></i></a>
+</div></div></section>
+
+<partial name="~/Views/Shared/_SharedHomeFooter_cd41246be4.cshtml" />
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/home.js"></script>
+<script src="~/js/demo-auth.js"></script><script src="~/js/ai-floating-assistant.js"></script>
+}

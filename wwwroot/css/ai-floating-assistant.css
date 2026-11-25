@@ -1,0 +1,35 @@
+
+.hm-ai-float{position:fixed;right:24px;bottom:24px;z-index:1080;display:flex;align-items:center;gap:10px;text-decoration:none!important;filter:drop-shadow(0 10px 24px rgba(11,41,66,.18));}
+.hm-ai-float__label{padding:10px 14px;border:1px solid #dce7ed;border-radius:999px;background:#fff;color:#123b5d;font-size:12px;font-weight:750;white-space:nowrap;transition:transform .2s ease,background .2s ease}
+.hm-ai-float:hover .hm-ai-float__label{transform:translateY(-2px);background:#f5fbfa;color:#0b2942}
+.hm-ai-float__orb{position:relative;width:62px;height:62px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.8);border-radius:50%;background:radial-gradient(circle at 30% 22%,#e6fffb 0,#7ed7ce 26%,#287e9e 61%,#123b5d 100%);box-shadow:0 0 0 6px rgba(42,157,143,.10),inset 0 2px 7px rgba(255,255,255,.45);transition:transform .2s ease}
+.hm-ai-float:hover .hm-ai-float__orb{transform:translateY(-3px) scale(1.03)}
+.hm-ai-bot{position:relative;width:36px;height:29px;border-radius:12px 12px 10px 10px;background:linear-gradient(145deg,#fff,#d8f0ef);box-shadow:0 3px 8px rgba(7,39,57,.22);}
+.hm-ai-bot:before{content:"";position:absolute;left:16px;top:-8px;width:4px;height:9px;border-radius:4px;background:#d9f6f2}
+.hm-ai-bot:after{content:"";position:absolute;left:14px;top:-11px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.8)}
+.hm-ai-bot__face{position:absolute;left:8px;top:10px;display:flex;gap:8px}.hm-ai-bot__face i{width:5px;height:5px;border-radius:50%;background:#123b5d}
+.hm-ai-bot__mouth{position:absolute;left:14px;bottom:5px;width:8px;height:3px;border-radius:0 0 6px 6px;background:#2a9d8f}
+.hm-ai-bot__ear{position:absolute;top:9px;width:4px;height:10px;border-radius:5px;background:#b6e5df}.hm-ai-bot__ear.left{left:-4px}.hm-ai-bot__ear.right{right:-4px}
+@media(max-width:640px){.hm-ai-float{right:14px;bottom:16px}.hm-ai-float__label{display:none}.hm-ai-float__orb{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){.hm-ai-float__label,.hm-ai-float__orb{transition:none}}
+
+
+/* Side conversation drawer: opens over the current workspace without changing its cycle. */
+.hm-ai-float{border:0;cursor:pointer;font:inherit;background:transparent;padding:0}
+.hm-ai-backdrop{position:fixed;inset:0;z-index:1088;border:0;padding:0;background:rgba(7,27,43,.28);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.hm-ai-backdrop.is-open{opacity:1;visibility:visible}
+.hm-ai-panel{position:fixed;z-index:1090;top:0;right:0;width:min(460px,100vw);height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fff;border-left:1px solid #dce6ed;box-shadow:-18px 0 50px rgba(11,41,66,.18);transform:translateX(105%);visibility:hidden;transition:transform .26s ease,visibility .26s ease}
+.hm-ai-panel.is-open{transform:translateX(0);visibility:visible}
+.hm-ai-panel__header{height:72px;flex:0 0 72px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #e5edf2;background:#fff}
+.hm-ai-panel__identity{display:flex;align-items:center;gap:12px;color:#0b2942}
+.hm-ai-panel__identity>span:last-child{display:flex;flex-direction:column;gap:3px}
+.hm-ai-panel__identity strong{font-size:14px;font-weight:800}
+.hm-ai-panel__identity small{font-size:11px;color:#718096}
+.hm-ai-panel__avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#e7f5f2}
+.hm-ai-panel__avatar .hm-ai-bot{transform:scale(.78)}
+.hm-ai-panel__close{width:36px;height:36px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#526174;display:grid;place-items:center}
+.hm-ai-panel__close:hover{background:#f3f7f9;color:#0b2942}
+.hm-ai-panel__frame{display:block;width:100%;height:calc(100% - 72px);border:0;background:#f7fafc}
+body.hm-ai-panel-open{overflow:hidden}
+@media(max-width:640px){.hm-ai-float{right:14px;bottom:16px}.hm-ai-panel{width:100vw;border-left:0}.hm-ai-panel__header{height:64px;flex-basis:64px}.hm-ai-panel__frame{height:calc(100% - 64px)}}
+@media(prefers-reduced-motion:reduce){.hm-ai-backdrop,.hm-ai-panel{transition:none}}

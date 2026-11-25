@@ -1,0 +1,84 @@
+@{
+    ViewData["Title"] = "Service Requests | HOMEmind";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="~/css/workspace.css" rel="stylesheet"/>
+<link href="~/css/mobile-menu.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link rel="stylesheet" href="~/css/workflow.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout">
+<input aria-label="Open menu" class="menu-toggle" id="menu-toggle" type="checkbox"/>
+<label aria-label="Open menu" class="menu-burger" for="menu-toggle"><i aria-hidden="true" class="bi bi-list"></i></label>
+<label aria-label="Close menu" class="menu-overlay" for="menu-toggle"></label>
+<aside class="sidebar">
+<a aria-label="HOMEmind admin" class="brand" href="~/admin-dashboard">
+<span class="brand-mark"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span>
+<span class="brand-name">HOME<span>mind</span></span>
+</a>
+<nav aria-label="Admin navigation" class="sidebar-nav">
+<p class="nav-group">Overview</p>
+<a class="nav-link" href="~/admin-dashboard"><i aria-hidden="true" class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+<p class="nav-group">Operations</p>
+<a aria-current="page" class="nav-link active" href="~/admin-requests"><i aria-hidden="true" class="bi bi-inbox"></i><span>Service Requests</span></a>
+<a class="nav-link" href="~/admin-payments"><i aria-hidden="true" class="bi bi-credit-card"></i><span>Payments</span></a>
+<a class="nav-link" href="~/admin-subscriptions"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i><span>Subscriptions</span></a>
+<p class="nav-group">People</p>
+<a class="nav-link" href="~/admin-users"><i aria-hidden="true" class="bi bi-people"></i><span>Users</span></a>
+<a class="nav-link" href="~/admin-companies"><i aria-hidden="true" class="bi bi-buildings"></i><span>Companies</span></a>
+<a class="nav-link" href="~/admin-technicians"><i aria-hidden="true" class="bi bi-person-vcard"></i><span>Technicians</span><span class="nav-count">3</span></a>
+<a class="nav-link" href="~/admin-agents"><i aria-hidden="true" class="bi bi-patch-check"></i><span>Agents</span></a>
+<p class="nav-group">Platform</p>
+<a class="nav-link" href="~/admin-categories"><i aria-hidden="true" class="bi bi-tags"></i><span>Categories</span></a>
+<a class="nav-link" href="~/admin-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+<a class="nav-link" href="~/admin-settings"><i aria-hidden="true" class="bi bi-gear"></i><span>Settings</span></a>
+<p class="nav-group">Account</p>
+<a class="nav-link" href="~/admin-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
+</nav>
+<a class="logout-link" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Back to Home</span></a>
+</aside>
+<main class="main-content">
+<header class="topbar">
+<div class="topbar-title"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Service Requests</h1></div>
+<div class="topbar-actions">
+<a class="profile-chip" href="~/admin-profile"><span class="avatar">A</span>
+<span class="profile-copy"><strong>HOMEmind Admin</strong><small>Administrator</small></span></a>
+</div>
+</header>
+<div class="page-stack">
+<section class="stats-grid"><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-inbox"></i></span><span class="stat-caption">This month</span></div><p class="stat-value" data-count="142">142</p><p class="stat-label">Requests received</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-tools"></i></span><span class="stat-caption">In progress</span></div><p class="stat-value" data-count="18">18</p><p class="stat-label">Technician on the job</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-check2-circle"></i></span><span class="stat-caption">Completed</span></div><p class="stat-value" data-count="112">112</p><p class="stat-label">Finished and invoiced</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i aria-hidden="true" class="bi bi-x-circle"></i></span><span class="stat-caption">Cancelled</span></div><p class="stat-value" data-count="12">12</p><p class="stat-label">Cancelled by customer</p></article></section>
+<article class="panel">
+<div class="panel-header"><div><p class="panel-eyebrow">ALL SERVICES</p><h2>Latest service requests</h2></div></div>
+<form action="~/admin-requests" class="filter-bar"><input aria-label="Search" placeholder="Search by request, customer or technician" type="search"/><select><option>All statuses</option><option>New</option><option>In progress</option><option>Sent to independent technician</option><option>Completed</option><option>Cancelled</option></select><select><option>All payments</option><option>CliQ</option><option>Cash</option></select><select><option>All categories</option><option>Electrical</option><option>Air Conditioning</option><option>Water &amp; Plumbing</option><option>Smart Electronics</option></select><button class="btn-outline-custom" type="submit"><i aria-hidden="true" class="bi bi-funnel"></i> Filter</button></form><div class="table-wrap"><table class="data-table"><thead><tr><th>Request</th><th>Customer</th><th>Category</th><th>Technician</th><th>Status</th><th>Payment</th><th>Invoice</th><th></th></tr></thead><tbody>
+<tr><td>#SR-1043</td><td>Nada Kareem</td><td>Air Conditioning</td><td>Hala Mansour (LG Agent 1)</td><td><span class="badge badge-pending">Sent to agent</span></td><td>—</td><td>—</td><td><a class="btn-outline-custom" href="~/admin-request-details">View</a></td></tr>
+<tr><td>#SR-1042</td><td>Haya Khalil</td><td>Air Conditioning</td><td>Hala Mansour</td><td><span class="badge badge-done">Completed</span></td><td><span class="badge badge-visa">CliQ</span></td><td>45.00 JOD</td><td><a class="btn-outline-custom" href="~/admin-request-details">View</a></td></tr>
+<tr><td>#SR-1041</td><td>Amman Towers Group</td><td>Electrical</td><td>Yousef Al-Rawashdeh</td><td><span class="badge badge-progress">In progress</span></td><td><span class="badge badge-visa">CliQ</span></td><td>—</td><td><a class="btn-outline-custom" href="~/admin-request-details">View</a></td></tr>
+<tr><td>#SR-1040</td><td>Omar Nasser</td><td>Water &amp; Plumbing</td><td>Tareq Daoud</td><td><span class="badge badge-urgent">Completed</span></td><td><span class="badge badge-cash">Cash</span></td><td>30.00 JOD</td><td><a class="btn-outline-custom" href="~/admin-request-details">View</a></td></tr>
+<tr><td>#SR-1039</td><td>Lina Saleh</td><td>Smart Electronics</td><td>Dina Abu-Hassan</td><td><span class="badge badge-new">New</span></td><td><span class="badge badge-cash">Cash</span></td><td>—</td><td><a class="btn-outline-custom" href="~/admin-request-details">View</a></td></tr>
+<tr><td>#SR-1038</td><td>Jordan Care Clinic</td><td>Air Conditioning</td><td>LG Agent 1</td><td><span class="badge badge-urgent">Completed</span></td><td>—</td><td>—</td><td><a class="btn-outline-custom" href="~/admin-request-details">View</a></td></tr>
+<tr><td>#SR-1037</td><td>Sami Qasem</td><td>Electrical</td><td>Not assigned</td><td><span class="badge badge-done">Cancelled</span></td><td>—</td><td>—</td><td><a class="btn-outline-custom" href="~/admin-request-details">View</a></td></tr>
+<tr><td>#SR-1036</td><td>Rama Hijazi</td><td>Electrical</td><td>Yousef Al-Rawashdeh</td><td><span class="badge badge-done">Completed</span></td><td><span class="badge badge-cash">Cash</span></td><td>55.00 JOD</td><td><a class="btn-outline-custom" href="~/admin-request-details">View</a></td></tr>
+</tbody></table></div><div class="pager"><a class="active" href="#">1</a><a href="#">2</a><a href="#">3</a><a href="#">Next</a></div>
+</article>
+</div>
+<partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
+</main>
+</div>
+
+@section Scripts {
+<script src="~/js/animations.js"></script>
+<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+<script src="~/js/demo-actions.js"></script>
+}

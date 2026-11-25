@@ -1,0 +1,1067 @@
+/* =====================================================
+   HOMEmind app shell
+   Top navbar + mobile tab bar + footer + page banners.
+   Used by the individual, technician and company pages.
+   Load this file LAST in every page.
+===================================================== */
+
+:root {
+    --as-navy: #0B2942;
+    --as-blue: #123B5D;
+    --as-teal: #2A9D8F;
+    --as-teal-light: #72D1C4;
+    --as-bg: #F4F8FB;
+    --as-border: #E2E8F0;
+}
+
+body.app-page {
+    background: var(--as-bg);
+    font-family: "Inter", sans-serif;
+}
+
+/* the old sidebar layout is gone: stack navbar, content and footer */
+body.app-page .dashboard-layout {
+    display: block;
+    min-height: 100vh;
+}
+
+/* page enter / leave (the leave class is added by js/animations.js) */
+body.app-page .main-content {
+    animation: page-in 0.5s ease both;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+body.app-page.leaving .main-content {
+    opacity: 0;
+    transform: translateY(-8px);
+}
+
+@keyframes page-in {
+    from { opacity: 0; transform: translateY(12px); }
+}
+
+
+/* =====================================================
+   NAVBAR
+===================================================== */
+
+.app-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--as-border);
+    transition: box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.app-nav.scrolled {
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 10px 30px -14px rgba(11, 41, 66, 0.3);
+}
+
+.app-nav-inner {
+    max-width: 1280px;
+    height: 72px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.app-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.app-logo-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--as-navy);
+    color: #fff;
+    font-size: 19px;
+    transition: transform 0.3s ease;
+}
+
+.app-logo:hover .app-logo-icon {
+    transform: rotate(-8deg) scale(1.06);
+}
+
+.app-logo-text {
+    color: var(--as-navy);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+}
+
+.app-logo-text span {
+    color: var(--as-teal);
+}
+
+/* links sit in their own group, separated from the logo by a thin divider */
+.app-links {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 28px;
+}
+
+.app-links::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 1px;
+    height: 28px;
+    transform: translateY(-50%);
+    background: var(--as-border);
+}
+
+.app-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: #4B5B6E;
+    font: 600 14px "Inter", sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.app-link i {
+    font-size: 16px;
+}
+
+/* links are text only (icons live in the dropdowns and the phone tab bar): less clutter */
+.app-link > i:not(.caret) {
+    display: none;
+}
+
+.app-link:hover {
+    background: #F1F6FA;
+    color: var(--as-navy);
+}
+
+/* current page: dark text, teal icon and a bar that sits on the navbar edge */
+.app-link.active {
+    background: none;
+    color: var(--as-navy);
+}
+
+.app-link.active > i:not(.caret) {
+    color: var(--as-teal);
+}
+
+.app-link.active::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: -16px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--as-teal);
+}
+
+.app-link .count {
+    min-width: 20px;
+    padding: 2px 6px;
+    border-radius: 20px;
+    background: var(--as-teal);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.app-link .caret {
+    font-size: 12px;
+    transition: transform 0.2s ease;
+}
+
+.app-drop:hover .caret,
+.app-drop:focus-within .caret {
+    transform: rotate(180deg);
+}
+
+
+/* ---------- dropdown menus (no JS: hover / focus) ---------- */
+
+.app-drop {
+    position: relative;
+}
+
+.app-drop::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 12px;
+}
+
+.app-drop-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 235px;
+    margin-top: 10px;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid var(--as-border);
+    border-radius: 16px;
+    box-shadow: 0 26px 50px -18px rgba(11, 41, 66, 0.4);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.app-drop-menu.right {
+    left: auto;
+    right: 0;
+}
+
+.app-drop:hover .app-drop-menu,
+.app-drop:focus-within .app-drop-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.app-drop-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: #334155;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: background 0.15s ease, padding 0.15s ease;
+}
+
+.app-drop-menu a i {
+    width: 18px;
+    color: var(--as-teal);
+    font-size: 16px;
+}
+
+.app-drop-menu a:hover,
+.app-drop-menu a.active {
+    background: #F0F6F9;
+    color: var(--as-navy);
+    padding-left: 16px;
+}
+
+.app-drop-menu a.danger i {
+    color: #DC2626;
+}
+
+.app-drop-menu hr {
+    margin: 6px 4px;
+    border: 0;
+    border-top: 1px solid #EEF2F5;
+}
+
+
+/* ---------- right side: cta, bell, user ---------- */
+
+.app-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: auto;
+}
+
+/* thin divider between the bell and the account button */
+.app-bell + .app-drop {
+    position: relative;
+    padding-left: 18px;
+}
+
+.app-bell + .app-drop::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 1px;
+    height: 26px;
+    transform: translateY(-50%);
+    background: var(--as-border);
+}
+
+.app-cta {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 11px;
+    background: var(--as-teal);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 10px 20px -10px rgba(42, 157, 143, 0.9);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-cta:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 24px -10px rgba(42, 157, 143, 0.95);
+}
+
+.app-bell {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--as-border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--as-blue);
+    font-size: 17px;
+    transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.app-bell:hover,
+.app-bell.active {
+    color: var(--as-teal);
+    border-color: #BFE0DB;
+}
+
+.app-bell:hover i {
+    animation: bell-ring 0.6s ease;
+}
+
+.app-bell .dot {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #F59E0B;
+    border: 2px solid #fff;
+}
+
+@keyframes bell-ring {
+    20% { transform: rotate(16deg); }
+    40% { transform: rotate(-14deg); }
+    60% { transform: rotate(9deg); }
+    80% { transform: rotate(-5deg); }
+}
+
+.app-avatar-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 10px 0 4px;
+    border: 1px solid var(--as-border);
+    border-radius: 14px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-avatar-btn:hover {
+    border-color: #BFE0DB;
+    box-shadow: 0 8px 20px -12px rgba(11, 41, 66, 0.4);
+}
+
+.app-avatar {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--as-navy), #17707A);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* the name and role live at the top of the account menu, so the button stays small */
+.app-user-copy {
+    display: none;
+}
+
+.app-menu-head {
+    margin: 0 0 6px;
+    padding: 10px 12px 12px;
+    border-bottom: 1px solid #EEF2F5;
+}
+
+.app-menu-head strong {
+    display: block;
+    color: var(--as-navy);
+    font-size: 14px;
+    line-height: 1.3;
+}
+
+.app-menu-head small {
+    color: #64748B;
+    font-size: 12.5px;
+}
+
+.app-user-copy strong {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--as-navy);
+    font-size: 12.5px;
+}
+
+.app-user-copy small {
+    color: #64748B;
+    font-size: 12px;
+}
+
+.app-user-chevron {
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   MAIN AREA
+===================================================== */
+
+body.app-page .main-content {
+    width: 100% !important;
+    max-width: 1280px;
+    min-height: calc(100vh - 72px);
+    margin: 0 auto !important;
+    padding: 28px 32px 64px !important;
+}
+
+/* every block uses the full width, so it lines up with the navbar */
+body.app-page .main-content > * {
+    max-width: none;
+}
+
+
+/* =====================================================
+   PAGE BANNER (replaces the old plain page headers)
+===================================================== */
+
+body.app-page .page-header,
+body.app-page .page-heading,
+body.app-page .top-header,
+body.app-page .topbar,
+body.app-page .welcome-section {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    min-height: 0;
+    margin: 0 0 26px !important;
+    padding: 30px 34px;
+    border: 0;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #0B2942 0%, #123B5D 58%, #17707A 125%);
+    color: #fff;
+    box-shadow: 0 20px 40px -20px rgba(11, 41, 66, 0.6);
+}
+
+body.app-page .page-header::before,
+body.app-page .page-heading::before,
+body.app-page .top-header::before,
+body.app-page .topbar::before,
+body.app-page .welcome-section::before {
+    content: "";
+    position: absolute;
+    right: -70px;
+    top: -120px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(114, 209, 196, 0.38), transparent 70%);
+    pointer-events: none;
+    animation: blob-float 9s ease-in-out infinite;
+}
+
+body.app-page .page-header::after,
+body.app-page .page-heading::after,
+body.app-page .top-header::after,
+body.app-page .topbar::after,
+body.app-page .welcome-section::after {
+    content: "";
+    position: absolute;
+    left: 35%;
+    bottom: -140px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.12), transparent 70%);
+    pointer-events: none;
+    animation: blob-float 12s ease-in-out infinite reverse;
+}
+
+@keyframes blob-float {
+    50% { transform: translate(-26px, 20px) scale(1.12); }
+}
+
+body.app-page .page-header > *,
+body.app-page .page-heading > *,
+body.app-page .top-header > *,
+body.app-page .topbar > *,
+body.app-page .welcome-section > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* texts */
+body.app-page .page-header h1,
+body.app-page .page-heading h1,
+body.app-page .top-header h1,
+body.app-page .topbar h1,
+body.app-page .welcome-section h2 {
+    margin: 0 0 6px;
+    color: #fff;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+body.app-page .top-header h1 span {
+    color: var(--as-teal-light);
+}
+
+body.app-page .page-label,
+body.app-page .eyebrow,
+body.app-page .welcome-tag {
+    margin: 0 0 8px;
+    color: var(--as-teal-light);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+body.app-page .page-description,
+body.app-page .page-heading p:not(.page-label),
+body.app-page .welcome-text,
+body.app-page .welcome-section p {
+    margin: 0;
+    max-width: 640px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* buttons inside the banner */
+body.app-page :is(.page-header, .page-heading, .top-header, .welcome-section) :is(.primary-action, .primary-button, .btn-primary-custom) {
+    background: var(--as-teal);
+    border: 0;
+    color: #fff;
+    box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.6);
+}
+
+body.app-page :is(.page-header, .page-heading, .top-header, .welcome-section) :is(.back-button, .back-link, .mark-read-button, .edit-device-link, .btn-outline-custom) {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+body.app-page :is(.page-header, .page-heading, .top-header, .welcome-section) :is(.back-button, .back-link, .mark-read-button, .edit-device-link, .btn-outline-custom):hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+}
+
+
+body.app-page .page-header .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+/* pages that already have their own big hero keep a light page title */
+body.app-page .page-header.compact {
+    padding: 0;
+    margin-bottom: 20px !important;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+}
+
+body.app-page .page-header.compact::before,
+body.app-page .page-header.compact::after {
+    display: none;
+}
+
+body.app-page .page-header.compact h1 {
+    color: var(--as-navy);
+    font-size: 26px;
+}
+
+body.app-page .page-header.compact .page-label {
+    color: var(--as-teal);
+}
+
+body.app-page .page-header.compact .page-description {
+    color: #64748B;
+}
+
+
+/* =====================================================
+   APP FEEL: cards lift, buttons press
+===================================================== */
+
+body.app-page :is(.stat-card, .panel, .job-card, .site-card, .tech-card, .device-card, .device-stat-card, .service-card, .summary-card, .information-card, .action-card, .quick-link-card) {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+body.app-page :is(.stat-card, .job-card, .site-card, .tech-card, .device-card, .device-stat-card, .service-card, .summary-card, .quick-link-card, .action-card):hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 36px -22px rgba(11, 41, 66, 0.45);
+}
+
+body.app-page :is(.primary-action, .primary-button, .btn-primary-custom, .btn-outline-custom, .back-button, .mark-read-button, .warranty-button) {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+body.app-page :is(.primary-action, .primary-button, .btn-primary-custom, .btn-outline-custom, .back-button, .mark-read-button, .warranty-button):hover {
+    transform: translateY(-2px);
+}
+
+body.app-page :is(.primary-action, .primary-button, .btn-primary-custom, .btn-outline-custom, .back-button, .mark-read-button, .warranty-button, .app-cta, .app-bell):active {
+    transform: scale(0.96);
+}
+
+/* ripple circle (added by js/animations.js) */
+.ripple {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    pointer-events: none;
+    animation: ripple-out 0.6s ease-out forwards;
+}
+
+@keyframes ripple-out {
+    to { transform: scale(22); opacity: 0; }
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.app-footer {
+    margin-top: 10px;
+    background: var(--as-navy);
+    color: #B8C9D6;
+}
+
+.app-footer-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 46px 32px 28px;
+    display: grid;
+    grid-template-columns: 1.7fr 1fr 1fr 1fr;
+    gap: 34px;
+}
+
+.app-footer .app-logo-text {
+    color: #fff;
+}
+
+.app-footer .app-logo-text span {
+    color: var(--as-teal-light);
+}
+
+.app-footer .app-logo-icon {
+    background: #fff;
+    color: var(--as-navy);
+}
+
+.app-footer-about p {
+    max-width: 320px;
+    margin: 16px 0 0;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.app-footer h4 {
+    margin: 0 0 14px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.app-footer-col a {
+    display: block;
+    padding: 5px 0;
+    color: #A9BBC8;
+    font-size: 13px;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.app-footer-col a:hover {
+    color: var(--as-teal-light);
+    transform: translateX(4px);
+}
+
+.app-footer-bottom {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 32px 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: #8EA5B6;
+}
+
+
+/* =====================================================
+   MOBILE TAB BAR + "MORE" SHEET (hidden on desktop)
+===================================================== */
+
+.app-tabbar,
+.more-toggle,
+.more-overlay,
+.more-sheet {
+    display: none;
+}
+
+/* the company navbar is the widest: shrink it step by step so it never overflows */
+
+.app-links {
+    min-width: 0;
+}
+
+@media (max-width: 1400px) {
+    .app-nav-inner {
+        gap: 20px;
+    }
+
+    .app-links {
+        padding-left: 22px;
+    }
+
+    .app-link {
+        padding: 0 12px;
+    }
+
+    .app-link.active::after {
+        left: 12px;
+        right: 12px;
+    }
+}
+
+@media (max-width: 1280px) {
+    .app-cta span {
+        display: none;
+    }
+
+    .app-cta {
+        width: 40px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .app-actions {
+        gap: 10px;
+    }
+
+    .app-bell + .app-drop {
+        padding-left: 14px;
+    }
+}
+
+@media (max-width: 1099px) {
+
+    .app-nav-inner {
+        height: 60px;
+        padding: 0 16px;
+        gap: 12px;
+    }
+
+    .app-links,
+    .app-cta {
+        display: none;
+    }
+
+    .app-logo-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+    }
+
+    .app-logo-text {
+        font-size: 19px;
+    }
+
+    body.app-page .main-content {
+        min-height: 0;
+        padding: 18px 16px 30px !important;
+    }
+
+    /* floating tab bar like a phone app */
+    .app-tabbar {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        z-index: 1000;
+        height: 66px;
+        padding: 0 6px;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        background: rgba(255, 255, 255, 0.95);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--as-border);
+        border-radius: 24px;
+        box-shadow: 0 20px 44px -14px rgba(11, 41, 66, 0.5);
+    }
+
+    .tab {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        color: #7B8CA0;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: color 0.2s ease;
+    }
+
+    .tab i {
+        font-size: 21px;
+        transition: transform 0.25s ease;
+    }
+
+    .tab.active {
+        color: var(--as-teal);
+    }
+
+    .tab.active i {
+        transform: translateY(-2px);
+    }
+
+    .tab:active i {
+        transform: scale(0.8);
+    }
+
+    /* the middle tab is a big round button */
+    .tab-main-icon {
+        width: 54px;
+        height: 54px;
+        margin-top: -30px;
+        display: grid;
+        place-items: center;
+        border: 4px solid var(--as-bg);
+        border-radius: 20px;
+        background: linear-gradient(135deg, var(--as-teal), #1D756B);
+        color: #fff;
+        box-shadow: 0 14px 24px -8px rgba(42, 157, 143, 0.8);
+        transition: transform 0.25s ease;
+    }
+
+    .tab-main:active .tab-main-icon {
+        transform: scale(0.9);
+    }
+
+    .tab-main .tab-main-icon i {
+        color: #fff;
+        font-size: 23px;
+    }
+
+    .tab-main.active .tab-main-icon i {
+        transform: none;
+    }
+
+    .tab-main span:last-child {
+        margin-top: -1px;
+    }
+
+    /* the "More" bottom sheet */
+    .more-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1090;
+        background: rgba(11, 41, 66, 0.55);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+
+    .more-sheet {
+        display: block;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1100;
+        max-height: 84vh;
+        overflow-y: auto;
+        padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+        background: #fff;
+        border-radius: 28px 28px 0 0;
+        transform: translateY(105%);
+        transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .more-toggle:checked ~ .more-overlay {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .more-toggle:checked ~ .more-sheet {
+        transform: none;
+    }
+
+    .more-handle {
+        width: 44px;
+        height: 5px;
+        margin: 0 auto 14px;
+        border-radius: 10px;
+        background: #D5DEE7;
+    }
+
+    .more-title {
+        margin: 0 0 14px 4px;
+        color: var(--as-navy);
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .more-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+
+    .more-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 6px;
+        border-radius: 18px;
+        background: var(--as-bg);
+        color: #1E3A52;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.3;
+        text-align: center;
+        transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .more-item i {
+        color: var(--as-teal);
+        font-size: 23px;
+    }
+
+    .more-item:active {
+        transform: scale(0.94);
+        background: #E3F3F0;
+    }
+
+    .more-item.danger i {
+        color: #DC2626;
+    }
+
+    .app-footer-inner {
+        grid-template-columns: 1fr 1fr;
+        padding: 36px 20px 20px;
+    }
+
+    .app-footer-about {
+        grid-column: 1 / -1;
+    }
+
+    .app-footer-bottom {
+        padding: 16px 20px 110px;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 640px) {
+
+    /* the old dashboard hides the button text on phones: show it again in the banner */
+    body.app-page .top-header .primary-action span {
+        display: inline;
+    }
+
+    body.app-page .page-header,
+    body.app-page .page-heading,
+    body.app-page .top-header,
+    body.app-page .topbar,
+    body.app-page .welcome-section {
+        padding: 22px 20px;
+        border-radius: 18px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    body.app-page .page-header h1,
+    body.app-page .page-heading h1,
+    body.app-page .top-header h1,
+    body.app-page .topbar h1,
+    body.app-page .welcome-section h2 {
+        font-size: 26px;
+    }
+
+    body.app-page :is(.page-header, .page-heading, .top-header, .welcome-section) :is(.primary-action, .primary-button, .btn-primary-custom, .back-button, .mark-read-button) {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.app-page .main-content,
+    body.app-page [class*="header"]::before,
+    body.app-page [class*="header"]::after,
+    body.app-page .topbar::before,
+    body.app-page .topbar::after,
+    body.app-page .welcome-section::before,
+    body.app-page .welcome-section::after {
+        animation: none;
+    }
+}

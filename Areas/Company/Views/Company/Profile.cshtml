@@ -1,0 +1,128 @@
+@{
+    ViewData["Title"] = "Company Profile | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-company";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="~/css/workspace.css" rel="stylesheet"/>
+<link href="~/css/app-shell.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout">
+<!-- ================= NAVBAR ================= -->
+<partial name="~/Views/Shared/_SharedAppNavbar_1f9334e6ae.cshtml" />
+<main class="main-content">
+<header class="topbar">
+<div class="topbar-title">
+<p class="eyebrow">COMPANY WORKSPACE</p>
+<h1>Company Profile</h1>
+</div>
+</header>
+<div class="page-stack">
+<section class="stats-grid">
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-buildings"></i></span><span class="stat-caption">Locations</span></div><p class="stat-value" data-count="4">4</p><p class="stat-label">Registered sites</p></article>
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-cpu"></i></span><span class="stat-caption">Equipment</span></div><p class="stat-value" data-count="128">128</p><p class="stat-label">Devices managed</p></article>
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-people"></i></span><span class="stat-caption">Technicians</span></div><p class="stat-value" data-count="4">4</p><p class="stat-label">Company technicians</p></article>
+
+</section>
+<div class="profile-layout">
+<aside class="profile-side">
+<article class="panel profile-identity">
+<span aria-hidden="true" class="profile-avatar-lg">AT</span>
+<h2>Amman Towers Group</h2>
+<p class="profile-role">Company account</p>
+<span class="badge badge-paid verified-pill"><i aria-hidden="true" class="bi bi-patch-check-fill"></i> Verified by HOMEmind</span>
+<ul class="profile-meta">
+<li><i aria-hidden="true" class="bi bi-geo-alt"></i> Amman, Jordan</li>
+<li><i aria-hidden="true" class="bi bi-calendar-check"></i> Member since 2 Sep 2026</li>
+<li><i aria-hidden="true" class="bi bi-circle-fill status-dot"></i> Account active</li>
+</ul>
+</article>
+<article class="panel">
+<div class="panel-header"><div><p class="panel-eyebrow">SITES</p><h2>Our locations</h2></div></div>
+<ul class="chip-list">
+<li>Al-Shifa Medical Wing</li><li>Sweifieh Residential</li><li>Abdali Office Tower</li><li>Sahab Warehouse</li>
+</ul>
+</article>
+<article class="panel">
+<div class="panel-header"><div><p class="panel-eyebrow">EQUIPMENT</p><h2>What we manage</h2></div></div>
+<ul class="chip-list">
+<li>HVAC</li><li>Electrical</li><li>Water</li><li>Elevators</li><li>Generators</li>
+</ul>
+</article>
+</aside>
+<div class="profile-main">
+<article class="panel">
+<div class="panel-header"><div><p class="panel-eyebrow">ACCOUNT</p><h2>Company details</h2></div></div>
+<form action="~/company-profile" class="form-grid" enctype="multipart/form-data" method="get">
+<div><label for="companyName">Company name</label><input autocomplete="organization" id="companyName" name="companyName" required="" type="text" value="Amman Towers Group"/></div>
+<div><label for="companyIndustry">Industry</label><select id="companyIndustry" name="companyIndustry"><option selected="">Property management</option><option>Healthcare</option><option>Retail &amp; malls</option><option>Industrial &amp; warehousing</option><option>Hospitality</option><option>Other</option></select></div>
+<div><label for="companyReg">Commercial registration no.</label><input id="companyReg" name="companyReg" required="" type="text" value="CR-204518"/></div>
+<div><label for="companyTax">Tax number</label><input id="companyTax" name="companyTax" type="text" value="TX-77310294"/></div>
+<div><label for="companyApprovalLimit">Manager approval needed above (JOD)</label><input id="companyApprovalLimit" min="0" name="companyApprovalLimit" type="number" value="100"/></div>
+<div><label for="companyApprover">Approving manager email</label><input id="companyApprover" name="companyApprover" type="email" value="manager@@ammantowers.com"/></div>
+<div><label for="companyEmail">Company email</label><input autocomplete="email" id="companyEmail" name="companyEmail" required="" type="email" value="info@@ammantowers.com"/></div>
+<div><label for="companyPhone">Company phone</label><input autocomplete="tel" id="companyPhone" name="companyPhone" required="" type="tel" value="06 555 0142"/></div>
+<div><label for="companyCity">City</label><input id="companyCity" name="companyCity" required="" type="text" value="Amman"/></div>
+<div><label for="companyAddress">Head office address</label><input id="companyAddress" name="companyAddress" required="" type="text" value="Abdali Boulevard, Abdali, Amman"/></div>
+<div><label for="contactName">Primary contact</label><input autocomplete="name" id="contactName" name="contactName" required="" type="text" value="Rami Haddad"/></div>
+<div><label for="contactRole">Contact role</label><input id="contactRole" name="contactRole" type="text" value="Facilities Manager"/></div>
+<div><label for="contactEmail">Contact email</label><input id="contactEmail" name="contactEmail" required="" type="email" value="rami.haddad@@ammantowers.com"/></div>
+<div><label for="contactPhone">Contact phone</label><input id="contactPhone" name="contactPhone" required="" type="tel" value="079 000 1122"/></div>
+<div class="full"><label for="companyAbout">About the company</label><textarea id="companyAbout" maxlength="500" name="companyAbout" rows="4">Property management group running medical, residential, office and warehouse sites across Amman.</textarea></div>
+<div class="full"><label for="companyLogo">Upload a new logo (optional)</label><input accept="image/png,image/jpeg,image/svg+xml" id="companyLogo" name="companyLogo" type="file"/></div>
+<div class="full"><button class="btn-primary-custom" type="submit">Save Changes</button></div>
+</form>
+</article>
+<article class="panel">
+<div class="panel-header"><div><p class="panel-eyebrow">SECURITY</p><h2>Password</h2></div></div>
+<p class="profile-note">To change your password, request a reset link to your email.</p>
+<a class="btn-outline-custom" href="~/forgot-password">Reset password</a>
+</article>
+</div>
+</div>
+</div>
+<partial name="~/Views/Shared/_SharedAdminFooter_e930edb519.cshtml" />
+</main>
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav aria-label="Quick navigation" class="app-tabbar">
+<a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
+<a class="tab tab-main" href="~/company-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
+<a class="tab" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+<label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
+</nav>
+<input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
+<label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
+<div class="more-sheet">
+<div class="more-handle"></div>
+<p class="more-title">More</p>
+<div class="more-grid">
+<a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
+<a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
+<a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
+<a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
+<a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i><span>Company Profile</span></a>
+<a class="more-item" href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i><span>Company Overview</span></a>
+<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+</div>
+</div>
+</div>
+
+@section Scripts {
+<script src="~/js/animations.js"></script>
+</script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

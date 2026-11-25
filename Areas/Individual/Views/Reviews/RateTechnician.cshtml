@@ -1,0 +1,95 @@
+@model HomeMindOrange1.Models.ServiceRequest
+@{
+    ViewData["Title"] = "Rate Technician | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual";
+    var technicianName = Model.Technician?.User?.UserName ?? "Technician";
+    var deviceName = Model.Device?.Name ?? "Unknown Device";
+}
+@section Head {
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/add-device.css" rel="stylesheet" />
+    <link href="~/css/rate-technician.css" rel="stylesheet" />
+    <link href="~/css/animations.css" rel="stylesheet" />
+    <link href="~/css/app-shell.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="~/css/global-polish.css" />
+    <link rel="stylesheet" href="~/css/ai-floating-assistant.css" />
+    <link href="~/css/theme.css" rel="stylesheet" />
+    <link href="~/css/logo.css" rel="stylesheet" />
+}
+<div class="dashboard-layout">
+    <partial name="~/Views/Shared/_SharedAppNavbar_c6c2cdcc97.cshtml" />
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <p class="page-label">SERVICE FEEDBACK</p>
+                <h1>Rate Your Technician</h1>
+                <p class="page-description">Your feedback helps other users understand service quality.</p>
+            </div>
+            <a class="back-button" href="~/services-history"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Services</a>
+        </div>
+        <section class="device-form-card">
+            <div class="form-card-header">
+                <div class="form-icon"><i class="bi bi-star-fill" aria-hidden="true"></i></div>
+                <div><h2>How was the service?</h2><p>Rate the work and leave a short comment.</p></div>
+            </div>
+            <div class="service-summary">
+                <div><span>Technician</span><strong>@technicianName</strong></div>
+                <div><span>Service</span><strong>@deviceName · @Model.ProblemTitle</strong></div>
+                <div><span>Date</span><strong>@((Model.CompletedAt ?? Model.CreatedAt).ToString("dd MMM yyyy"))</strong></div>
+            </div>
+            <form asp-area="Individual" asp-controller="Reviews" asp-action="RateTechnician" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="serviceRequestId" value="@Model.ServiceRequestId" />
+                <div class="form-section">
+                    <div class="section-heading"><h3>Overall Rating</h3><p>Choose from 1 (poor) to 5 (excellent).</p></div>
+                    <fieldset class="rating-field">
+                        <legend class="visually-hidden">Overall rating</legend>
+                        <div class="star-rating">
+                            @for (int i = 5; i >= 1; i--)
+                            {
+                                <input id="star@i" name="rating" type="radio" value="@i" required />
+                                <label for="star@i" title="@i stars"><i class="bi bi-star-fill" aria-hidden="true"></i><span class="visually-hidden">@i stars</span></label>
+                            }
+                        </div>
+                    </fieldset>
+                </div>
+                <div class="form-section">
+                    <div class="section-heading"><h3>Details</h3><p>Tell us what went well and what could be better.</p></div>
+                    <div class="form-group">
+                        <label for="comment">Comment</label>
+                        <textarea id="comment" maxlength="600" name="comment" placeholder="Describe your experience (optional)" rows="5"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <a class="cancel-button" href="~/services-history">Cancel</a>
+                    <button class="save-button" type="submit"><i class="bi bi-send" aria-hidden="true"></i> Submit Review</button>
+                </div>
+            </form>
+        </section>
+    </main>
+    <partial name="~/Views/Shared/_SharedAppFooter_52d7466be1.cshtml" />
+    <nav aria-label="Quick navigation" class="app-tabbar">
+        <a class="tab" href="~/dashboard"><i class="bi bi-house" aria-hidden="true"></i><span>Home</span></a>
+        <a class="tab" href="~/my-devices"><i class="bi bi-cpu" aria-hidden="true"></i><span>Devices</span></a>
+        <a class="tab tab-main" href="~/ai-assistant"><span class="tab-main-icon"><i class="bi bi-stars" aria-hidden="true"></i></span><span>AI</span></a>
+        <a class="tab active" href="~/services-history"><i class="bi bi-tools" aria-hidden="true"></i><span>Services</span></a>
+        <label class="tab" for="more-toggle"><i class="bi bi-grid" aria-hidden="true"></i><span>More</span></label>
+    </nav>
+    <input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox" />
+    <label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
+    <div class="more-sheet">
+        <div class="more-handle"></div><p class="more-title">More</p>
+        <div class="more-grid">
+            <a class="more-item" href="~/my-technicians">Technicians</a>
+            <a class="more-item" href="~/live-dispatch">Request Service</a>
+            <a class="more-item" href="~/notifications">Notifications</a>
+            <a class="more-item" href="~/profile">My Profile</a>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/animations.js"></script>
+    <script src="~/js/ai-floating-assistant.js"></script>
+}

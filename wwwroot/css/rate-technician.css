@@ -1,0 +1,89 @@
+/* ================= RATE TECHNICIAN ================= */
+
+.service-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+
+    margin-bottom: 26px;
+    padding: 16px 20px;
+
+    background: #F3F8FB;
+    border: 1px solid #E1ECF2;
+    border-radius: 12px;
+}
+
+.service-summary span {
+    display: block;
+
+    color: #64748B;
+    font-size: 12px;
+
+    margin-bottom: 4px;
+}
+
+.service-summary strong {
+    color: #172033;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.rating-field {
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* Stars: pure CSS. Radios are listed 5 -> 1 and the row is reversed,
+   so "~" selects every star before the chosen one. */
+.star-rating {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 6px;
+}
+
+.star-rating input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.star-rating label {
+    margin: 0;
+
+    color: #CBD5E1;
+    font-size: 30px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: #F5A524;
+}
+
+.star-rating input:focus-visible + label {
+    outline: 2px solid #2A9D8F;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 768px) {
+    .service-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+}

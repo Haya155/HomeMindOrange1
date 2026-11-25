@@ -1,0 +1,138 @@
+@{
+    ViewData["Title"] = "Review Estimate | HOMEmind";
+    ViewData["BodyClass"] = "app-page";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="~/css/add-device.css" rel="stylesheet"/>
+<link href="~/css/rate-technician.css" rel="stylesheet"/>
+<link href="~/css/payments.css" rel="stylesheet"/>
+<link href="~/css/animations.css" rel="stylesheet"/>
+<link href="~/css/app-shell.css" rel="stylesheet"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link rel="stylesheet" href="~/css/workflow.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout">
+<!-- ================= NAVBAR ================= -->
+<partial name="~/Views/Shared/_SharedAppNavbar_c6c2cdcc97.cshtml" />
+<!-- ================= MAIN CONTENT ================= -->
+<main class="main-content">
+<div class="page-header">
+<div>
+<p class="page-label">ESTIMATE</p>
+<h1>Review Estimate</h1>
+<p class="page-description">The technician inspected the equipment. Approve the estimate before any work starts.</p>
+</div>
+<a class="back-button" href="~/services-history"><i aria-hidden="true" class="bi bi-arrow-left"></i> Back to tracking</a>
+</div>
+<ol class="pay-steps"><li class="now">1. Review estimate</li><li class="">2. Approve</li><li class="">3. Work starts</li></ol>
+
+<section class="wf-card">
+<p class="wf-eyebrow">Inspection result</p>
+<h2 id="estEquipment">Air Conditioner · Repair</h2>
+<div class="track-summary">
+<div><span>Request</span><strong id="estRequestId">HM-205</strong></div>
+<div><span>Technician</span><strong id="estTechnician">Ahmad Khalil</strong></div>
+<div><span>Valid for</span><strong><span id="estValidHours">48</span> hours</strong></div>
+</div>
+</section>
+
+<section class="wf-card">
+<h3>What the technician found</h3>
+<p id="estDiagnosis">The compressor start capacitor is weak, so the unit runs but does not cool.</p>
+<h3>Work to be done</h3>
+<p id="estWork">Replace the capacitor, clean the indoor filter and test cooling for 20 minutes.</p>
+<table class="estimate-lines">
+<thead><tr><th>Item</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Parts</td><td id="estPartsCell">14.00 JOD</td></tr>
+<tr><td>Labor</td><td id="estLaborCell">21.00 JOD</td></tr>
+</tbody>
+<tfoot><tr><td>Estimated total</td><td id="estTotalCell">35.00 JOD</td></tr></tfoot>
+</table>
+</section>
+
+<div class="cap-note" style="margin-bottom:20px"><i aria-hidden="true" class="bi bi-shield-check"></i><div>The final invoice cannot be more than <strong><span id="estPercent">10</span>% above this estimate</strong> (at most <strong id="estCap">38.50 JOD</strong>). If the real cost is higher, the technician must send a new estimate and you decide again.</div></div>
+
+<form action="~/services-history" id="approveForm" method="get">
+<input id="estReqInput" name="request" type="hidden" value="HM-205"/>
+<input id="estDeviceInput" name="device" type="hidden" value="Air Conditioner"/>
+<input id="estRoute" name="route" type="hidden" value="independent"/>
+<input id="estSource" name="source" type="hidden" value="individual"/>
+<input id="estTotalInput2" name="total" type="hidden" value="35.00"/>
+
+<section class="wf-card company-only" hidden="">
+<h3>Company approval details</h3>
+<div class="approval-box show" style="margin-top:6px">
+<label for="costCenter">Cost center / PO reference</label>
+<input id="costCenter" name="costCenter" placeholder="e.g. CC-204 or PO-7781" type="text"/>
+</div>
+<div class="approval-box" id="managerBox">
+<strong>Manager approval needed.</strong> Estimates above <span id="estThreshold">100</span> JOD are sent to your company manager before the technician can start.
+</div>
+</section>
+
+<div class="approval-box" id="rejectBox">
+<label for="rejectReason">Why are you rejecting the estimate?</label>
+<select id="rejectReason" name="reason">
+<option>The price is too high</option>
+<option>I want a second opinion</option>
+<option>I no longer need the repair</option>
+<option>Other</option>
+</select>
+<div class="wf-actions"><button class="wf-btn danger" name="status" type="submit" value="estimate_rejected"><i aria-hidden="true" class="bi bi-x-circle"></i> Confirm rejection</button></div>
+</div>
+
+<div class="wf-actions">
+<button class="wf-btn primary" id="approveBtn" name="status" type="submit" value="estimate_approved"><i aria-hidden="true" class="bi bi-check2-circle"></i> Approve estimate</button>
+<button class="wf-btn danger" data-reveal="#rejectBox" type="button"><i aria-hidden="true" class="bi bi-x-circle"></i> Reject</button>
+</div>
+</form>
+</main>
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_52d7466be1.cshtml" />
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav aria-label="Quick navigation" class="app-tabbar">
+<a class="tab" href="~/dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab" href="~/my-devices"><i aria-hidden="true" class="bi bi-cpu"></i><span>Devices</span></a>
+<a class="tab tab-main" href="~/ai-assistant"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-stars"></i></span><span>AI</span></a>
+<a class="tab active" href="~/services-history"><i aria-hidden="true" class="bi bi-tools"></i><span>Services</span></a>
+<label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
+</nav>
+<input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
+<label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
+<div class="more-sheet">
+<div class="more-handle"></div>
+<p class="more-title">More</p>
+<div class="more-grid">
+<a class="more-item" href="~/my-technicians"><i aria-hidden="true" class="bi bi-person-badge"></i><span>Technicians</span></a>
+<a class="more-item" href="~/live-dispatch"><i aria-hidden="true" class="bi bi-broadcast"></i><span>Request Service</span></a>
+<a class="more-item" href="~/notifications"><i aria-hidden="true" class="bi bi-bell"></i><span>Notifications</span></a>
+<a class="more-item" href="~/management/maintenance-history"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Maintenance History</span></a>
+<a class="more-item" href="~/management/warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
+<a class="more-item" href="~/management/repair-replace"><i aria-hidden="true" class="bi bi-arrow-left-right"></i><span>Repair vs Replace</span></a>
+<a class="more-item" href="~/profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
+<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+</div>
+</div>
+</div>
+
+@section Scripts {
+<script src="~/js/animations.js"></script>
+
+<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+<script src="~/js/request-status.js"></script>
+<script src="~/js/estimate-flow.js"></script>
+<script src="~/js/demo-actions.js"></script>
+}

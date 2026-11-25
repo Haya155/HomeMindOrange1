@@ -1,0 +1,142 @@
+@{
+    ViewData["Title"] = "Service Requests | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-technician";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="~/css/workspace.css" rel="stylesheet"/>
+<link href="~/css/app-shell.css" rel="stylesheet"/>
+<link href="~/css/service-flow.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link rel="stylesheet" href="~/css/workflow.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout">
+<!-- ================= NAVBAR ================= -->
+<partial name="~/Views/Shared/_SharedAppNavbar_79034d797c.cshtml" />
+<main class="main-content">
+<header class="topbar">
+<div class="topbar-title">
+<p class="eyebrow">INDEPENDENT TECHNICIAN WORKSPACE</p>
+<h1>Service Requests</h1>
+</div>
+</header>
+<section aria-label="Request instructions" class="requests-intro">
+<div class="requests-intro-icon"><i aria-hidden="true" class="bi bi-clipboard2-check"></i></div>
+<div>
+<h2>Review your incoming jobs</h2>
+<p>Check the problem and location before accepting. You have 10 minutes to answer. If you decline or do not answer, the request goes to the next technician.</p>
+</div>
+<span class="requests-total"><strong>3</strong><small>Open requests</small></span>
+</section>
+<div class="request-list page-stack">
+<article class="job-card request-card">
+<div class="request-main">
+<div class="request-title-row">
+<span class="request-device-icon request-icon-orange"><i aria-hidden="true" class="bi bi-droplet-half"></i></span>
+<div>
+<p class="request-id">SERVICE REQUEST · HM-201</p>
+<h3>Water Pump <span class="badge badge-urgent">Urgent</span></h3>
+</div>
+</div>
+<p class="request-description">Pump runs but no water reaches the tank.</p>
+<div class="ai-hint"><i aria-hidden="true" class="bi bi-stars"></i><span><strong>AI troubleshooting suggestion</strong>Possible blocked intake. Confirm the intake and filter before replacing parts.</span></div>
+<span class="response-window"><i aria-hidden="true" class="bi bi-clock"></i> Respond within 10 minutes</span>
+<div class="request-meta">
+<span><i aria-hidden="true" class="bi bi-person"></i> Ahmad Al-Khatib</span>
+<span><i aria-hidden="true" class="bi bi-geo-alt"></i> Abdoun, Amman</span>
+</div>
+</div>
+<div class="request-actions"><a class="btn-outline-custom view-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Abdoun%2C%20Amman%2C%20Jordan" rel="noopener noreferrer" target="_blank">View location</a>
+<button class="btn-outline-custom" type="button" data-reveal=".decline-box">Decline</button>
+<a class="btn-primary-custom" href="~/technician-active-services#accepted-request-preview"><i aria-hidden="true" class="bi bi-check2-circle"></i> Accept request</a>
+</div>
+<div class="decline-box"><label>Reason for declining</label><select aria-label="Reason for declining"><option>Too far from my area</option><option>Not my specialty</option><option>I am not available</option><option>Other</option></select><div class="wf-actions"><button class="wf-btn danger" type="button" data-action="confirm-decline" data-api="POST /api/requests/{id}/decline" data-toast="Declined. HOMEmind sends the request to the next technician.">Confirm decline</button></div></div>
+</article>
+<article class="job-card request-card">
+<div class="request-main">
+<div class="request-title-row">
+<span class="request-device-icon request-icon-blue"><i aria-hidden="true" class="bi bi-snow"></i></span>
+<div>
+<p class="request-id">SERVICE REQUEST · HM-202</p>
+<h3>Air Conditioner <span class="badge badge-new">New</span></h3>
+</div>
+</div>
+<p class="request-description">AC is not cooling and makes a buzzing sound.</p>
+<div class="ai-hint"><i aria-hidden="true" class="bi bi-stars"></i><span><strong>AI troubleshooting suggestion</strong>Possible low refrigerant or capacitor fault. Inspect the unit to confirm the cause.</span></div>
+<span class="response-window"><i aria-hidden="true" class="bi bi-clock"></i> Respond within 10 minutes</span>
+<div class="request-meta">
+<span><i aria-hidden="true" class="bi bi-person"></i> Rana Haddad</span>
+<span><i aria-hidden="true" class="bi bi-geo-alt"></i> Sweifieh, Amman</span>
+</div>
+</div>
+<div class="request-actions"><a class="btn-outline-custom view-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Sweifieh%2C%20Amman%2C%20Jordan" rel="noopener noreferrer" target="_blank">View location</a>
+<button class="btn-outline-custom" type="button" data-reveal=".decline-box">Decline</button>
+<a class="btn-primary-custom" href="~/technician-active-services#accepted-request-preview"><i aria-hidden="true" class="bi bi-check2-circle"></i> Accept request</a>
+</div>
+<div class="decline-box"><label>Reason for declining</label><select aria-label="Reason for declining"><option>Too far from my area</option><option>Not my specialty</option><option>I am not available</option><option>Other</option></select><div class="wf-actions"><button class="wf-btn danger" type="button" data-action="confirm-decline" data-api="POST /api/requests/{id}/decline" data-toast="Declined. HOMEmind sends the request to the next technician.">Confirm decline</button></div></div>
+</article>
+<article class="job-card request-card">
+<div class="request-main">
+<div class="request-title-row">
+<span class="request-device-icon request-icon-teal"><i aria-hidden="true" class="bi bi-water"></i></span>
+<div>
+<p class="request-id">SERVICE REQUEST · HM-203</p>
+<h3>Washing Machine <span class="badge badge-new">New</span></h3>
+</div>
+</div>
+<p class="request-description">The washing machine does not drain after the cycle.</p>
+<div class="ai-hint"><i aria-hidden="true" class="bi bi-stars"></i><span><strong>AI troubleshooting suggestion</strong>Possible clogged drain filter or faulty drain pump. Check the filter first.</span></div>
+<span class="response-window"><i aria-hidden="true" class="bi bi-clock"></i> Respond within 10 minutes</span>
+<div class="request-meta">
+<span><i aria-hidden="true" class="bi bi-person"></i> Omar Nasser</span>
+<span><i aria-hidden="true" class="bi bi-geo-alt"></i> Khalda, Amman</span>
+</div>
+</div>
+<div class="request-actions"><a class="btn-outline-custom view-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Khalda%2C%20Amman%2C%20Jordan" rel="noopener noreferrer" target="_blank">View location</a>
+<button class="btn-outline-custom" type="button" data-reveal=".decline-box">Decline</button>
+<a class="btn-primary-custom" href="~/technician-active-services#accepted-request-preview"><i aria-hidden="true" class="bi bi-check2-circle"></i> Accept request</a>
+</div>
+<div class="decline-box"><label>Reason for declining</label><select aria-label="Reason for declining"><option>Too far from my area</option><option>Not my specialty</option><option>I am not available</option><option>Other</option></select><div class="wf-actions"><button class="wf-btn danger" type="button" data-action="confirm-decline" data-api="POST /api/requests/{id}/decline" data-toast="Declined. HOMEmind sends the request to the next technician.">Confirm decline</button></div></div>
+</article>
+</div>
+<partial name="~/Views/Shared/_SharedAdminFooter_7d6b92fb91.cshtml" />
+</main>
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_a4e6caa778.cshtml" />
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav aria-label="Quick navigation" class="app-tabbar">
+<a class="tab" href="~/technician-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab active" href="~/technician-requests"><i aria-hidden="true" class="bi bi-inbox"></i><span>Requests</span></a>
+<a class="tab tab-main" href="~/technician-active-services"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-tools"></i></span><span>Active</span></a>
+<label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
+</nav>
+<input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
+<label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
+<div class="more-sheet">
+<div class="more-handle"></div>
+<p class="more-title">More</p>
+<div class="more-grid">
+<a class="more-item" href="~/technician-history"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Service History</span></a>
+<a class="more-item" href="~/technician-notifications"><i aria-hidden="true" class="bi bi-bell"></i><span>Notifications</span></a>
+<a class="more-item" href="~/technician-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
+<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+</div>
+</div>
+</div>
+
+@section Scripts {
+<script src="~/js/animations.js"></script>
+<script src="~/js/technician-request-source.js"></script><script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+<script src="~/js/demo-actions.js"></script>
+}

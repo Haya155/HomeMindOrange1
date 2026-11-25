@@ -1,0 +1,58 @@
+/* Payment pages (customer side) */
+.invoice-lines { margin: 4px 0 22px; padding: 0 4px; }
+.invoice-lines div { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #E8EEF3; font-size: 13px; color: #172033; }
+.invoice-lines span { color: #64748B; }
+.invoice-lines .invoice-total { border-bottom: 0; padding-top: 16px; font-size: 16px; font-weight: 700; color: #0B2942; }
+.invoice-lines .invoice-total span { color: #0B2942; }
+
+.pay-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.pay-option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px solid #D9E2EA; border-radius: 12px; background: #fff; cursor: pointer; transition: 0.2s ease; }
+.pay-option input { accent-color: #123B5D; }
+.pay-option i { font-size: 22px; color: #123B5D; }
+.pay-option strong { display: block; font-size: 13px; color: #172033; }
+.pay-option small { color: #64748B; font-size: 12px; }
+.pay-option:has(input:checked) { border-color: #123B5D; background: #F3F8FB; }
+
+.card-box { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px; border: 1px solid #E1ECF2; border-radius: 12px; background: #fff; margin-bottom: 12px; }
+.card-box > div { display: flex; align-items: center; gap: 14px; }
+.card-box i { font-size: 26px; color: #123B5D; }
+.card-box strong { display: block; font-size: 13px; color: #172033; }
+.card-box small { color: #64748B; font-size: 12px; }
+.card-tag { padding: 3px 10px; border-radius: 99px; background: #E5F5F1; color: #2A9D8F; font-size: 12px; font-weight: 700; }
+
+.pay-note { display: flex; gap: 10px; margin: 18px 0 0; padding: 12px 14px; border-radius: 10px; background: #F3F8FB; border: 1px solid #E1ECF2; font-size: 12px; color: #475569; }
+.pay-note i { color: #2A9D8F; }
+
+.dispute-box { margin-top: 18px; padding: 14px 16px; border: 1px dashed #C9DCE5; border-radius: 12px; font-size: 13px; }
+.dispute-box summary { cursor: pointer; font-weight: 600; color: #123B5D; }
+.dispute-box textarea { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px solid #D9E2EA; border-radius: 8px; font-size: 13px; }
+
+.pay-link { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: #FFF3E6; color: #C46B19; font-size: 12px; font-weight: 700; }
+.pay-link:hover { background: #C46B19; color: #fff; }
+
+@media (max-width: 640px) { .pay-options { grid-template-columns: 1fr; } }
+
+.pay-gap { margin-top: 14px; }
+.card-form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.card-form .wide { grid-column: 1 / -1; }
+@media (max-width: 640px) { .card-form { grid-template-columns: 1fr; } }
+
+.pay-list { display: grid; gap: 10px; margin-top: 10px; }
+.pay-sub { margin: 16px 0 0; font-size: 12px; font-weight: 600; color: #475569; }
+.card-fields { display: none; margin-top: 12px; padding: 16px; border: 1px solid #E1ECF2; border-radius: 12px; background: #FBFCFD; }
+.pay-flow:has(#card-new:checked) .card-fields { display: block; }
+.save-card { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: #475569; }
+.pay-summary { margin: 0; font-size: 12px; font-weight: 600; color: #123B5D; }
+
+.pay-steps { display: flex; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; font-size: 12px; font-weight: 600; }
+.pay-steps li { flex: 1; padding: 10px 14px; border-radius: 10px; background: #fff; border: 1px solid #E1ECF2; color: #64748B; }
+.pay-steps li.done { background: #E5F5F1; border-color: #BFE6DE; color: #2A9D8F; }
+.pay-steps li.now { background: #123B5D; border-color: #123B5D; color: #fff; }
+
+.receipt-ok { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; padding: 18px 20px; border-radius: 12px; background: #E5F5F1; border: 1px solid #BFE6DE; }
+.receipt-ok i { font-size: 30px; color: #2A9D8F; }
+.receipt-ok strong { display: block; font-size: 15px; color: #0B2942; }
+.receipt-ok small { color: #475569; font-size: 12px; }
+
+.completed-status a { color: inherit; text-decoration: none; }
+.completed-status a:hover { text-decoration: underline; }

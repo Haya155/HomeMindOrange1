@@ -1,0 +1,890 @@
+@{
+    ViewData["Title"] = "Warranty Center | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/css/management/warranty.css">
+    <link rel="stylesheet" href="~/css/user-detail-popups.css">
+    <link rel="stylesheet" href="~/css/animations.css">
+    <link rel="stylesheet" href="~/css/app-shell.css">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout">
+
+    <!-- ================= NAVBAR ================= -->
+<partial name="~/Views/Shared/_SharedAppNavbar_ee150e1ae8.cshtml" />
+
+<!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+        <!-- PAGE HEADER -->
+
+        <div class="page-heading">
+
+            <div>
+                <p class="page-label">DEVICE PROTECTION</p>
+
+                <h1>Warranty Center</h1>
+
+                <p>
+                    Keep track of your device warranties and never miss important coverage dates.
+                </p>
+            </div>
+
+            <a href="~/live-dispatch" class="btn-primary-custom">
+                <i class="bi bi-tools" aria-hidden="true"></i>
+                Request Service
+            </a>
+
+        </div>
+
+
+        <!-- ================= SUMMARY ================= -->
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+
+                <div class="summary-icon blue">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i>
+                </div>
+
+                <div>
+                    <span>Total Warranties</span>
+                    <strong>14</strong>
+                    <small>Registered devices</small>
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="summary-icon green">
+                    <i class="bi bi-check-circle" aria-hidden="true"></i>
+                </div>
+
+                <div>
+                    <span>Active Coverage</span>
+                    <strong>10</strong>
+                    <small>Currently protected</small>
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="summary-icon amber">
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                </div>
+
+                <div>
+                    <span>Expiring Soon</span>
+                    <strong>1</strong>
+                    <small>Within 30 days</small>
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="summary-icon red">
+                    <i class="bi bi-shield-x" aria-hidden="true"></i>
+                </div>
+
+                <div>
+                    <span>Expired</span>
+                    <strong>3</strong>
+                    <small>Needs attention</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= WARRANTY LIST ================= -->
+
+        <section class="warranty-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Your Device Warranties</h2>
+
+                    <p>
+                        Review your current warranty coverage and expiration dates.
+                    </p>
+                </div>
+
+                <span class="coverage-note">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    Coverage updates automatically
+                </span>
+
+            </div>
+
+
+            <div class="coverage-verification" role="note">
+                <i class="bi bi-patch-question" aria-hidden="true"></i>
+                <div>
+                    <strong>Warranty Active — Coverage Verification Required</strong>
+                    <p>An active warranty period does not guarantee that a specific fault is covered. The authorized agent confirms coverage before the repair. Devices marked <b>Warranty Expired</b> are served by independent technicians.</p>
+                </div>
+            </div>
+
+            <div class="warranty-grid">
+
+                <article class="warranty-card" id="samsung-ac-living" data-device-id="samsung-ac-living">
+                    <div class="warranty-card-top">
+                        <div class="device-icon ac-icon">
+                            <i class="bi bi-snow" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge active">
+                            Warranty Active
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Air Conditioner</h3>
+                        <p>
+                            Samsung · Living Room
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>Samsung</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Jan 15, 2026</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ends</span>
+                            <strong>Jun 15, 2027</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Remaining</span>
+                            <strong>7 months</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 44%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="samsung-tv-living" data-device-id="samsung-tv-living">
+                    <div class="warranty-card-top">
+                        <div class="device-icon ac-icon">
+                            <i class="bi bi-tv" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge active">
+                            Warranty Active
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Television</h3>
+                        <p>
+                            Samsung · Living Room
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>Samsung</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Sep 1, 2026</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ends</span>
+                            <strong>Sep 1, 2028</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Remaining</span>
+                            <strong>22 months</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 92%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="lg-ac-bedroom" data-device-id="lg-ac-bedroom">
+                    <div class="warranty-card-top">
+                        <div class="device-icon ac-icon">
+                            <i class="bi bi-snow" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge active">
+                            Warranty Active
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Air Conditioner</h3>
+                        <p>
+                            LG · Master Bedroom
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>LG</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Dec 10, 2025</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ends</span>
+                            <strong>Dec 10, 2027</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Remaining</span>
+                            <strong>13 months</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 55%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="lg-tv-bedroom" data-device-id="lg-tv-bedroom">
+                    <div class="warranty-card-top">
+                        <div class="device-icon ac-icon">
+                            <i class="bi bi-tv" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge active">
+                            Warranty Active
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Television</h3>
+                        <p>
+                            LG · Master Bedroom
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>LG</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Jul 20, 2026</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ends</span>
+                            <strong>Jul 20, 2027</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Remaining</span>
+                            <strong>9 months</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 72%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="lg-refrigerator-kitchen" data-device-id="lg-refrigerator-kitchen">
+                    <div class="warranty-card-top">
+                        <div class="device-icon refrigerator-icon">
+                            <i class="bi bi-box-seam" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge expiring">
+                            Expiring Soon
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Refrigerator</h3>
+                        <p>
+                            LG · Kitchen
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>LG</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Nov 24, 2025</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ends</span>
+                            <strong>Nov 24, 2026</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Remaining</span>
+                            <strong>23 days</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar warning-progress" style="width: 6%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="samsung-dishwasher-kitchen" data-device-id="samsung-dishwasher-kitchen">
+                    <div class="warranty-card-top">
+                        <div class="device-icon washing-icon">
+                            <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge active">
+                            Warranty Active
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Dishwasher</h3>
+                        <p>
+                            Samsung · Kitchen
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>Samsung</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Jun 2, 2026</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ends</span>
+                            <strong>Jun 2, 2028</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Remaining</span>
+                            <strong>19 months</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 79%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="lg-oven-kitchen" data-device-id="lg-oven-kitchen">
+                    <div class="warranty-card-top">
+                        <div class="device-icon heater-icon">
+                            <i class="bi bi-fire" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge active">
+                            Warranty Active
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Oven (Built-in)</h3>
+                        <p>
+                            LG · Kitchen
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>LG</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Aug 12, 2025</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ends</span>
+                            <strong>Aug 12, 2027</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Remaining</span>
+                            <strong>9 months</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 39%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="samsung-microwave-kitchen" data-device-id="samsung-microwave-kitchen">
+                    <div class="warranty-card-top">
+                        <div class="device-icon heater-icon">
+                            <i class="bi bi-lightning-charge" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge expired">
+                            Warranty Expired
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Microwave</h3>
+                        <p>
+                            Samsung · Kitchen
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>Samsung</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Feb 1, 2025</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ended</span>
+                            <strong>Feb 1, 2026</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Status</span>
+                            <strong>Expired</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar expired-progress" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="samsung-washer-laundry" data-device-id="samsung-washer-laundry">
+                    <div class="warranty-card-top">
+                        <div class="device-icon washing-icon">
+                            <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge active">
+                            Warranty Active
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Washing Machine</h3>
+                        <p>
+                            Samsung · Laundry Room
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>Samsung</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Mar 20, 2026</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ends</span>
+                            <strong>Mar 20, 2028</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Remaining</span>
+                            <strong>17 months</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 69%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="lg-dryer-laundry" data-device-id="lg-dryer-laundry">
+                    <div class="warranty-card-top">
+                        <div class="device-icon washing-icon">
+                            <i class="bi bi-wind" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge active">
+                            Warranty Active
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Clothes Dryer</h3>
+                        <p>
+                            LG · Laundry Room
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>LG</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Mar 20, 2026</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ends</span>
+                            <strong>Mar 20, 2027</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Remaining</span>
+                            <strong>5 months</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 38%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="ariston-water-heater-bathroom" data-device-id="ariston-water-heater-bathroom">
+                    <div class="warranty-card-top">
+                        <div class="device-icon heater-icon">
+                            <i class="bi bi-droplet" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge expired">
+                            Warranty Expired
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Water Heater</h3>
+                        <p>
+                            Ariston · Bathroom
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>Ariston</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Sep 10, 2024</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ended</span>
+                            <strong>Sep 10, 2026</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Status</span>
+                            <strong>Expired</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar expired-progress" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="samsung-freezer-store" data-device-id="samsung-freezer-store">
+                    <div class="warranty-card-top">
+                        <div class="device-icon refrigerator-icon">
+                            <i class="bi bi-box-seam" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge active">
+                            Warranty Active
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Deep Freezer</h3>
+                        <p>
+                            Samsung · Store Room
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>Samsung</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Mar 5, 2026</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ends</span>
+                            <strong>Mar 5, 2028</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Remaining</span>
+                            <strong>16 months</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 67%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="ariston-boiler-utility" data-device-id="ariston-boiler-utility">
+                    <div class="warranty-card-top">
+                        <div class="device-icon heater-icon">
+                            <i class="bi bi-thermometer-sun" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge active">
+                            Warranty Active
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Heating Boiler</h3>
+                        <p>
+                            Ariston · Utility Room
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>Ariston</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Oct 5, 2025</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ends</span>
+                            <strong>Oct 5, 2027</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Remaining</span>
+                            <strong>11 months</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 46%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+
+                <article class="warranty-card" id="grundfos-water-pump-roof" data-device-id="grundfos-water-pump-roof">
+                    <div class="warranty-card-top">
+                        <div class="device-icon heater-icon">
+                            <i class="bi bi-moisture" aria-hidden="true"></i>
+                        </div>
+                        <span class="status-badge expired">
+                            Warranty Expired
+                        </span>
+                    </div>
+                    <div class="device-info">
+                        <h3>Water Pump</h3>
+                        <p>
+                            Grundfos · Roof Water Tank
+                        </p>
+                    </div>
+                    <div class="warranty-details">
+                        <div class="detail-row">
+                            <span>Warranty Provider</span>
+                            <strong>Grundfos</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Purchase Date</span>
+                            <strong>Jan 8, 2024</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>Warranty Ended</span>
+                            <strong>Jan 8, 2026</strong>
+                        </div>
+                    </div>
+                    <div class="progress-area">
+                        <div class="progress-label">
+                            <span>Coverage Status</span>
+                            <strong>Expired</strong>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar expired-progress" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button type="button" class="details-link warranty-preview-button">View Details</button>
+                        <a href="~/live-dispatch" class="service-link">
+                            Request Service
+                        </a>
+                    </div>
+                </article>
+            </div>
+
+        </section>
+
+
+        <!-- ================= WARRANTY TIPS ================= -->
+
+        <section class="warranty-info">
+
+            <div class="info-icon">
+                <i class="bi bi-lightbulb" aria-hidden="true"></i>
+            </div>
+
+            <div class="info-content">
+
+                <h3>Protect your warranty</h3>
+
+                <p>
+                    Keep purchase receipts, warranty documents, and maintenance records.
+                    Regular maintenance can also help keep your devices in good condition
+                    and make service claims easier.
+                </p>
+
+            </div>
+
+            <a href="~/management/maintenance-history" class="info-link">
+                View Maintenance History
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+
+        </section>
+
+
+        <!-- ================= CTA ================= -->
+
+        <section class="warranty-cta">
+
+            <div>
+                <span>NEED HELP?</span>
+
+                <h2>
+                    Your warranty is there to protect you.
+                </h2>
+
+                <p>
+                    If your device is covered and needs attention,
+                    request professional service through HOMEmind.
+                </p>
+            </div>
+
+            <a href="~/live-dispatch" class="btn-light-custom">
+                Request Service
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+
+        </section>
+
+    </main>
+
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" />
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="app-tabbar" aria-label="Quick navigation">
+    <a class="tab" href="~/dashboard"><i class="bi bi-house" aria-hidden="true"></i><span>Home</span></a>
+    <a class="tab" href="~/my-devices"><i class="bi bi-cpu" aria-hidden="true"></i><span>Devices</span></a>
+    <a class="tab tab-main" href="~/ai-assistant"><span class="tab-main-icon"><i class="bi bi-stars" aria-hidden="true"></i></span><span>AI</span></a>
+    <a class="tab" href="~/services-history"><i class="bi bi-tools" aria-hidden="true"></i><span>Services</span></a>
+    <label class="tab active" for="more-toggle"><i class="bi bi-grid" aria-hidden="true"></i><span>More</span></label>
+</nav>
+
+<input type="checkbox" id="more-toggle" class="more-toggle" aria-label="Open more menu">
+<label for="more-toggle" class="more-overlay" aria-label="Close menu"></label>
+<div class="more-sheet">
+    <div class="more-handle"></div>
+    <p class="more-title">More</p>
+    <div class="more-grid">
+        <a class="more-item" href="~/my-technicians"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Technicians</span></a>
+        <a class="more-item" href="~/live-dispatch"><i class="bi bi-broadcast" aria-hidden="true"></i><span>Request Service</span></a>
+        <a class="more-item" href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span></a>
+        <a class="more-item" href="~/management/maintenance-history"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Maintenance History</span></a>
+        <a class="more-item" href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Warranty Center</span></a>
+        <a class="more-item" href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Repair vs Replace</span></a>
+        <a class="more-item" href="~/profile"><i class="bi bi-person" aria-hidden="true"></i><span>My Profile</span></a>
+        <a class="more-item danger" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Log out</span></a>
+    </div>
+</div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/animations.js"></script>
+<script src="~/js/view-modal.js"></script>
+<script src="~/js/user-detail-popups.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

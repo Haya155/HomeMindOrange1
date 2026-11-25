@@ -1,0 +1,153 @@
+@{
+    ViewData["Title"] = "Add Account | HOMEmind";
+}
+
+@section Head {
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23123B5D'/%3E%3Cpath d='M16 7 6.5 15H9v9h14v-9h2.5z' fill='%23fff'/%3E%3Cpath d='M16 22.2c-2.6-1.8-3.9-3-3.9-4.5 0-1.1.8-1.9 1.8-1.9.8 0 1.6.4 2.1 1.1.5-.7 1.3-1.1 2.1-1.1 1 0 1.8.8 1.8 1.9 0 1.5-1.3 2.7-3.9 4.5z' fill='%232A9D8F'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/workspace.css">
+    <link rel="stylesheet" href="~/css/mobile-menu.css">
+}
+
+    <div class="dashboard-layout">
+        <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Open menu">
+        <label for="menu-toggle" class="menu-burger" aria-label="Open menu"><i class="bi bi-list" aria-hidden="true"></i></label>
+        <label for="menu-toggle" class="menu-overlay" aria-label="Close menu"></label>
+        <aside class="sidebar">
+            <a class="brand" href="~/admin-dashboard" aria-label="HOMEmind admin">
+                <span class="brand-mark"><i class="bi bi-house-heart-fill" aria-hidden="true"></i></span>
+                <span class="brand-name">HOME<span>mind</span></span>
+            </a>
+            <div class="sidebar-label">ADMIN</div>
+            <nav class="sidebar-nav" aria-label="Admin navigation">
+                <a class="nav-link" href="~/admin-dashboard"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span></a>
+                <a class="nav-link" href="~/admin-requests"><i class="bi bi-inbox" aria-hidden="true"></i><span>Service Requests</span></a>
+                <a class="nav-link active" aria-current="page" href="~/admin-users"><i class="bi bi-people" aria-hidden="true"></i><span>Users</span></a>
+                <a class="nav-link" href="~/admin-companies"><i class="bi bi-buildings" aria-hidden="true"></i><span>Companies</span></a>
+                <a class="nav-link" href="~/admin-technicians"><i class="bi bi-person-vcard" aria-hidden="true"></i><span>Technicians</span><span class="nav-count">3</span></a>
+                <a class="nav-link" href="~/admin-commissions"><i class="bi bi-cash-coin" aria-hidden="true"></i><span>Commissions</span></a>
+                <a class="nav-link" href="~/admin-categories"><i class="bi bi-tags" aria-hidden="true"></i><span>Categories</span></a>
+                <a class="nav-link" href="~/admin-reports"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Reports</span></a>
+                <a class="nav-link" href="~/admin-profile"><i class="bi bi-person-circle" aria-hidden="true"></i><span>My Profile</span></a>
+                </nav>
+            <a class="logout-link" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Back to Home</span></a>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-title"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Add Account</h1></div>
+                <div class="topbar-actions">
+                    <a class="profile-chip" href="~/admin-profile"><span class="avatar">A</span>
+                        <span class="profile-copy"><strong>HOMEmind Admin</strong><small>Administrator</small></span></a>
+                </div>
+            </header>
+
+            <div class="page-stack account-forms">
+                <nav class="account-tabs" aria-label="Account type">
+                    <a class="account-tab tab-user" href="#new-user"><i class="bi bi-person" aria-hidden="true"></i> User</a>
+                    <a class="account-tab tab-technician" href="#new-technician"><i class="bi bi-person-vcard" aria-hidden="true"></i> Technician</a>
+                    <a class="account-tab tab-company" href="#new-company"><i class="bi bi-buildings" aria-hidden="true"></i> Company</a>
+                </nav>
+
+                <article class="panel account-form" id="new-user">
+                    <div class="panel-header"><div><p class="panel-eyebrow">NEW ACCOUNT</p><h2>User information</h2></div></div>
+                    <form class="form-grid" action="~/admin-users">
+                        <h3 class="form-section">Personal details</h3>
+                        <div><label for="userName">Full name</label><input type="text" id="userName" name="userName" placeholder="e.g. Lina Saleh" required></div>
+                        <div><label for="userEmail">Email</label><input type="email" id="userEmail" name="userEmail" placeholder="name@@example.com" required></div>
+                        <div><label for="userPhone">Phone</label><input type="tel" id="userPhone" name="userPhone" placeholder="07XXXXXXXX" required></div>
+                        <div><label for="userCity">City</label><input type="text" id="userCity" name="userCity" placeholder="e.g. Amman" required></div>
+                        <div class="full"><label for="userAddress">Address</label><input type="text" id="userAddress" name="userAddress" placeholder="Street, building, area"></div>
+                        <h3 class="form-section">Account</h3>
+                        <div><label for="userType">Account type</label><select id="userType" name="userType" required><option value="individual">Individual</option></select></div>
+                        <div><label for="userStatus">Status</label><select id="userStatus" name="userStatus" required><option value="active">Active</option><option value="suspended">Suspended</option></select></div>
+                        <div><label for="userPassword">Temporary password</label><input type="password" id="userPassword" name="userPassword" required></div><div><label for="userConfirm">Confirm password</label><input type="password" id="userConfirm" name="userConfirm" required></div>
+                        <div class="full"><label class="check-line"><input type="checkbox" name="userWelcome" checked> Send a welcome email with the login details</label></div>
+                        <div class="full"><label for="userNotes">Admin notes</label><textarea id="userNotes" name="userNotes" rows="3" placeholder="Visible to admins only"></textarea></div>
+                        <div class="full"><button class="btn-primary-custom" type="submit">Add User</button> <a class="btn-outline-custom" href="~/admin-users">Cancel</a></div>
+                    </form>
+                </article>
+
+                <article class="panel account-form" id="new-technician">
+                    <div class="panel-header"><div><p class="panel-eyebrow">NEW ACCOUNT</p><h2>Technician information</h2></div></div>
+                    <form class="form-grid" action="~/admin-technicians" enctype="multipart/form-data">
+                        <h3 class="form-section">Account</h3>
+                        <div><label for="techName">Full name</label><input type="text" id="techName" name="techName" placeholder="e.g. Yousef Al-Rawashdeh" required></div>
+                        <div><label for="techEmail">Email</label><input type="email" id="techEmail" name="techEmail" placeholder="name@@example.com" required></div>
+                        <div><label for="techPhone">Phone</label><input type="tel" id="techPhone" name="techPhone" placeholder="07XXXXXXXX" required></div>
+                        <div><label for="techStatus">Status</label><select id="techStatus" name="techStatus" required><option value="active">Active</option><option value="pending">Pending approval</option><option value="suspended">Suspended</option></select></div>
+                        <div><label for="techPassword">Temporary password</label><input type="password" id="techPassword" name="techPassword" required></div><div><label for="techConfirm">Confirm password</label><input type="password" id="techConfirm" name="techConfirm" required></div>
+                        <h3 class="form-section">Technician type</h3>
+                        <div class="full"><label for="techType">Who is this technician?</label>
+                            <select id="techType" name="techType" required><option value="independent" selected>Independent technician</option><option value="authorized">Authorized brand service center / agent</option></select>
+                            <p class="form-hint">This value is stored on the account. HOMEmind uses it, not the email address, to decide which requests the technician receives.</p></div>
+                        <div class="full authorized-only">
+                            <div class="form-grid">
+                                <div><label for="centerName">Service center name</label><input type="text" id="centerName" name="centerName" placeholder="e.g. LG Service Center 1"></div>
+                                <div><label for="authNumber">Authorization number</label><input type="text" id="authNumber" name="authNumber" placeholder="Issued by the manufacturer"></div>
+                                <div><label for="centerAddress">Center address</label><input type="text" id="centerAddress" name="centerAddress" placeholder="Street, area, city"></div>
+                                <div><label for="authLetter">Authorization letter</label><input type="file" id="authLetter" name="authLetter" accept=".pdf,image/png,image/jpeg"></div>
+                                <div class="full"><label>Brands this center services</label><div class="check-grid"><label><input type="checkbox" name="brands" value="LG"> LG</label><label><input type="checkbox" name="brands" value="Samsung"> Samsung</label><label><input type="checkbox" name="brands" value="Ariston"> Ariston</label><label><input type="checkbox" name="brands" value="Carrier"> Carrier</label><label><input type="checkbox" name="brands" value="Cummins"> Cummins</label><label><input type="checkbox" name="brands" value="Otis"> Otis</label><label><input type="checkbox" name="brands" value="Grundfos"> Grundfos</label><label><input type="checkbox" name="brands" value="Toyota"> Toyota</label></div>
+                                    <p class="form-hint">A center only receives warranty requests for the brands ticked here.</p></div>
+                            </div>
+                        </div>
+                        <h3 class="form-section">Professional details</h3>
+                        <div><label for="techSpecialty">Specialty</label><select id="techSpecialty" name="techSpecialty" required><option value="Electrical">Electrical</option><option value="Water">Water &amp; Plumbing</option><option value="AC">Air Conditioning</option><option value="Smart">Smart Electronics</option><option value="Appliances">Home Appliances</option><option value="Washers">Washing Machines</option></select></div>
+                        <div><label for="techArea">Service area</label><input type="text" id="techArea" name="techArea" placeholder="e.g. Amman" required></div>
+                        <div><label for="techExperience">Years of experience</label><input type="number" id="techExperience" name="techExperience" required min="0"></div>
+                        <div><label for="techHours">Working hours</label><select id="techHours" name="techHours" required><option value="day">8:00 AM – 6:00 PM</option><option value="late">10:00 AM – 8:00 PM</option><option value="247">24 / 7 emergency</option></select></div>
+                        <div><label for="techAvailability">Availability</label><select id="techAvailability" name="techAvailability" required><option value="available">Available for new requests</option><option value="busy">Busy — only urgent requests</option><option value="off">Not available</option></select></div>
+                        <div class="independent-only"><label for="techCommission">Platform commission (%)</label><input type="number" id="techCommission" name="techCommission" min="0" max="100" value="10"></div>
+                        <div class="full"><label for="techCertificate">Certificate or ID document</label><input type="file" id="techCertificate" name="techCertificate" accept=".pdf,image/png,image/jpeg"></div>
+                        <div class="full"><label for="techBio">About</label><textarea id="techBio" name="techBio" rows="3" maxlength="500" placeholder="Experience and the work they do best"></textarea></div>
+                        <div class="full"><label class="check-line"><input type="checkbox" name="techVerified"> Mark as verified by HOMEmind</label></div>
+                        <div class="full"><button class="btn-primary-custom" type="submit">Add Technician</button> <a class="btn-outline-custom" href="~/admin-technicians">Cancel</a></div>
+                    </form>
+                </article>
+
+                <article class="panel account-form" id="new-company">
+                    <div class="panel-header"><div><p class="panel-eyebrow">NEW ACCOUNT</p><h2>Company information</h2></div></div>
+                    <form class="form-grid" action="~/admin-companies">
+                        <h3 class="form-section">Company</h3>
+                        <div><label for="companyName">Company name</label><input type="text" id="companyName" name="companyName" placeholder="e.g. Amman Towers Group" required></div>
+                        <div><label for="companyIndustry">Industry</label><select id="companyIndustry" name="companyIndustry" required><option value="property">Property management</option><option value="healthcare">Healthcare</option><option value="retail">Retail &amp; malls</option><option value="industrial">Industrial &amp; warehousing</option><option value="hospitality">Hospitality</option><option value="other">Other</option></select></div>
+                        <div><label for="companyReg">Commercial registration no.</label><input type="text" id="companyReg" name="companyReg" required></div>
+                        <div><label for="companyTax">Tax number</label><input type="text" id="companyTax" name="companyTax"></div>
+                        <div><label for="companyEmail">Company email</label><input type="email" id="companyEmail" name="companyEmail" placeholder="info@@company.com" required></div>
+                        <div><label for="companyPhone">Company phone</label><input type="tel" id="companyPhone" name="companyPhone" placeholder="06XXXXXXX" required></div>
+                        <div><label for="companyCity">City</label><input type="text" id="companyCity" name="companyCity" placeholder="e.g. Amman" required></div>
+                        <div><label for="companyAddress">Head office address</label><input type="text" id="companyAddress" name="companyAddress" placeholder="Street, building, area" required></div>
+                        <h3 class="form-section">Sites and plan</h3>
+                        <div><label for="companyLocations">Number of locations</label><input type="number" id="companyLocations" name="companyLocations" required min="1"></div>
+                        <div><label for="companyEquipment">Approximate equipment count</label><input type="number" id="companyEquipment" name="companyEquipment" min="0"></div>
+                        <div><label for="companyPlan">Subscription plan</label><select id="companyPlan" name="companyPlan" required><option value="starter">Starter</option><option value="business">Business</option><option value="enterprise">Enterprise</option></select></div>
+                        <div><label for="companyBilling">Billing cycle</label><select id="companyBilling" name="companyBilling" required><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div>
+                        <h3 class="form-section">Primary contact</h3>
+                        <div><label for="contactName">Contact name</label><input type="text" id="contactName" name="contactName" placeholder="Full name" required></div>
+                        <div><label for="contactRole">Role</label><input type="text" id="contactRole" name="contactRole" placeholder="e.g. Facilities manager" required></div>
+                        <div><label for="contactEmail">Contact email</label><input type="email" id="contactEmail" name="contactEmail" placeholder="name@@company.com" required></div>
+                        <div><label for="contactPhone">Contact phone</label><input type="tel" id="contactPhone" name="contactPhone" placeholder="07XXXXXXXX" required></div>
+                        <h3 class="form-section">Company login</h3>
+                        <div><label for="companyLogin">Login email</label><input type="email" id="companyLogin" name="companyLogin" placeholder="The company admin signs in with this email" required></div>
+                        <div><label for="companyStatus">Status</label><select id="companyStatus" name="companyStatus" required><option value="active">Active</option><option value="suspended">Suspended</option></select></div>
+                        <div><label for="companyPassword">Temporary password</label><input type="password" id="companyPassword" name="companyPassword" required></div><div><label for="companyConfirm">Confirm password</label><input type="password" id="companyConfirm" name="companyConfirm" required></div>
+                        <div class="full"><label class="check-line"><input type="checkbox" name="companyPreferAuth" checked> Send warranty-covered equipment to authorized brand centers first</label></div>
+                        <div class="full"><label for="companyNotes">Admin notes</label><textarea id="companyNotes" name="companyNotes" rows="3" placeholder="Visible to admins only"></textarea></div>
+                        <div class="full"><button class="btn-primary-custom" type="submit">Add Company</button> <a class="btn-outline-custom" href="~/admin-companies">Cancel</a></div>
+                    </form>
+                </article>
+            </div>
+
+            <partial name="~/Views/Shared/_SharedAdminFooter_11387e3487.cshtml" />
+        </main>
+    </div>
+
+@section Scripts {
+    <script src="~/js/animations.js"></script>
+}

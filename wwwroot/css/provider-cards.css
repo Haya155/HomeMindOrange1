@@ -1,0 +1,307 @@
+/* ================= STEP 2: SERVICE PROVIDERS ================= */
+
+.provider-section {
+    margin-bottom: 32px;
+    scroll-margin-top: 90px;
+}
+
+
+.provider-intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+.provider-intro h3 {
+    color: #172033;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.provider-intro p {
+    color: #64748B;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.provider-intro-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #E5F5F1;
+    color: #2A9D8F;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.provider-intro-icon.independent,
+.provider-intro-icon.warn {
+    background: #FFF4E5;
+    color: #B45309;
+}
+
+.provider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+.provider-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: #F7FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    transition: 0.2s ease;
+}
+
+.provider-card:hover {
+    border-color: #C9DCE3;
+}
+
+.provider-card:has(.provider-radio:checked) {
+    background: #FFFFFF;
+    border-color: #2A9D8F;
+    box-shadow: 0 0 0 2px rgba(42, 157, 143, 0.18);
+}
+
+.provider-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.provider-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.provider-head h4 {
+    color: #172033;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.provider-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #E5F5F1;
+    color: #2A9D8F;
+    border-radius: 9px;
+    font-size: 16px;
+}
+
+.provider-icon.independent {
+    background: #FFF4E5;
+    color: #B45309;
+}
+
+.provider-tag {
+    display: inline-block;
+    padding: 3px 7px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.provider-tag.authorized {
+    background: #E5F5F1;
+    color: #1F7A6F;
+}
+
+.provider-tag.independent {
+    background: #FFF4E5;
+    color: #B45309;
+}
+
+.provider-facts {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.provider-facts li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.provider-facts span {
+    color: #94A3B8;
+}
+
+.provider-facts strong {
+    color: #172033;
+    font-weight: 600;
+    text-align: right;
+}
+
+.provider-facts .bi-star-fill {
+    color: #E9A23B;
+    font-size: 12px;
+}
+
+.provider-facts strong.provider-available {
+    color: #15803D;
+}
+
+.provider-details summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 11px;
+    background: #FFFFFF;
+    border: 1px solid #D5E2EA;
+    border-radius: 8px;
+    color: #123B5D;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.provider-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.provider-details summary:hover {
+    border-color: #123B5D;
+}
+
+.provider-details p {
+    margin-top: 9px;
+    color: #64748B;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.provider-select {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 12px;
+    background: #123B5D;
+    border: 1px solid #123B5D;
+    border-radius: 8px;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.provider-select:hover {
+    background: #0B2942;
+}
+
+.provider-card:has(.provider-radio:checked) .provider-select {
+    background: #2A9D8F;
+    border-color: #2A9D8F;
+}
+
+.provider-card:has(.provider-radio:checked) .provider-select::after {
+    content: " ✓";
+    margin-left: 4px;
+}
+
+.provider-radio:focus-visible ~ .provider-select {
+    outline: 2px solid #2A9D8F;
+    outline-offset: 2px;
+}
+
+.provider-confirm {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 18px;
+    padding: 13px 15px;
+    background: #EAF4F8;
+    border-radius: 10px;
+}
+
+.provider-confirm p {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    color: #123B5D;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.provider-group:has(.provider-radio:checked) .provider-confirm {
+    display: flex;
+}
+
+
+
+
+/* ===== provider cards inside the company workspace ===== */
+.provider-tag.inhouse { background: #E8EEF7; color: #123B5D; }
+.provider-icon.inhouse { background: #E8EEF7; color: #123B5D; }
+
+.provider-group { margin-top: 16px; }
+
+.assign-panel { display: none; scroll-margin-top: 90px; }
+.assign-panel:target { display: block; }
+
+.assign-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin-bottom: 14px;
+    color: var(--hm-muted);
+    font-size: 13px;
+}
+
+.assign-meta strong { color: var(--hm-navy); font-weight: 600; }
+
+.assign-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.assign-note.active { background: #EAF8EF; color: #166534; }
+.assign-note.expired { background: #FFF4E5; color: #B45309; }
+
+.route-tag { display: block; margin-top: 2px; color: var(--hm-muted); font-size: 12px; }
+.assign-link { padding: 6px 12px; font-size: 12px; }
+.assign-close { margin-left: auto; }
+.assign-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+
+
+/* Automatic routing summary for customer/company requests */
+.auto-route-card{display:flex;align-items:flex-start;gap:14px;padding:18px;border:1px solid #d9e8ed;border-radius:14px;background:linear-gradient(135deg,#f5fbfb,#f8fbfd);margin:18px 0 22px}
+.auto-route-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#e3f3f0;color:#21877d;font-size:19px}
+.auto-route-card strong{display:block;color:#123b5d;font-weight:750;margin:2px 0 5px}
+.auto-route-card p{margin:0;color:#5d6f80;line-height:1.6;font-size:14px}
+.auto-route-card.independent-route{background:#f7f9fc;border-color:#e1e8ef}
+
+/* Company routing panels have no .provider-group wrapper, so their confirm
+   buttons (Assign selected technician / Send request) were never shown. */
+.assign-panel .provider-confirm { display: flex; flex-wrap: wrap; }
+.assign-panel .provider-confirm .company-route-actions { margin-top: 0; }

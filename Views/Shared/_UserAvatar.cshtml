@@ -1,0 +1,37 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using HomeMindOrange1.Models
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var currentUser = await UserManager.GetUserAsync(User);
+
+    string initials = "U";
+
+    if (!string.IsNullOrWhiteSpace(currentUser?.FullName))
+    {
+        var names = currentUser.FullName.Split(
+            ' ', StringSplitOptions.RemoveEmptyEntries);
+
+        initials = names[0][0].ToString();
+
+        if (names.Length > 1)
+        {
+            initials += names[names.Length - 1][0];
+        }
+
+        initials = initials.ToUpper();
+    }
+}
+
+@if (!string.IsNullOrWhiteSpace(currentUser?.ProfilePicturePath))
+{
+    <span class="app-avatar" style="overflow: hidden; padding: 0;">
+        <img src="@currentUser.ProfilePicturePath"
+             alt="Profile Picture"
+             style="width: 100%; height: 100%; object-fit: cover;" />
+    </span>
+}
+else
+{
+    <span class="app-avatar">@initials</span>
+}

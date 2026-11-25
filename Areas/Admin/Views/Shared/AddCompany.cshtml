@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Add Company | HOMEmind";
+}
+
+@section Head {
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23123B5D'/%3E%3Cpath d='M16 7 6.5 15H9v9h14v-9h2.5z' fill='%23fff'/%3E%3Cpath d='M16 22.2c-2.6-1.8-3.9-3-3.9-4.5 0-1.1.8-1.9 1.8-1.9.8 0 1.6.4 2.1 1.1.5-.7 1.3-1.1 2.1-1.1 1 0 1.8.8 1.8 1.9 0 1.5-1.3 2.7-3.9 4.5z' fill='%232A9D8F'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/workspace.css">
+    <link rel="stylesheet" href="~/css/mobile-menu.css">
+}
+
+    <div class="dashboard-layout">
+        <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Open menu">
+        <label for="menu-toggle" class="menu-burger" aria-label="Open menu"><i class="bi bi-list" aria-hidden="true"></i></label>
+        <label for="menu-toggle" class="menu-overlay" aria-label="Close menu"></label>
+        <aside class="sidebar">
+            <a class="brand" href="~/admin-dashboard" aria-label="HOMEmind admin">
+                <span class="brand-mark"><i class="bi bi-house-heart-fill" aria-hidden="true"></i></span>
+                <span class="brand-name">HOME<span>mind</span></span>
+            </a>
+            <div class="sidebar-label">ADMIN</div>
+            <nav class="sidebar-nav" aria-label="Admin navigation">
+                <a class="nav-link" href="~/admin-dashboard"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span></a>
+                <a class="nav-link" href="~/admin-requests"><i class="bi bi-inbox" aria-hidden="true"></i><span>Service Requests</span></a>
+                <a class="nav-link" href="~/admin-users"><i class="bi bi-people" aria-hidden="true"></i><span>Users</span></a>
+                <a class="nav-link active" aria-current="page" href="~/admin-companies"><i class="bi bi-buildings" aria-hidden="true"></i><span>Companies</span></a>
+                <a class="nav-link" href="~/admin-technicians"><i class="bi bi-person-vcard" aria-hidden="true"></i><span>Technicians</span><span class="nav-count">3</span></a>
+                <a class="nav-link" href="~/admin-commissions"><i class="bi bi-cash-coin" aria-hidden="true"></i><span>Commissions</span></a>
+                <a class="nav-link" href="~/admin-categories"><i class="bi bi-tags" aria-hidden="true"></i><span>Categories</span></a>
+                <a class="nav-link" href="~/admin-reports"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Reports</span></a>
+                </nav>
+            <a class="logout-link" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Back to Home</span></a>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-title"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Add Company</h1></div>
+                <div class="topbar-actions">
+                    <a class="profile-chip" href="~/admin-dashboard"><span class="avatar">A</span>
+                        <span class="profile-copy"><strong>HOMEmind Admin</strong><small>Administrator</small></span></a>
+                </div>
+            </header>
+
+            <div class="page-stack">
+                <article class="panel">
+                    <div class="panel-header"><div><p class="panel-eyebrow">NEW COMPANY</p><h2>Company information</h2></div></div>
+                    <form class="form-grid" action="~/admin-companies">
+                        <div><label for="companyName">Company name</label><input type="text" id="companyName" name="companyName" placeholder="e.g. Amman Towers Group" required></div>
+                        <div><label for="fullName">Contact person</label><input type="text" id="fullName" name="fullName" placeholder="e.g. Omar Khaled" required></div>
+                        <div><label for="email">Email</label><input type="email" id="email" name="email" placeholder="name@@example.com" required></div>
+                        <div><label for="phone">Phone</label><input type="tel" id="phone" name="phone" placeholder="06XXXXXXX"></div>
+                        <div><label for="plan">Subscription plan</label><select id="plan" name="plan" required><option>Starter</option><option>Business</option><option>Enterprise</option></select></div>
+                        <div><label for="password">Temporary password</label><input type="password" id="password" name="password" required></div>
+                        <div><label for="confirmPassword">Confirm password</label><input type="password" id="confirmPassword" name="confirmPassword" required></div>
+                        <div class="full"><button class="btn-primary-custom" type="submit">Add Company</button> <a class="btn-outline-custom" href="~/admin-companies">Cancel</a></div>
+                    </form>
+                </article>
+            </div>
+
+            <partial name="~/Views/Shared/_SharedAdminFooter_11387e3487.cshtml" />
+        </main>
+    </div>
+
+@section Scripts {
+    <script src="~/js/animations.js"></script>
+}

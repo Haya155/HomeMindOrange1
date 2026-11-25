@@ -1,0 +1,102 @@
+/* =====================================================
+   HOMEmind theme - one place for the root colors.
+   Load this file LAST on every page.
+===================================================== */
+:root {
+    --c-navy: #123B5D;
+    --c-navy-deep: #0B2942;
+    --c-teal: #2A9D8F;
+    --c-teal-light: #72D1C4;
+    --c-page: #F7FAFC;
+    --c-muted: #64748B;
+    --c-text: #172033;
+    --c-border: #E2E8F0;
+    --c-soft: #EAF4F8;
+    --c-mint: #E6F6F2;
+    --c-white: #FFFFFF;
+    --c-radius: 16px;
+    --c-shadow: 0 8px 28px rgba(15, 41, 66, 0.06);
+    --c-shadow-hover: 0 16px 34px rgba(15, 41, 66, 0.12);
+}
+
+/* ---------- Footers use the root navy (no near-black) ---------- */
+.home-footer,
+.app-footer {
+    background: var(--c-navy-deep);
+}
+
+/* ---------- Cards: same height, same radius, same hover ---------- */
+.stats-grid,
+.card-grid,
+.hx-grid {
+    align-items: stretch;
+}
+.stat-card,
+.job-card,
+.site-card,
+.tech-card,
+.device-card,
+.hx-card {
+    height: 100%;
+}
+.site-card,
+.tech-card,
+.device-card,
+.panel {
+    border-radius: var(--c-radius);
+}
+
+/* ---------- Page entrance + hover animation (CSS only) ---------- */
+@keyframes hx-fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+}
+.main-content > section,
+.main-content > .panel,
+.plans-main > * {
+    animation: hx-fade-up .5s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+    .main-content > section, .main-content > .panel, .plans-main > * { animation: none; }
+}
+
+/* ---------- Account menu: subscription link ---------- */
+.app-drop-menu a .sub-pill {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--c-mint);
+    color: var(--c-teal);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* ---------- Subscription reminder banner (provider pages) ---------- */
+.sub-banner {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 12px 16px;
+    border: 1px solid #F5D9A1; border-radius: 14px; background: #FFF9EC; color: #92400E;
+    font-size: 13.5px; font-weight: 600;
+}
+.sub-banner a { margin-left: auto; color: #92400E; font-weight: 800; text-decoration: underline; }
+
+/* ---------- Agent pages ---------- */
+.card-grid.agent-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px; }
+.tech-card { display: flex; flex-direction: column; gap: 14px; }
+.agent-person { display: flex; align-items: center; gap: 12px; }
+.agent-person h3 { margin: 0; font-size: 15px; color: var(--c-navy-deep); }
+.agent-person p { margin: 0; font-size: 12px; color: var(--c-muted); }
+.agent-person .badge { margin-left: auto; }
+.agent-person .app-avatar { flex: none; }
+.agent-plan { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 4px 0 8px; }
+.agent-plan strong { font-size: 34px; line-height: 1; color: var(--c-navy); }
+.agent-plan small { font-size: 13px; color: var(--c-muted); }
+@media (max-width: 900px) { .card-grid.agent-cards { grid-template-columns: 1fr; } }
+
+[hidden] { display: none !important; }
+
+/* ---------- Device cards: same column width in every room group ---------- */
+.devices-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); grid-auto-rows: auto; }
+.device-card { min-height: 0; }
+.room-heading { margin: 26px 0 12px; }
+/* Roles on home: keep the price pill on one line */
+.hx-role .price { white-space: nowrap; font-size: 11.5px; }

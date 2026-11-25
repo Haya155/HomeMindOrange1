@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Company Subscription Policy | HOMEmind";
+}
+
+@section Head {
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23123B5D'/%3E%3Cpath d='M16 7 6.5 15H9v9h14v-9h2.5z' fill='%23fff'/%3E%3Cpath d='M16 22.2c-2.6-1.8-3.9-3-3.9-4.5 0-1.1.8-1.9 1.8-1.9.8 0 1.6.4 2.1 1.1.5-.7 1.3-1.1 2.1-1.1 1 0 1.8.8 1.8 1.9 0 1.5-1.3 2.7-3.9 4.5z' fill='%232A9D8F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="~/css/policies.css">
+<link rel="stylesheet" href="~/css/animations.css">
+}
+
+<header class="policy-nav"><a class="policy-brand" href="~/home" aria-label="HOMEmind home"><span class="policy-logo-icon"><i class="bi bi-house-heart-fill" aria-hidden="true"></i></span><span>HOME<span>mind</span></span></a><nav class="policy-nav-links"><a href="~/home">Home</a><a href="~/company-plans">Company Plans</a><a href="~/terms">Terms</a><a href="~/privacy-policy">Privacy</a></nav></header>
+<main class="policy-shell">
+<section class="policy-hero"><p class="policy-kicker">HOMEmind · Clear and transparent</p><h1>Company Subscription Policy</h1><p>These draft subscription rules explain how HOMEmind plans to offer a limited free plan and paid company plans.</p></section>
+<section class="policy-card"><h2>1. Available plans</h2><p>HOMEmind intends to offer a limited Free plan, a paid Business plan, and a custom Enterprise plan. The features and indicative prices shown on the <a href="~/company-plans">Company Plans</a> page are a prototype proposal and may change before commercial launch.</p></section><section class="policy-card"><h2>2. Plan limits and access</h2><p>Each plan may limit the number of equipment records, locations, team members, reports, or administrative features. The applicable limits should be shown before a company selects or changes a plan.</p></section><section class="policy-card"><h2>3. Billing and renewals</h2><p>Paid subscriptions are intended to be billed monthly or annually as displayed at checkout. Before launch, HOMEmind must clearly disclose the billing amount, currency, renewal date, taxes or additional fees, accepted payment methods, and how to cancel. No paid subscription or automatic renewal is active in this prototype.</p></section><section class="policy-card"><h2>4. Cancellations and plan changes</h2><p>Companies should be able to request cancellation or a plan change through their account or support. The final policy must state when changes take effect, whether refunds or prorated amounts apply, and how access is handled after a paid plan ends.</p></section><section class="policy-card"><h2>5. Company data</h2><p>Ending a subscription should not silently delete company records. The production service should explain any read-only access period, export option, retention period, and deletion process, subject to applicable law.</p></section><section class="policy-card"><h2>6. Contact and legal review</h2><div class="policy-callout">This is a draft for the HOMEmind training project. Final billing, cancellation, and consumer/business terms should be reviewed for applicable local law and must match the actual subscription system.</div></section>
+<partial name="~/Views/Shared/_SharedPolicyFooter_5acabee2b2.cshtml" />
+</main>
+
+@section Scripts {
+<script src="~/js/animations.js"></script>
+}

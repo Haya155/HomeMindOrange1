@@ -1,0 +1,60 @@
+/* =====================================================
+   HOMEmind logo (single source of truth)
+   Mark = house + crossed hammer, wrench and screwdriver (home repair).
+   Loaded LAST on every page, so it overrides the old per-page logo boxes.
+===================================================== */
+
+.app-logo-icon,
+.logo-icon,
+.brand-mark,
+.policy-logo-icon,
+.hm-brand-icon {
+    display: inline-grid !important;
+    place-items: center;
+    flex: 0 0 auto;
+    background: #fff !important;
+    border: 1px solid #D5E5EC;
+    box-shadow: 0 8px 16px -10px rgba(11, 41, 66, 0.45);
+}
+
+.hm-mark {
+    display: block;
+    width: 82%;
+    height: 82%;
+    overflow: visible;
+}
+
+/* wordmark: HOME heavy, mind lighter */
+.logo-text,
+.app-logo-text,
+.brand-name,
+.hm-brand,
+.policy-brand,
+.pp-brand {
+    letter-spacing: -0.04em;
+}
+.logo-text span,
+.app-logo-text span,
+.brand-name span,
+.hm-brand-accent,
+.policy-brand > span > span,
+.pp-brand span {
+    font-weight: 600;
+}
+
+/* provider-plans brand is a bare link: give it the same lockup */
+.pp-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.pp-brand .hm-mark {
+    width: 38px;
+    height: 38px;
+    padding: 3px;
+    border: 1px solid #D5E5EC;
+    border-radius: 11px;
+    background: #fff;
+    box-sizing: border-box;
+}
+.pp-brand i { margin: 0; }

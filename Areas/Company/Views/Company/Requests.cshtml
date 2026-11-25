@@ -1,0 +1,197 @@
+@{
+    ViewData["Title"] = "Service Requests | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-company";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="~/css/workspace.css" rel="stylesheet"/>
+<link href="~/css/app-shell.css" rel="stylesheet"/>
+<link href="~/css/provider-cards.css" rel="stylesheet"/>
+<link href="~/css/service-flow.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link rel="stylesheet" href="~/css/workflow.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout">
+<!-- ================= NAVBAR ================= -->
+<partial name="~/Views/Shared/_SharedAppNavbar_7081a6fd39.cshtml" />
+<main class="main-content">
+<header class="topbar">
+<div class="topbar-title">
+<p class="eyebrow">COMPANY WORKSPACE</p>
+<h1>Service Requests</h1>
+<p class="page-description">Warranty requests go to the authorized brand agent. For expired warranties, assign your team or send the request to HOMEmind’s independent network.</p>
+</div>
+</header>
+<div class="page-stack">
+<div class="wf-banner"><i aria-hidden="true" class="bi bi-info-circle"></i><div>Every request can carry a <strong>cost center or PO reference</strong>. Estimates above <strong>100 JOD</strong> need your manager's approval before the technician starts. Warranty repairs at authorized agents are free and are never paid through HOMEmind.</div></div>
+<section class="stats-grid">
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-inbox"></i></span><span class="stat-caption">Open</span></div><p class="stat-value" data-count="9">9</p><p class="stat-label">Open requests</p></article>
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-plus-circle"></i></span><span class="stat-caption">New</span></div><p class="stat-value" data-count="3">3</p><p class="stat-label">Waiting for a technician</p></article>
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-tools"></i></span><span class="stat-caption">In progress</span></div><p class="stat-value" data-count="3">3</p><p class="stat-label">Being handled now</p></article>
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i aria-hidden="true" class="bi bi-box-seam"></i></span><span class="stat-caption">Parts</span></div><p class="stat-value" data-count="2">2</p><p class="stat-label">Waiting for spare parts</p></article>
+</section>
+
+<article class="panel company-new-request" id="create-company-request" hidden>
+  <div class="panel-header">
+    <div><p class="panel-eyebrow">NEW REQUEST</p><h2>Create a service request</h2></div>
+    <a class="btn-outline-custom" href="~/company-requests">Close</a>
+  </div>
+  <p class="stat-label">Add the equipment and describe the problem. Your selected technician will be assigned when the device is out of warranty.</p>
+  <form id="company-service-request-form" class="mt-3">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="company-request-device">Equipment</label>
+        <select class="form-select" id="company-request-device" required>
+          <option value="">Choose equipment</option>
+          <option value="Water Pump P-3" data-brand="Grundfos" data-warranty="Expired">Water Pump P-3 — Grundfos</option>
+          <option value="Chiller #2" data-brand="Carrier" data-warranty="Expired">Chiller #2 — Carrier</option>
+          <option value="Backup Generator" data-brand="Cummins" data-warranty="Active">Backup Generator — Cummins</option>
+          <option value="Medical Fridge" data-brand="LG" data-warranty="Active">Medical Fridge — LG</option>
+          <option value="Water Heater Boiler" data-brand="Ariston" data-warranty="Expired">Water Heater Boiler — Ariston</option>
+          <option value="Elevator Motor" data-brand="Otis" data-warranty="Active">Elevator Motor — Otis</option>
+          <option value="Forklift Charger" data-brand="Toyota" data-warranty="Expired">Forklift Charger — Toyota</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="company-request-location">Location</label>
+        <select class="form-select" id="company-request-location" required>
+          <option value="">Choose location</option>
+          <option>Al-Shifa Medical Wing</option>
+          <option>Sweifieh Residential</option>
+          <option>Abdali Office Tower</option>
+          <option>Sahab Warehouse</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="company-selected-technician">Selected technician</label>
+        <input class="form-control" id="company-selected-technician" type="text" readonly>
+        <small class="text-muted" id="company-technician-specialty"></small>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="company-request-priority">Priority</label>
+        <select class="form-select" id="company-request-priority">
+          <option>Normal</option><option>Urgent</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="company-cost-center">Cost center / PO reference</label>
+        <input class="form-control" id="company-cost-center" type="text" placeholder="e.g. CC-204 or PO-7781">
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="company-request-issue">Describe the problem</label>
+        <textarea class="form-control" id="company-request-issue" rows="3" placeholder="What is happening with the equipment?" required></textarea>
+      </div>
+      <div class="col-12"><p class="company-warranty-note" id="company-warranty-routing-note">Choose equipment to see how the request will be routed.</p></div>
+      <div class="col-12 d-flex gap-2 flex-wrap">
+        <button class="btn-primary-custom" type="submit"><i class="bi bi-send" aria-hidden="true"></i> Submit service request</button>
+        <a class="btn-outline-custom" href="~/company-technicians">Cancel</a>
+      </div>
+    </div>
+  </form>
+</article>
+<article class="panel">
+<div class="panel-header"><div><p class="panel-eyebrow">ALL SITES</p><h2>Open requests</h2></div></div>
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th>Device</th><th>Brand</th><th>Warranty</th><th>Issue</th><th>Site</th><th>Assigned to</th><th>Status</th><th>Opened</th></tr></thead>
+<tbody>
+<tr data-request-id="HM-320"><td><strong>Forklift Charger</strong></td><td>Toyota</td><td><span class="badge badge-urgent">Warranty Expired</span></td><td>Battery not holding charge</td><td>Sahab Warehouse</td><td>Yousef Al-Rawashdeh<span class="route-tag">Independent network</span></td><td><span class="badge badge-pending">Estimate waiting for approval</span> <a class="btn-primary-custom" href="~/estimate-approval?source=company&amp;request=HM-320&amp;equipment=Forklift%20Charger&amp;technician=Yousef%20Al-Rawashdeh&amp;total=145">Review estimate</a></td><td>11 Oct</td></tr>
+<tr><td><strong>Chiller #2</strong></td><td>Carrier</td><td><span class="badge badge-urgent">Warranty Expired</span></td><td>No cooling</td><td>Al-Shifa Medical Wing</td><td>Lina Qasem<span class="route-tag">Company technician</span></td><td><span class="badge badge-progress">In progress</span></td><td>8 Oct</td></tr>
+<tr><td><strong>Medical Fridge</strong></td><td>LG</td><td><span class="badge badge-paid">Warranty Active</span></td><td>Temperature alarm</td><td>Al-Shifa Medical Wing</td><td>LG Agent 1<span class="route-tag">Authorized by LG</span></td><td><span class="badge badge-progress">In progress</span></td><td>9 Oct</td></tr>
+<tr data-request-id="HM-310"><td><strong>Backup Generator</strong></td><td>Cummins</td><td><span class="badge badge-paid">Warranty Active</span></td><td>Scheduled test</td><td>Al-Shifa Medical Wing</td><td><a class="btn-primary-custom assign-link" href="#assign-generator">Review request</a><span class="route-tag">Authorized agent routing</span></td><td><span class="badge badge-new">New</span></td><td>10 Oct</td></tr>
+<tr><td><strong>Water Pump P-3</strong></td><td>Grundfos</td><td><span class="badge badge-urgent">Warranty Expired</span></td><td>Low pressure</td><td>Sweifieh Residential</td><td>Fadi Nassar<span class="route-tag">Company technician</span></td><td><span class="badge badge-progress">In progress</span></td><td>7 Oct<span class="route-tag overdue-tag" title="Still open more than 3 weeks after it was opened">Overdue</span></td></tr>
+<tr><td><strong>Water Heater Boiler</strong></td><td>Ariston</td><td><span class="badge badge-urgent">Warranty Expired</span></td><td>Leaking</td><td>Sweifieh Residential</td><td>Fadi Nassar<span class="route-tag">Company technician</span></td><td><span class="badge badge-pending">Waiting for parts</span></td><td>5 Oct<span class="route-tag overdue-tag" title="Still open more than 3 weeks after it was opened">Overdue</span></td></tr>
+<tr data-request-id="HM-311"><td><strong>Elevator Motor</strong></td><td>Otis</td><td><span class="badge badge-paid">Warranty Active</span></td><td>Strange noise</td><td>Abdali Office Tower</td><td><a class="btn-primary-custom assign-link" href="#assign-elevator">Review request</a><span class="route-tag">Authorized agent routing</span></td><td><span class="badge badge-new">New</span></td><td>10 Oct</td></tr>
+<tr><td><strong>Forklift Charger</strong></td><td>Toyota</td><td><span class="badge badge-urgent">Warranty Expired</span></td><td>Not charging</td><td>Sahab Warehouse</td><td>Rami Haddad<span class="route-tag">Company technician</span></td><td><span class="badge badge-pending">Waiting for parts</span></td><td>3 Oct<span class="route-tag overdue-tag" title="Still open more than 3 weeks after it was opened">Overdue</span></td></tr>
+<tr data-request-id="HM-318"><td><strong>Water Pump P-3</strong></td><td>Grundfos</td><td><span class="badge badge-urgent">Warranty Expired</span></td><td>Seal leak</td><td>Sweifieh Residential</td><td><a class="btn-primary-custom assign-link" href="#assign-pump">Review request</a><span class="route-tag">Choose your team or request network support</span></td><td><span class="badge badge-new">New</span></td><td>11 Oct</td></tr>
+</tbody>
+</table></div>
+</article>
+<span id="close-assign"></span>
+<article class="panel assign-panel" id="assign-generator">
+<div class="assign-head"><div class="panel-header"><div><p class="panel-eyebrow">SERVICE ROUTING</p><h2>Backup Generator — Cummins</h2></div></div>
+<a class="btn-outline-custom assign-close" href="#close-assign">Close</a></div>
+<div class="assign-meta"><span>Site: <strong>Al-Shifa Medical Wing</strong></span><span>Issue: <strong>Scheduled test</strong></span><span>Warranty: <span class="badge badge-paid">Active until 10 Mar 2027</span></span></div>
+<p class="assign-note active"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty is active. The authorized Cummins center will verify coverage and assign its own technician.</span></p>
+<div class="auto-route-card"><span class="auto-route-icon"><i class="bi bi-diagram-3"></i></span><div><strong>Automatic provider assignment</strong><p>HOMEmind sends the request to the authorized Cummins center.</p></div></div>
+<div class="provider-confirm"><a class="btn-primary-custom" href="~/company-requests?submitted=HM-310"><i aria-hidden="true" class="bi bi-send"></i> Send service request</a></div>
+</article>
+<article class="panel assign-panel" id="assign-elevator">
+<div class="assign-head"><div class="panel-header"><div><p class="panel-eyebrow">SERVICE ROUTING</p><h2>Elevator Motor — Otis</h2></div></div>
+<a class="btn-outline-custom assign-close" href="#close-assign">Close</a></div>
+<div class="assign-meta"><span>Site: <strong>Abdali Office Tower</strong></span><span>Issue: <strong>Strange noise</strong></span><span>Warranty: <span class="badge badge-paid">Active until 20 Jan 2027</span></span></div>
+<p class="assign-note active"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty is active. The authorized Otis center will verify coverage and assign its own technician.</span></p>
+<div class="auto-route-card"><span class="auto-route-icon"><i class="bi bi-diagram-3"></i></span><div><strong>Automatic provider assignment</strong><p>HOMEmind sends the request to the authorized Otis center.</p></div></div>
+<div class="provider-confirm"><a class="btn-primary-custom" href="~/company-requests?submitted=HM-311"><i class="bi bi-send"></i> Send service request</a></div>
+</article>
+<article class="panel assign-panel" id="assign-pump">
+<div class="assign-head"><div class="panel-header"><div><p class="panel-eyebrow">SERVICE ROUTING</p><h2>Water Pump P-3 — Grundfos</h2></div></div>
+<a class="btn-outline-custom assign-close" href="#close-assign">Close</a></div>
+<div class="assign-meta"><span>Site: <strong>Sweifieh Residential</strong></span><span>Issue: <strong>Seal leak</strong></span><span>Warranty: <span class="badge badge-urgent">Expired on 12 Mar 2026</span></span></div>
+<p class="assign-note expired"><i aria-hidden="true" class="bi bi-shield-x"></i><span>Warranty expired. Assign your own technician or request external support.</span></p>
+<div class="provider-intro"><span class="provider-intro-icon independent"><i aria-hidden="true" class="bi bi-people"></i></span>
+<div><h3>Company technicians</h3><p>Choose from your own team.</p></div></div>
+<div class="provider-grid">
+<article class="provider-card">
+<input class="provider-radio" id="assign-pump-in1" name="assign-pump" type="radio"/>
+<div class="provider-head"><span class="provider-icon inhouse"><i aria-hidden="true" class="bi bi-person-badge"></i></span>
+<div><h4>Fadi Nassar</h4><span class="provider-tag inhouse">Company technician</span></div></div>
+<ul class="provider-facts"><li><span>Specialization</span><strong>Water &amp; Plumbing</strong></li><li><span>Rating</span><strong><i aria-hidden="true" class="bi bi-star-fill"></i> 4.5</strong></li><li><span>Status</span><strong class="provider-available">Available</strong></li></ul>
+<label class="provider-select" for="assign-pump-in1">Select this technician</label>
+</article>
+<article class="provider-card">
+<input class="provider-radio" id="assign-pump-in2" name="assign-pump" type="radio"/>
+<div class="provider-head"><span class="provider-icon inhouse"><i aria-hidden="true" class="bi bi-person-badge"></i></span>
+<div><h4>Rami Haddad</h4><span class="provider-tag inhouse">Company technician</span></div></div>
+<ul class="provider-facts"><li><span>Specialization</span><strong>Electrical</strong></li><li><span>Rating</span><strong><i aria-hidden="true" class="bi bi-star-fill"></i> 4.8</strong></li><li><span>Status</span><strong class="provider-available">Available</strong></li></ul>
+<label class="provider-select" for="assign-pump-in2">Select this technician</label>
+</article>
+</div>
+<div class="auto-route-card independent-route"><span class="auto-route-icon"><i class="bi bi-person-gear"></i></span><div><strong>Independent technician network</strong><p>HOMEmind assigns an available independent technician.</p></div></div>
+<div class="provider-confirm"><div class="company-route-actions"><a class="btn-outline-custom" href="#assign-pump">Assign selected technician</a><a class="btn-primary-custom" href="~/company-requests?submitted=HM-318">Send to service network</a></div></div>
+</article>
+</div>
+<partial name="~/Views/Shared/_SharedAdminFooter_e930edb519.cshtml" />
+</main>
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav aria-label="Quick navigation" class="app-tabbar">
+<a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
+<a class="tab tab-main active" href="~/company-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
+<a class="tab" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+<label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
+</nav>
+<input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
+<label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
+<div class="more-sheet">
+<div class="more-handle"></div>
+<p class="more-title">More</p>
+<div class="more-grid">
+<a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
+<a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
+<a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
+<a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
+<a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i><span>Company Profile</span></a>
+<a class="more-item" href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i><span>Company Overview</span></a>
+<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+</div>
+</div>
+</div>
+
+@section Scripts {
+<script src="~/js/animations.js"></script><script src="~/js/request-status.js"></script>
+<script src="~/js/company-request-routing.js"></script>
+<script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

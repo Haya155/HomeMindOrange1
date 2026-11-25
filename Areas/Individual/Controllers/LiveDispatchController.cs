@@ -1,0 +1,173 @@
+
+using HomeMindOrange1.Models;
+using HomeMindOrange1.Data;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using HomeMindOrange1.ViewModels;
+using Microsoft.EntityFrameworkCore;
+
+
+namespace HomeMindOrange1.Areas.Individual.Controllers
+{
+    [Area("Individual")]
+    [Authorize(Roles = "Individual")]
+    public class LiveDispatchController : Controller
+    {
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly ApplicationDbContext _context;
+        private readonly IWebHostEnvironment _environment;
+
+        public LiveDispatchController(UserManager<ApplicationUser> userManager, ApplicationDbContext context, IWebHostEnvironment environment)
+        {
+            _userManager = userManager;
+            _context = context;
+            _environment = environment;
+        }
+
+        private async Task LoadLiveDispatchLists()
+        {
+            var userId = _userManager.GetUserId(User);
+            ViewBag.MyServiceDevices = await _context.Devices.AsNoTracking()
+                .Include(d => d.Manufacturer).Include(d => d.Category)
+                .Where(d => d.UserId == userId).OrderBy(d => d.Name).ToListAsync();
+            var now = DateTime.UtcNow;
+            ViewBag.LiveTechnicians = await _context.Technicians.AsNoTracking()
+                .Include(t => t.User).Include(t => t.Categories)
+                .Where(t => t.TechnicianType == "Independent" && t.IsAvailable && t.IsApproved && !t.IsRejected
+                    && _context.ProviderSubscriptions.Any(s => s.TechnicianId == t.TechnicianId && s.IsActive &&
+                        (s.TrialEndDate >= now || (s.PaidUntil.HasValue && s.PaidUntil.Value >= now))))
+                .ToListAsync();
+            ViewBag.LiveCenters = await _context.ServiceCenters.AsNoTracking()
+                .Include(c => c.Brands)
+                .Where(c => _context.ProviderSubscriptions.Any(s => s.ServiceCenterId == c.ServiceCenterId && s.IsActive &&
+                    (s.TrialEndDate >= now || (s.PaidUntil.HasValue && s.PaidUntil.Value >= now))))
+                .ToListAsync();
+        }
+
+        [HttpGet("live-dispatch")]
+        public async Task<IActionResult> LiveDispatch(int? deviceId, int? conversationId)
+        {
+            await LoadLiveDispatchLists();
+            var form = new ServiceRequestFormViewModel();
+            if (deviceId.HasValue) form.DeviceId = deviceId.Value;
+            var userId = _userManager.GetUserId(User);
+            if (conversationId.HasValue && deviceId.HasValue)
+            {
+                var marker = "DeviceId:" + deviceId.Value;
+                var chat = await _context.AIConversations.FirstOrDefaultAsync(c => c.AIConversationId == conversationId && c.UserId == userId && c.Messages.Any(m => m.Sender == "System" && m.Content == marker));
+                if (chat != null) { form.ConversationId = chat.AIConversationId; form.Problem = chat.Summary ?? ""; }
+            }
+            return View(form);
+        }
+
+        [HttpPost("live-dispatch")]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(6 * 1024 * 1024)]
+        public async Task<IActionResult> LiveDispatch(ServiceRequestFormViewModel form)
+        {
+            var userId = _userManager.GetUserId(User);
+            var device = await _context.Devices.FirstOrDefaultAsync(d => d.DeviceId == form.DeviceId && d.UserId == userId);
+            if (form.ConversationId.HasValue)
+            {
+                var marker = "DeviceId:" + form.DeviceId;
+                if (!await _context.AIConversations.AnyAsync(c => c.AIConversationId == form.ConversationId && c.UserId == userId && c.Messages.Any(m => m.Sender == "System" && m.Content == marker)))
+                    ModelState.AddModelError("ConversationId", "Invalid AI conversation.");
+            }
+            if (device == null) ModelState.AddModelError("DeviceId", "Choose one of your devices.");
+            if (form.ServiceType != "Repair" && form.ServiceType != "Maintenance")
+                ModelState.AddModelError("ServiceType", "Choose a valid service type.");
+            if (form.PreferredDate == null || form.PreferredDate.Value.Date < DateTime.UtcNow.Date)
+                ModelState.AddModelError("PreferredDate", "Choose today or a future date.");
+            var times = new[] { "10:00 AM – 12:00 PM", "12:00 PM – 02:00 PM", "02:00 PM – 04:00 PM", "04:00 PM – 06:00 PM", "06:00 PM – 08:00 PM" };
+            if (!times.Contains(form.PreferredTime)) ModelState.AddModelError("PreferredTime", "Choose a valid time.");
+            if (form.ServicePhoto != null && (form.ServicePhoto.Length > 5 * 1024 * 1024 ||
+                !new[] { ".jpg", ".jpeg", ".png", ".webp" }.Contains(Path.GetExtension(form.ServicePhoto.FileName).ToLowerInvariant())))
+                ModelState.AddModelError("ServicePhoto", "Upload a JPG, PNG or WebP image up to 5 MB.");
+            bool underWarranty = device != null && device.WarrantyEndDate.HasValue && device.WarrantyEndDate.Value.Date >= DateTime.UtcNow.Date;
+            var now = DateTime.UtcNow;
+            if (device != null && underWarranty)
+            {
+                bool validCenter = form.ServiceCenterId.HasValue && await _context.ServiceCenters.AnyAsync(c =>
+                    c.ServiceCenterId == form.ServiceCenterId && c.Brands.Any(b => b.ManufacturerId == device.ManufacturerId) &&
+                    _context.ProviderSubscriptions.Any(s => s.ServiceCenterId == c.ServiceCenterId && s.IsActive &&
+                        (s.TrialEndDate >= now || (s.PaidUntil.HasValue && s.PaidUntil.Value >= now))));
+                if (!validCenter) ModelState.AddModelError("ServiceCenterId", "Choose an authorized service center for this brand.");
+            }
+            else if (device != null)
+            {
+                bool validTechnician = form.TechnicianId.HasValue && await _context.Technicians.AnyAsync(t =>
+                    t.TechnicianId == form.TechnicianId && t.TechnicianType == "Independent" && t.IsAvailable && t.IsApproved && !t.IsRejected &&
+                    t.Categories.Any(c => c.CategoryId == device.CategoryId) &&
+                    _context.ProviderSubscriptions.Any(s => s.TechnicianId == t.TechnicianId && s.IsActive &&
+                        (s.TrialEndDate >= now || (s.PaidUntil.HasValue && s.PaidUntil.Value >= now))));
+                if (!validTechnician) ModelState.AddModelError("TechnicianId", "Choose an available technician for this category.");
+            }
+            if (!ModelState.IsValid)
+            {
+                await LoadLiveDispatchLists();
+                return View(form);
+            }
+            string? photoPath = null;
+            if (form.ServicePhoto != null && form.ServicePhoto.Length > 0)
+            {
+                // Validate file content, not only its extension.
+                using var stream = new MemoryStream();
+                await form.ServicePhoto.CopyToAsync(stream);
+                var bytes = stream.ToArray();
+                var ext = Path.GetExtension(form.ServicePhoto.FileName).ToLowerInvariant();
+                bool jpg = bytes.Length >= 3 && bytes[0] == 255 && bytes[1] == 216 && bytes[2] == 255;
+                bool png = bytes.Length >= 8 && bytes.Take(8).SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
+                bool webp = bytes.Length >= 12 && System.Text.Encoding.ASCII.GetString(bytes, 0, 4) == "RIFF" && System.Text.Encoding.ASCII.GetString(bytes, 8, 4) == "WEBP";
+                if (!((jpg && (ext == ".jpg" || ext == ".jpeg")) || (png && ext == ".png") || (webp && ext == ".webp")))
+                {
+                    ModelState.AddModelError("ServicePhoto", "Invalid image file.");
+                    await LoadLiveDispatchLists();
+                    return View(form);
+                }
+                var webRoot = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
+                var folder = Path.Combine(webRoot, "uploads", "service-requests");
+                Directory.CreateDirectory(folder);
+                var fileName = Guid.NewGuid().ToString("N") + ext;
+                await System.IO.File.WriteAllBytesAsync(Path.Combine(folder, fileName), bytes);
+                photoPath = "/uploads/service-requests/" + fileName;
+            }
+            var request = new ServiceRequest
+            {
+                DeviceId = form.DeviceId,
+                ConversationId = form.ConversationId,
+                UserId = userId!,
+                ProblemTitle = form.ServiceType,
+                ProblemDescription = form.Problem.Trim(),
+                ServiceType = form.ServiceType,
+                ServiceLocation = form.Location.Trim(),
+                PreferredDate = form.PreferredDate,
+                PreferredTime = form.PreferredTime,
+                ProblemPhotoPath = photoPath,
+                WarrantyStatus = underWarranty ? "UnderWarranty" : "Expired",
+                RequestStatus = "Pending",
+                TechnicianId = underWarranty ? null : form.TechnicianId,
+                ServiceCenterId = underWarranty ? form.ServiceCenterId : null,
+                CreatedAt = DateTime.UtcNow
+            };
+            try
+            {
+                _context.ServiceRequests.Add(request);
+                await _context.SaveChangesAsync();
+            }
+            catch
+            {
+                if (photoPath != null)
+                {
+                    var root = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
+                    var path = Path.Combine(root, "uploads", "service-requests", Path.GetFileName(photoPath));
+                    if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+                }
+                throw;
+            }
+            TempData["Success"] = "Service request HM-" + request.ServiceRequestId + " submitted successfully.";
+            return RedirectToAction("ServicesHistory", "ServicesHistory");
+        }
+    }
+}

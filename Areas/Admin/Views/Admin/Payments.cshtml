@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "Payments | HOMEmind";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/workspace.css">
+    <link rel="stylesheet" href="~/css/mobile-menu.css">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link rel="stylesheet" href="~/css/workflow.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+    <div class="dashboard-layout">
+        <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Open menu">
+        <label for="menu-toggle" class="menu-burger" aria-label="Open menu"><i class="bi bi-list" aria-hidden="true"></i></label>
+        <label for="menu-toggle" class="menu-overlay" aria-label="Close menu"></label>
+        <aside class="sidebar">
+            <a class="brand" href="~/admin-dashboard" aria-label="HOMEmind admin">
+                <span class="brand-mark"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span>
+                <span class="brand-name">HOME<span>mind</span></span>
+            </a>
+            <nav class="sidebar-nav" aria-label="Admin navigation">
+<p class="nav-group">Overview</p>
+<a class="nav-link" href="~/admin-dashboard"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span></a>
+<p class="nav-group">Operations</p>
+<a class="nav-link" href="~/admin-requests"><i class="bi bi-inbox" aria-hidden="true"></i><span>Service Requests</span></a>
+<a class="nav-link active" aria-current="page" href="~/admin-payments"><i class="bi bi-credit-card" aria-hidden="true"></i><span>Payments</span></a>
+<a class="nav-link" href="~/admin-subscriptions"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i><span>Subscriptions</span></a>
+<p class="nav-group">People</p>
+<a class="nav-link" href="~/admin-users"><i class="bi bi-people" aria-hidden="true"></i><span>Users</span></a>
+<a class="nav-link" href="~/admin-companies"><i class="bi bi-buildings" aria-hidden="true"></i><span>Companies</span></a>
+<a class="nav-link" href="~/admin-technicians"><i class="bi bi-person-vcard" aria-hidden="true"></i><span>Technicians</span><span class="nav-count">3</span></a>
+<a class="nav-link" href="~/admin-agents"><i aria-hidden="true" class="bi bi-patch-check"></i><span>Agents</span></a>
+<p class="nav-group">Platform</p>
+<a class="nav-link" href="~/admin-categories"><i class="bi bi-tags" aria-hidden="true"></i><span>Categories</span></a>
+<a class="nav-link" href="~/admin-reports"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Reports</span></a>
+<a class="nav-link" href="~/admin-settings"><i class="bi bi-gear" aria-hidden="true"></i><span>Settings</span></a>
+<p class="nav-group">Account</p>
+<a class="nav-link" href="~/admin-profile"><i class="bi bi-person-circle" aria-hidden="true"></i><span>My Profile</span></a>
+</nav>
+            <a class="logout-link" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Back to Home</span></a>
+        </aside>
+
+        <main class="main-content">
+<header class="topbar">
+  <div class="topbar-title"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Payment Records</h1></div>
+  <div class="topbar-actions"><a class="profile-chip" href="~/admin-profile"><span class="avatar">A</span><span class="profile-copy"><strong>HOMEmind Admin</strong><small>Administrator</small></span></a></div>
+</header>
+<div class="page-stack">
+  <section class="stats-grid" aria-label="Payment overview">
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i class="bi bi-check-circle" aria-hidden="true"></i></span><span class="stat-caption">Paid</span></div><p class="stat-value">18</p><p class="stat-label">Completed invoices paid</p></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i class="bi bi-clock" aria-hidden="true"></i></span><span class="stat-caption">Waiting</span></div><p class="stat-value">4</p><p class="stat-label">Invoices awaiting payment</p></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i class="bi bi-credit-card" aria-hidden="true"></i></span><span class="stat-caption">Methods</span></div><p class="stat-value">2</p><p class="stat-label">Cash or CliQ</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><span class="stat-caption">Awaiting provider</span></div><p class="stat-value">1</p><p class="stat-label">Reported paid, not yet confirmed</p></article>
+  </section>
+  <article class="panel">
+    <div class="panel-header"><div><p class="panel-eyebrow">INVOICE PAYMENTS</p><h2>Customer and company payments</h2></div></div>
+    <p class="stat-label">Customers and companies pay the independent technician directly (cash or CliQ). HOMEmind does not hold the money and takes no fee from a payment: a payment is recorded when the customer reports it and the technician confirms it. Authorized agents are not paid through HOMEmind.</p>
+    <form class="filter-bar" action="~/admin-payments"><input type="search" placeholder="Search by request, customer or technician" aria-label="Search"><select aria-label="Payment method"><option>All methods</option><option>CliQ</option><option>Cash</option></select><select aria-label="Payment status"><option>All statuses</option><option>Paid</option><option>Waiting for payment</option></select><button class="btn-outline-custom" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button></form>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Request</th><th>Customer / Company</th><th>Technician</th><th>Method</th><th>Invoice total</th><th>Status</th></tr></thead><tbody>
+      <tr><td>#SR-1042</td><td>Haya Khalil</td><td>Yousef Al-Rawashdeh</td><td><span class="badge badge-visa">CliQ</span></td><td>45.00 JOD</td><td><span class="badge badge-paid">Paid</span></td></tr>
+      <tr><td>#SR-1044</td><td>Rama Hijazi</td><td>Yousef Al-Rawashdeh</td><td><span class="badge badge-cash">Cash</span></td><td>30.00 JOD</td><td><span class="badge badge-pending">Reported paid · awaiting provider</span></td></tr>
+      <tr><td>#SR-1041</td><td>Amman Towers Group</td><td>Yousef Al-Rawashdeh</td><td>—</td><td>80.00 JOD</td><td><span class="badge badge-pending">Waiting for payment</span></td></tr>
+      <tr><td>#SR-1040</td><td>Omar Nasser</td><td>Yousef Al-Rawashdeh</td><td><span class="badge badge-cash">Cash</span></td><td>30.00 JOD</td><td><span class="badge badge-paid">Paid</span></td></tr>
+      <tr><td>#SR-1036</td><td>Rama Hijazi</td><td>Yousef Al-Rawashdeh</td><td><span class="badge badge-cash">Cash</span></td><td>55.00 JOD</td><td><span class="badge badge-paid">Paid</span></td></tr>
+    </tbody></table></div>
+  </article>
+</div>
+<partial name="~/Views/Shared/_SharedAdminFooter_cd83af275b.cshtml" />
+</main>
+    </div>
+
+@section Scripts {
+    <script src="~/js/animations.js"></script>
+<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+<script src="~/js/demo-actions.js"></script>
+}

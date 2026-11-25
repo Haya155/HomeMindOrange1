@@ -1,0 +1,153 @@
+@model List<HomeMindOrange1.Models.ServiceRequest>
+@{
+    ViewData["Title"] = "My Technicians | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="~/css/my-devices.css">
+    <link rel="stylesheet" href="~/css/animations.css">
+    <link rel="stylesheet" href="~/css/app-shell.css">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout">
+
+    <!-- ================= NAVBAR ================= -->
+<partial name="~/Views/Shared/_SharedAppNavbar_556f68c569.cshtml" />
+
+<!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+        <!-- PAGE HEADER -->
+        <header class="page-header">
+            <div>
+                <p class="page-label">YOUR TRUSTED TEAM</p>
+                <h1>My Technicians</h1>
+                <p class="page-description">
+                    Technicians who have already worked on your equipment. Request them again in one click.
+                </p>
+            </div>
+            <a href="~/live-dispatch" class="primary-action">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                Request a Technician
+            </a>
+        </header>
+
+        @{
+            var completed = Model.Where(r => r.RequestStatus == "Completed" && r.TechnicianId.HasValue).ToList();
+            var groups = completed.GroupBy(r => r.TechnicianId!.Value).ToList();
+            var availableCount = groups.Count(g => g.First().Technician?.IsAvailable == true);
+            var busyCount = groups.Count(g => g.First().Technician?.IsAvailable == false);
+        }
+        <section class="device-stats">
+            <div class="device-stat-card"><div class="stat-icon blue"><i class="bi bi-person-badge"></i></div><div><span>Technicians</span><strong>@groups.Count</strong></div></div>
+            <div class="device-stat-card"><div class="stat-icon teal"><i class="bi bi-check-circle"></i></div><div><span>Available now</span><strong>@availableCount</strong></div></div>
+            <div class="device-stat-card"><div class="stat-icon orange"><i class="bi bi-tools"></i></div><div><span>Unavailable</span><strong>@busyCount</strong></div></div>
+            <div class="device-stat-card"><div class="stat-icon green"><i class="bi bi-clipboard-check"></i></div><div><span>Jobs completed</span><strong>@completed.Count</strong></div></div>
+        </section>
+        <section class="devices-section">
+            <div class="section-top"><div><h2>Previous Technicians</h2><p>Technicians who completed services for you through HOMEmind.</p></div></div>
+            @if (!groups.Any())
+            {
+                <div class="history-card" style="padding:32px;text-align:center">
+                    <i class="bi bi-person-badge" style="font-size:2rem"></i>
+                    <h3>No previous technicians yet</h3>
+                    <p>Technicians will appear here after completing a service for you.</p>
+                    <a class="primary-action" href="~/live-dispatch">Request Service</a>
+                </div>
+            }
+            else
+            {
+                <div class="devices-grid">
+                    @foreach (var group in groups)
+                    {
+                        var last = group.OrderByDescending(r => r.CompletedAt ?? r.CreatedAt).First();
+                        var tech = last.Technician;
+                        var ratings = group.Where(r => r.Review != null).Select(r => r.Review!.Rating).ToList();
+                        var name = tech?.User?.FullName;
+                        if (string.IsNullOrWhiteSpace(name)) name = tech?.User?.UserName ?? "Technician";
+                        <article class="device-card">
+                            <div class="device-card-header">
+                                <div class="device-image"><i class="bi bi-person-gear"></i></div>
+                                <span class="device-status @(tech?.IsAvailable == true ? "active" : "maintenance")">@(tech?.IsAvailable == true ? "Available" : "Unavailable")</span>
+                            </div>
+                            <div class="device-content">
+                                <p class="device-type">@(string.IsNullOrWhiteSpace(tech?.Specialization) ? "TECHNICIAN" : tech!.Specialization)</p>
+                                <h3>@name</h3>
+                                <p class="device-brand">@group.Count() completed @(group.Count() == 1 ? "service" : "services") for you</p>
+                                <div class="device-info">
+                                    <div><i class="bi bi-star-fill"></i> @(ratings.Count > 0 ? $"Your ratings: {ratings.Average():0.0} / 5" : "Not rated yet")</div>
+                                    <div><i class="bi bi-geo-alt"></i> @(string.IsNullOrWhiteSpace(tech?.ServiceArea) ? "Area not specified" : tech!.ServiceArea)</div>
+                                    <div><i class="bi bi-calendar-check"></i> Last visit: @((last.CompletedAt ?? last.CreatedAt).ToString("dd MMM yyyy"))</div>
+                                </div>
+                            </div>
+                            <a href="~/live-dispatch" class="device-details">Request Service <i class="bi bi-arrow-right"></i></a>
+                            @{
+                                var unrated = group.OrderByDescending(r => r.CompletedAt).FirstOrDefault(r => r.Review == null);
+                            }
+                            @if (unrated != null)
+                            {
+                                <a href="@Url.Content("~/rate-technician")?serviceRequestId=@unrated.ServiceRequestId" class="device-details rate-link">Rate this technician <i class="bi bi-star"></i></a>
+                            }
+                            else
+                            {
+                                <span class="device-details rate-link">All completed services rated</span>
+                            }
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+    </main>
+
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" />
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="app-tabbar" aria-label="Quick navigation">
+    <a class="tab" href="~/dashboard"><i class="bi bi-house" aria-hidden="true"></i><span>Home</span></a>
+    <a class="tab" href="~/my-devices"><i class="bi bi-cpu" aria-hidden="true"></i><span>Devices</span></a>
+    <a class="tab tab-main" href="~/ai-assistant"><span class="tab-main-icon"><i class="bi bi-stars" aria-hidden="true"></i></span><span>AI</span></a>
+    <a class="tab" href="~/services-history"><i class="bi bi-tools" aria-hidden="true"></i><span>Services</span></a>
+    <label class="tab active" for="more-toggle"><i class="bi bi-grid" aria-hidden="true"></i><span>More</span></label>
+</nav>
+
+<input type="checkbox" id="more-toggle" class="more-toggle" aria-label="Open more menu">
+<label for="more-toggle" class="more-overlay" aria-label="Close menu"></label>
+<div class="more-sheet">
+    <div class="more-handle"></div>
+    <p class="more-title">More</p>
+    <div class="more-grid">
+        <a class="more-item" href="~/my-technicians"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Technicians</span></a>
+        <a class="more-item" href="~/live-dispatch"><i class="bi bi-broadcast" aria-hidden="true"></i><span>Request Service</span></a>
+        <a class="more-item" href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span></a>
+        <a class="more-item" href="~/management/maintenance-history"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Maintenance History</span></a>
+        <a class="more-item" href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Warranty Center</span></a>
+        <a class="more-item" href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Repair vs Replace</span></a>
+        <a class="more-item" href="~/profile"><i class="bi bi-person" aria-hidden="true"></i><span>My Profile</span></a>
+        <a class="more-item danger" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Log out</span></a>
+    </div>
+</div>
+</div>
+
+@section Scripts {
+    <script src="~/js/animations.js"></script>
+<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

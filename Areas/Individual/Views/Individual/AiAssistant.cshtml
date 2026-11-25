@@ -1,0 +1,126 @@
+@{
+    ViewData["Title"] = "AI Assistant | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual";
+}
+
+@section Head {
+<script>if(new URLSearchParams(location.search).get("embedded")==="1"){document.documentElement.classList.add("hm-ai-embedded");}</script>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="~/css/ai-assistant.css" rel="stylesheet"/>
+<link href="~/css/ai-chat.css" rel="stylesheet"/>
+<link href="~/css/user-detail-popups.css" rel="stylesheet"/>
+<link href="~/css/animations.css" rel="stylesheet"/>
+<link href="~/css/app-shell.css" rel="stylesheet"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+
+<style>
+html.hm-ai-embedded,html.hm-ai-embedded body{height:100%;min-height:100%;overflow:hidden;background:#f7fafc}
+html.hm-ai-embedded .app-nav,html.hm-ai-embedded .app-footer,html.hm-ai-embedded .app-tabbar,html.hm-ai-embedded .more-toggle,html.hm-ai-embedded .more-overlay,html.hm-ai-embedded .more-sheet,html.hm-ai-embedded .page-header.compact,html.hm-ai-embedded .ai-conversation-heading{display:none!important}
+html.hm-ai-embedded .dashboard-layout{min-height:0;height:100%;}
+html.hm-ai-embedded .chat-main{height:100%;max-width:none;margin:0;padding:12px 10px 10px;display:flex;flex-direction:column;}
+html.hm-ai-embedded .chat-card{height:100%;max-width:none;margin:0;border-radius:14px;display:flex;flex:1;flex-direction:column;min-height:0;}
+html.hm-ai-embedded .chat-device-row{padding:10px 12px;gap:8px;}
+html.hm-ai-embedded .chat-device-row label{font-size:12px;white-space:nowrap;}
+html.hm-ai-embedded .chat-device-row select{min-width:0;max-width:none;width:100%;font-size:12px;padding:7px 9px;}
+html.hm-ai-embedded .chat-messages{height:auto;min-height:0;flex:1;padding:14px 12px;}
+html.hm-ai-embedded .chat-message{max-width:96%;}
+html.hm-ai-embedded .chat-message .chat-bubble{max-width:100%;}
+html.hm-ai-embedded .chat-suggestions{padding:10px 12px 0;gap:6px;}
+html.hm-ai-embedded .chat-suggestions button{font-size:11px;padding:7px 10px;}
+html.hm-ai-embedded .chat-composer{padding:10px 12px;}
+html.hm-ai-embedded .chat-composer textarea{min-height:48px;font-size:13px;}
+html.hm-ai-embedded .chat-composer button{width:44px;height:44px;flex:0 0 44px;}
+html.hm-ai-embedded .chat-hint{padding:8px 12px 10px;font-size:10px;}
+</style>
+
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+}
+
+<div class="dashboard-layout">
+<!-- ================= NAVBAR ================= -->
+<partial name="~/Views/Shared/_SharedAppNavbar_83e93b7a0c.cshtml" />
+<!-- ================= MAIN CONTENT ================= -->
+<main class="main-content chat-main">
+<!-- PAGE HEADER -->
+<div class="page-header compact">
+<div>
+<p class="page-label">
+                    SMART ASSISTANCE
+                </p>
+<h1>AI Assistant</h1>
+<p class="page-description">
+                    Troubleshoot your equipment step by step.
+                </p>
+</div>
+</div>
+<!-- ================= AI CONVERSATION ================= -->
+<section class="chat-page-heading ai-conversation-heading">
+  <div><p class="page-label">CHAT</p><h2>What is happening with your device?</h2><p>Describe the problem in your own words.</p></div>
+  <button id="clearChat" class="clear-chat" type="button"><i class="bi bi-arrow-counterclockwise"></i> New chat</button>
+</section>
+<section class="chat-card" aria-label="AI assistant conversation">
+  <div class="chat-device-row"><label for="chatDevice">Device</label><select id="chatDevice" aria-label="Choose your device">
+    <option value="samsung-active-cat-ac-living">Air Conditioner — Samsung · Living Room</option>
+    <option value="samsung-active-cat-smart-tvliving">Television — Samsung · Living Room</option>
+    <option value="lg-active-cat-ac-bedroom">Air Conditioner — LG · Bedroom</option>
+    <option value="lg-active-cat-smart-tvbedroom">Television — LG · Bedroom</option>
+    <option value="lg-active-cat-appl-fridge">Refrigerator — LG · Kitchen</option>
+    <option value="samsung-active-cat-appl-dishwasher">Dishwasher — Samsung · Kitchen</option>
+    <option value="lg-active-cat-appl-oven">Oven — LG · Kitchen</option>
+    <option value="samsung-expired-cat-appl-microwave">Microwave — Samsung · Kitchen</option>
+    <option value="samsung-active-cat-wash-washer">Washing Machine — Samsung · Laundry Room</option>
+    <option value="lg-active-cat-appl-dryer">Clothes Dryer — LG · Laundry Room</option>
+    <option value="ariston-expired-cat-elec-heater">Water Heater — Ariston · Bathroom</option>
+    <option value="samsung-active-cat-appl-freezer">Deep Freezer — Samsung · Store Room</option>
+    <option value="ariston-active-cat-elec-boiler">Heating Boiler — Ariston · Utility Room</option>
+    <option value="grundfos-expired-cat-water-pump">Water Pump — Grundfos · Roof Water Tank</option>
+  </select></div>
+  <div class="chat-messages" id="chatMessages" aria-live="polite">
+    <div class="chat-message assistant"><div class="chat-avatar"><span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span></div><div class="chat-bubble"><strong>HOMEmind AI</strong><p>Hi! Tell me what is happening with your device. We’ll work through it together, one question at a time.</p></div></div>
+  </div>
+  <div class="chat-suggestions" id="chatSuggestions"><button type="button">My AC is not cooling</button><button type="button">My washing machine is noisy</button><button type="button">There is water leaking</button></div>
+  <form id="chatForm" class="chat-composer"><textarea id="chatInput" rows="2" maxlength="1200" placeholder="Write your message..." aria-label="Your message" required></textarea><button type="submit" aria-label="Send message"><i class="bi bi-send-fill"></i></button></form>
+  <p class="chat-hint"><i class="bi bi-shield-check"></i> I can suggest safe first checks. A technician confirms the actual fault.</p>
+</section>
+</main>
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_52d7466be1.cshtml" />
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav aria-label="Quick navigation" class="app-tabbar">
+<a class="tab" href="~/dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab" href="~/my-devices"><i aria-hidden="true" class="bi bi-cpu"></i><span>Devices</span></a>
+<a class="tab tab-main active" href="~/ai-assistant"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-stars"></i></span><span>AI</span></a>
+<a class="tab" href="~/services-history"><i aria-hidden="true" class="bi bi-tools"></i><span>Services</span></a>
+<label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
+</nav>
+<input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
+<label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
+<div class="more-sheet">
+<div class="more-handle"></div>
+<p class="more-title">More</p>
+<div class="more-grid">
+<a class="more-item" href="~/my-technicians"><i aria-hidden="true" class="bi bi-person-badge"></i><span>Technicians</span></a>
+<a class="more-item" href="~/live-dispatch"><i aria-hidden="true" class="bi bi-broadcast"></i><span>Request Service</span></a>
+<a class="more-item" href="~/notifications"><i aria-hidden="true" class="bi bi-bell"></i><span>Notifications</span></a>
+<a class="more-item" href="~/management/maintenance-history"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Maintenance History</span></a>
+<a class="more-item" href="~/management/warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
+<a class="more-item" href="~/management/repair-replace"><i aria-hidden="true" class="bi bi-arrow-left-right"></i><span>Repair vs Replace</span></a>
+<a class="more-item" href="~/profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
+<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+</div>
+</div>
+</div>
+
+@section Scripts {
+<script src="~/js/animations.js"></script>
+<script src="~/js/ai-chat.js"></script>
+<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}
