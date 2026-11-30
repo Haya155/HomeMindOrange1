@@ -10,6 +10,7 @@ public class ServiceRequestFormViewModel
     [Required, StringLength(250)] public string Location { get; set; } = "";
     [Required] public DateTime? PreferredDate { get; set; }
     [Required] public string PreferredTime { get; set; } = "";
+    public int? RejectedRequestId { get; set; }
     public int? ConversationId { get; set; }
     public int? TechnicianId { get; set; }
     public int? ServiceCenterId { get; set; }

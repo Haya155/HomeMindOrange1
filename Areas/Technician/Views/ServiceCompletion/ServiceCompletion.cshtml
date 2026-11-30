@@ -1,3 +1,5 @@
+@model HomeMindOrange1.Models.ServiceRequest
+@using System.Globalization
 @{
     ViewData["Title"] = "Complete Service | HOMEmind";
     ViewData["BodyClass"] = "app-page role-technician";
@@ -21,23 +23,30 @@
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_a46ca4d659.cshtml" />
+<partial name="~/Views/Shared/_SharedAppNavbar_1586b6dc3b.cshtml" />
 <main class="main-content">
 <div class="page-stack">
 <article class="panel">
 <div class="panel-header"><div><p class="panel-eyebrow">SERVICE DETAILS</p><h2>Work summary</h2></div></div>
-<form action="~/invoice-payment" class="form-grid" method="get">
-<input id="serviceSource" name="source" type="hidden" value="individual"/>
-<div><label for="serviceId">Service request ID</label><input id="serviceId" name="serviceId" required="" type="text" value="HM-201"/></div>
-<div><label for="equipment">Equipment</label><select id="equipment" name="equipment" required=""><option>Water Pump</option><option>Air Conditioner</option><option>Washing Machine</option><option>Refrigerator</option><option>Water Heater</option><option>Other</option></select></div>
-<div class="full"><label for="faultFound">Fault reported / diagnosed</label><input id="faultFound" name="faultFound" placeholder="e.g. Weak cooling caused by a clogged filter" required="" type="text"/></div>
-<div class="full"><label for="partsReplaced">Parts replaced</label><input id="partsReplaced" name="partsReplaced" placeholder="e.g. Air filter, capacitor (leave empty if none)" type="text"/></div>
-<div class="full"><label for="workDescription">Work completed</label><textarea id="workDescription" name="workDescription" placeholder="Describe the repair and the final test result" required="" rows="4"></textarea></div>
-<div class="full"><div class="cap-note"><i aria-hidden="true" class="bi bi-shield-check"></i><div><strong>Approved estimate: <span id="capEstimate">40.00</span> JOD.</strong> The final invoice can be at most <strong><span id="capMax">44.00</span> JOD</strong> (estimate + <span id="capPercent">10</span>%). If the real cost is higher, <a href="~/service-estimate" id="capRevise">send a revised estimate</a> and wait for approval.</div></div><div class="form-msg error" id="capError" role="alert"></div><input id="estimateParam" name="estimate" type="hidden" value="40.00"/></div>
-<div class="full"><label for="invoiceTotal">Final invoice amount (JOD)</label><input id="invoiceTotal" min="0" name="invoiceTotal" placeholder="Enter the final amount" required="" step="0.01" type="number"/></div>
-<div class="full"><p class="form-hint">Send the invoice after the work is complete. The customer or company confirms the work, then pays you directly by cash or CliQ. HOMEmind does not hold the money.</p></div>
-<div class="full"><label for="invoiceNotes">Invoice notes (optional)</label><textarea id="invoiceNotes" name="invoiceNotes" placeholder="Warranty on parts, follow-up notes, etc." rows="2"></textarea></div>
-<div class="full"><label for="qualityCheck"><input id="qualityCheck" name="qualityCheck" type="checkbox" required> I tested the device after repair and confirmed it is working.</label></div><div class="full"><button class="btn-primary-custom" type="submit"><i class="bi bi-receipt"></i> Send invoice to customer</button></div>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+<form action="~/service-completion" class="form-grid" method="post">
+    @Html.AntiForgeryToken()
+    <input name="id" type="hidden" value="@Model.ServiceRequestId" />
+    <div><label>Service request ID</label><input readonly value="HM-@Model.ServiceRequestId" /></div>
+    <div><label>Equipment</label><input readonly value="@Model.Device.Name" /></div>
+    <div class="full"><label>Customer</label><input readonly value="@Model.User.FullName" /></div>
+    <div class="full"><label for="faultFound">Fault reported / diagnosed</label><input id="faultFound" name="faultFound" required value="@Model.ProblemDescription" /></div>
+    <div class="full"><label for="partsReplaced">Parts replaced</label><input id="partsReplaced" name="partsReplaced" placeholder="Leave empty if none" /></div>
+    <div class="full"><label for="workDescription">Work completed</label><textarea id="workDescription" name="workDescription" required rows="4" placeholder="Describe the repair and final test result"></textarea></div>
+    <div class="full"><div class="cap-note"><i class="bi bi-shield-check"></i><div><strong>Approved estimate: @(((decimal)ViewBag.ApprovedAmount).ToString("F2")) JOD.</strong> The final invoice cannot exceed the approved amount.</div></div></div>
+    <div class="full"><label for="invoiceTotal">Final invoice amount (JOD)</label><input id="invoiceTotal" name="invoiceTotal" type="number" min="0" max="@(((decimal)ViewBag.ApprovedAmount).ToString("F2", CultureInfo.InvariantCulture))" step="0.01" required value="@(((decimal)ViewBag.ApprovedAmount).ToString("F2", CultureInfo.InvariantCulture))" /></div>
+    <div class="full"><label for="invoiceNotes">Invoice notes (optional)</label><textarea id="invoiceNotes" name="invoiceNotes" rows="2"></textarea></div>
+    <div class="full"><label for="qualityCheck"><input id="qualityCheck" name="qualityCheck" type="checkbox" value="true" required /> I tested the device after repair and confirmed it is working.</label></div>
+    <div class="full"><p class="form-hint">The customer reviews the invoice before payment.</p></div>
+    <div class="full"><a class="text-link" href="~/technician-active-services">Cancel</a> <button class="btn-primary-custom" type="submit"><i class="bi bi-receipt"></i> Send invoice to customer</button></div>
 </form>
 </article>
 </div>
@@ -61,18 +70,12 @@
 <a class="more-item" href="~/technician-history"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Service History</span></a>
 <a class="more-item" href="~/technician-notifications"><i aria-hidden="true" class="bi bi-bell"></i><span>Notifications</span></a>
 <a class="more-item" href="~/technician-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="~/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script>
-(function(){const p=new URLSearchParams(location.search);const id=p.get("request");const device=p.get("device");const source=p.get("source");const issue=p.get("issue");const locationName=p.get("location");const technician=p.get("technician");if(id)document.getElementById("serviceId").value=id;if(source)document.getElementById("serviceSource").value=source;if(issue)document.getElementById("faultFound").value=issue;if(device){const select=document.getElementById("equipment");const found=Array.from(select.options).find(o=>o.text.toLowerCase()===device.toLowerCase());if(found)select.value=found.value;else{select.add(new Option(device,device));select.value=device;}}const form=document.querySelector("form[action=\"/invoice-payment\"]");if(form){const hidden={serviceSource:source||"individual"};Object.entries(hidden).forEach(([id,value])=>{const input=document.getElementById(id);if(input)input.value=value;});} })();
-</script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
-<script src="~/js/request-status.js"></script>
-<script src="~/js/estimate-flow.js"></script>
 }

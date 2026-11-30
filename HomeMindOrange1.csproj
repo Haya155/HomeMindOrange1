@@ -13,6 +13,25 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Areas\Company\Views\Company\AiAssistant\**" />
+    <Compile Remove="Areas\Company\Views\Company\EstimateApproval\**" />
+    <Compile Remove="Areas\Company\Views\Company\InvoicePayment\**" />
+    <Compile Remove="Areas\Company\Views\Company\LiveDispatch\**" />
+    <Content Remove="Areas\Company\Views\Company\AiAssistant\**" />
+    <Content Remove="Areas\Company\Views\Company\EstimateApproval\**" />
+    <Content Remove="Areas\Company\Views\Company\InvoicePayment\**" />
+    <Content Remove="Areas\Company\Views\Company\LiveDispatch\**" />
+    <EmbeddedResource Remove="Areas\Company\Views\Company\AiAssistant\**" />
+    <EmbeddedResource Remove="Areas\Company\Views\Company\EstimateApproval\**" />
+    <EmbeddedResource Remove="Areas\Company\Views\Company\InvoicePayment\**" />
+    <EmbeddedResource Remove="Areas\Company\Views\Company\LiveDispatch\**" />
+    <None Remove="Areas\Company\Views\Company\AiAssistant\**" />
+    <None Remove="Areas\Company\Views\Company\EstimateApproval\**" />
+    <None Remove="Areas\Company\Views\Company\InvoicePayment\**" />
+    <None Remove="Areas\Company\Views\Company\LiveDispatch\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.14" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.14" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.14" />

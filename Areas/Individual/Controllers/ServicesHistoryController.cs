@@ -34,6 +34,10 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                 .Include(r => r.Technician).ThenInclude(t => t!.User)
                 .Include(r => r.ServiceCenter)
                 .Include(r => r.ProblemReport)
+                .Include(r => r.Invoice)
+                .Include(r => r.Payment)
+                .Include(r => r.Review)
+                .Include(r => r.WarrantyClaim)
                 .Where(r => r.UserId == userId)
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using HomeMindOrange1.ViewModels;
 using Microsoft.EntityFrameworkCore;
+using HomeMindOrange1.Services;
 
 
 namespace HomeMindOrange1.Areas.Individual.Controllers
@@ -18,12 +19,13 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _environment;
-
-        public DevicesController(UserManager<ApplicationUser> userManager, ApplicationDbContext context, IWebHostEnvironment environment)
+        private readonly NotificationService _notificationService;
+        public DevicesController(UserManager<ApplicationUser> userManager, ApplicationDbContext context, IWebHostEnvironment environment, NotificationService notificationService)
         {
             _userManager = userManager;
             _context = context;
             _environment = environment;
+            _notificationService = notificationService;
         }
 
         [HttpGet("my-devices")]
@@ -83,8 +85,17 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                 await _context.SaveChangesAsync();
             }
             catch { foreach (var file in files) DeleteFile(file); throw; }
+            await _notificationService.CreateAsync(
+            device.UserId!,
+            "Device Added Successfully",
+            $"Your {device.Name} has been added to your devices.",
+            "/my-devices"
+        );
+
             TempData["Success"] = "Device added successfully.";
+
             return RedirectToAction(nameof(MyDevices));
+            
         }
 
         [HttpGet("edit-device/{id:int}")]

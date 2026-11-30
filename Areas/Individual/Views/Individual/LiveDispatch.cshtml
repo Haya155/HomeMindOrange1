@@ -30,7 +30,7 @@
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_cf1f555591.cshtml" />
+<partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
 <!-- ================= MAIN CONTENT ================= -->
 <main class="main-content dispatch-page">
 <!-- PAGE HEADER -->
@@ -281,7 +281,7 @@
 @foreach (Technician tech in (IEnumerable<Technician>)ViewBag.LiveTechnicians) {
 <article class="provider-card" data-category-ids="@string.Join(",", tech.Categories.Select(c => c.CategoryId))">
 <input class="provider-radio" type="radio" name="TechnicianId" id="tech-@tech.TechnicianId" value="@tech.TechnicianId" />
-<div class="provider-head"><span class="provider-icon independent"><i class="bi bi-person-fill"></i></span><div><h4>@tech.User.FullName</h4><span class="provider-tag independent">Independent technician</span></div></div>
+<div class="provider-head"><span class="provider-icon independent"><i class="bi bi-person-fill"></i></span><div><h4>@(tech.User?.FullName ?? tech.StaffName ?? "Technician")</h4><span class="provider-tag independent">Independent technician</span></div></div>
 <ul class="provider-facts"><li><span>Specialty</span><strong>@(tech.Specialization ?? "General")</strong></li><li><span>Experience</span><strong>@tech.YearsOfExperience years</strong></li><li><span>Location</span><strong>@(tech.ServiceArea ?? "Not specified")</strong></li><li><span>Status</span><strong class="provider-available">Available</strong></li></ul>
 <label class="provider-select" for="tech-@tech.TechnicianId">Choose this technician</label>
 </article>
@@ -328,7 +328,7 @@
 <a class="more-item" href="~/management/warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
 <a class="more-item" href="~/management/repair-replace"><i aria-hidden="true" class="bi bi-arrow-left-right"></i><span>Repair vs Replace</span></a>
 <a class="more-item" href="~/profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>

@@ -1,4 +1,7 @@
+@model HomeMindOrange1.Models.ServiceInvoice
 @{
+    var payment = Model.ServiceRequest.Payment;
+    var estimate = Model.ServiceRequest.Estimates.Where(e => e.Status == "Approved").OrderByDescending(e => e.ServiceEstimateId).FirstOrDefault();
     ViewData["Title"] = "Review Invoice & Pay | HOMEmind";
     ViewData["BodyClass"] = "app-page";
 }
@@ -24,14 +27,14 @@
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_c6c2cdcc97.cshtml" />
+<partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
 <!-- ================= MAIN CONTENT ================= -->
 <main class="main-content">
 <div class="page-header">
 <div>
 <p class="page-label">SERVICE INVOICE</p>
 <h1>Review Invoice &amp; Pay</h1>
-<p class="page-description">The independent technician has completed the work. Check the invoice, confirm the work is done, and pay the technician directly by cash or CliQ.</p>
+<p class="page-description">The independent technician has completed the work. Check the invoice, confirm the work is done, and pay the technician directly by cash.</p>
 </div>
 <a class="back-button" href="~/services-history"><i aria-hidden="true" class="bi bi-arrow-left"></i> Back to Services</a>
 </div>
@@ -40,69 +43,58 @@
 <div class="form-card-header">
 <div class="form-icon"><i aria-hidden="true" class="bi bi-receipt"></i></div>
 <div>
-<h2 id="invoiceHeading">Invoice HM-198</h2>
+<h2 id="invoiceHeading">Invoice HM-@Model.ServiceRequestId</h2>
 <p>Sent by the technician after the repair.</p>
 </div>
 </div>
 <div class="service-summary">
-<div><span>Technician</span><strong>Omar Saleh</strong></div>
-<div><span>Service</span><strong id="invoiceService">Water Heater · Repair</strong></div>
-<div><span>Date</span><strong>Sep 28, 2026</strong></div>
-<div><span>Status</span><strong>Ready for payment</strong></div>
-</div>
-<form action="~/payment-receipt" method="get">
-<input id="invoiceServiceId" name="serviceId" type="hidden" value="HM-198"/>
-<input id="invoiceEquipment" name="equipment" type="hidden" value="Water Heater"/>
-<input id="invoiceTotalInput" name="invoiceTotal" type="hidden" value="40.00"/>
-<input id="invoiceWorkInput" name="workDescription" type="hidden" value="Replaced the heating element and the thermostat. Tested for 20 minutes."/>
-<input id="invoiceSource" name="source" type="hidden" value="individual"/>
-<div class="form-section">
-<div class="section-heading">
-<h3>What you are paying for</h3>
-<p id="invoiceWorkDescription">Replaced the heating element and the thermostat. Tested for 20 minutes.</p>
-<p class="pay-note">This invoice is for independent technician work. Warranty repairs at an authorized agent are free for you and never reach this page.</p>
-</div>
-<div class="invoice-lines">
-<div class="invoice-compare"><span>Approved estimate</span><strong id="invoiceEstimate">35.00 JOD</strong></div>
-<div class="invoice-total"><span>Final total</span><strong id="invoiceAmount">40.00 JOD</strong></div>
-</div>
+<div><span>Technician</span><strong>@(Model.ServiceRequest.Technician?.User?.FullName ?? Model.ServiceRequest.Technician?.StaffName ?? "Service provider")</strong></div>
+<div><span>Service</span><strong id="invoiceService">@Model.ServiceRequest.Device.Name · @Model.ServiceRequest.ServiceType</strong></div>
+<div><span>Date</span><strong>@Model.CreatedAt.ToString("MMM dd, yyyy")</strong></div>
+<div><span>Status</span><strong>@Model.Status</strong></div>
 </div>
 <div class="form-section">
-<label class="confirm-work"><input name="workConfirmed" required type="checkbox"/><span>I confirm the work was completed and the device works.</span></label>
-<p class="pay-note"><i aria-hidden="true" class="bi bi-exclamation-circle"></i><span>Something is not right? <a href="~/report-problem">Report a problem</a> before you pay.</span></p>
+    <h3>What you are paying for</h3>
+    <p style="white-space:pre-line">@Model.Notes</p>
+    <div class="invoice-lines">
+        <div class="invoice-compare"><span>Approved estimate</span><strong>@(estimate?.EstimatedAmount.ToString("F2") ?? "—") JOD</strong></div>
+        <div class="invoice-total"><span>Final total</span><strong>@Model.TotalAmount.ToString("F2") JOD</strong></div>
+    </div>
 </div>
-<div class="form-section">
-<div class="section-heading">
-<h3>Payment</h3>
-<p>Choose how you want to pay.</p>
-</div>
-<div class="pay-flow">
-<div class="pay-options">
-<label class="pay-option">
-<input checked="" id="pm-cash" name="paymentMethod" type="radio" value="cash"/>
-<i aria-hidden="true" class="bi bi-cash-coin"></i>
-<span><strong>Cash</strong><small>Pay the technician in person</small></span>
-</label>
-<label class="pay-option">
-<input id="pm-cliq" name="paymentMethod" type="radio" value="cliq"/>
-<i aria-hidden="true" class="bi bi-phone"></i>
-<span><strong>Bank transfer (CliQ)</strong><small>Send it to the technician's CliQ alias</small></span>
-</label>
-</div>
-<div class="cliq-area">
-<strong>Technician's CliQ alias</strong>
-<code id="invoiceCliqAlias">omar.saleh</code>
-<small>Send exactly the final total, then tap "I paid the technician".</small>
-</div>
-<p class="pay-note cash-only"><i aria-hidden="true" class="bi bi-cash-coin"></i><span>Pay the technician after you have confirmed the work is done.</span></p>
-<p class="pay-note"><i aria-hidden="true" class="bi bi-shield-check"></i><span>You pay the technician directly. HOMEmind does not receive or hold this money. The technician confirms receipt and your receipt becomes final.</span></p>
-</div>
-</div>
-<div class="form-actions">
-<a class="cancel-button" href="~/services-history">Not now</a>
-<button class="save-button" type="submit"><i aria-hidden="true" class="bi bi-check2-circle"></i> I paid the technician</button>
-</div>
-</form>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (Model.Status == "PendingApproval" && payment == null)
+{
+    <form action="~/invoice-payment" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.ServiceRequestId" />
+        <div class="form-section">
+            <label class="confirm-work"><input type="checkbox" name="workConfirmed" value="true" required /><span>I confirm the work was completed and the device works.</span></label>
+        </div>
+        <div class="form-section">
+            <h3>Payment method</h3>
+            <div class="pay-options">
+                <label class="pay-option"><input type="radio" name="paymentMethod" value="Cash" checked /><i class="bi bi-cash-coin"></i><span><strong>Cash</strong><small>Pay the technician directly</small></span></label>
+                <label class="pay-option"><input type="radio" disabled /><i class="bi bi-credit-card"></i><span><strong>Visa</strong><small>Not available yet</small></span></label>
+            </div>
+            <p class="pay-note">Payment remains pending until the technician confirms receipt.</p>
+        </div>
+        <div class="form-actions">
+            <a class="cancel-button" href="~/services-history">Not now</a>
+            <button class="save-button" type="submit">Approve invoice &amp; report cash payment</button>
+        </div>
+    </form>
+}
+else if (payment != null)
+{
+    <div class="form-section">
+        <h3>Payment status: @payment.PaymentStatus</h3>
+        <p>@(payment.PaymentStatus == "Paid" ? "Payment confirmed." : "Awaiting technician confirmation.")</p>
+    </div>
+}
+<a class="back-button" href="~/services-history">Back to Services</a>
 </section>
 </main>
 <!-- ================= FOOTER ================= -->
@@ -128,14 +120,14 @@
 <a class="more-item" href="~/management/warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
 <a class="more-item" href="~/management/repair-replace"><i aria-hidden="true" class="bi bi-arrow-left-right"></i><span>Repair vs Replace</span></a>
 <a class="more-item" href="~/profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/invoice-payment.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+
+<script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
 }

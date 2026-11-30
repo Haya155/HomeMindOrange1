@@ -1,0 +1,181 @@
+﻿@model HomeMindOrange1.Models.AIConversation
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HOMEmind AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="~/css/ai-assistant.css" rel="stylesheet" />
+    <link href="~/css/ai-chat.css" rel="stylesheet" />
+    <style>
+            * {
+                box-sizing: border-box
+            }
+
+            html, body {
+                height: 100%;
+                margin: 0;
+                overflow: hidden;
+                background: #f7fafc;
+                font-family: Inter,Arial,sans-serif
+            }
+
+            button, textarea {
+                font: inherit
+            }
+
+            button {
+                cursor: pointer
+            }
+
+            .chat-main {
+                height: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 12px 10px 10px;
+                display: flex;
+                flex-direction: column
+            }
+
+            .chat-card {
+                width: 100%;
+                height: 100%;
+                max-width: none;
+                margin: 0;
+                border-radius: 14px;
+                display: flex;
+                flex: 1;
+                flex-direction: column;
+                min-height: 0
+            }
+
+            .chat-device-row {
+                padding: 10px 12px;
+                flex-direction: row;
+                justify-content: flex-end;
+                flex-shrink: 0
+            }
+
+            .clear-chat {
+                font-size: 12px;
+                padding: 7px 10px
+            }
+
+            .chat-messages {
+                height: auto;
+                min-height: 0;
+                flex: 1;
+                padding: 14px 12px;
+                overflow-y: auto
+            }
+
+            .chat-message {
+                max-width: 96%;
+                min-width: 0
+            }
+
+                .chat-message .chat-bubble {
+                    max-width: calc(100% - 44px);
+                    min-width: 0;
+                    overflow-wrap: anywhere;
+                    font-size: 13px
+                }
+
+            .chat-composer {
+                padding: 10px 12px;
+                flex-shrink: 0
+            }
+
+                .chat-composer textarea {
+                    min-width: 0;
+                    min-height: 48px;
+                    font-size: 13px
+                }
+
+                .chat-composer button {
+                    width: 44px;
+                    height: 44px;
+                    flex: 0 0 44px
+                }
+
+            .chat-hint {
+                padding: 8px 12px 10px;
+                font-size: 10px;
+                flex-shrink: 0
+            }
+
+            .chat-error {
+                color: #a12b2b;
+                font-size: 12px;
+                padding: 0 12px
+            }
+
+            .typing-dots {
+                display: none;
+                padding: 8px 12px;
+                font-size: 12px
+            }
+    </style>
+</head>
+<body>
+    <main class="chat-main">
+        <section class="chat-card" aria-label="AI assistant conversation">
+            <div class="chat-device-row">
+                <form method="post" action="@Url.Content("~/provider-ai-assistant/new")">
+                    @Html.AntiForgeryToken()
+                    <button class="clear-chat" type="submit"><i class="bi bi-arrow-counterclockwise"></i> New chat</button>
+                </form>
+            </div>
+            <div class="chat-messages" id="chatMessages" aria-live="polite">
+                <div class="chat-message assistant"><div class="chat-avatar"><span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span></div><div class="chat-bubble"><strong>HOMEmind AI</strong><p>Hi! Tell me about the appliance and the issue. I can help with diagnostics and maintenance reports.</p></div></div>
+                @if (Model != null)
+                {
+                    foreach (var message in Model.Messages.Where(m => m.Sender == "User" || m.Sender == "AI").OrderBy(m => m.AIMessageId))
+                    {
+                        var isUser = message.Sender == "User";
+                        <div class="chat-message @(isUser ? "user" : "assistant")">
+                            <div class="chat-avatar">
+                                @if (isUser)
+                                {
+                                    <i class="bi bi-person-fill" aria-hidden="true"></i>
+                                }
+                                else
+                                {
+
+                                    <span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span>
+                                }
+                            </div>
+                            <div class="chat-bubble"><strong>@(isUser ? "You" : "HOMEmind AI")</strong><p dir="auto">@message.Content</p></div>
+                        </div>
+                    }
+                }
+            </div>
+            @if (TempData["AiError"] is string error)
+            {
+                <p class="chat-error" role="alert">@error</p>
+            }
+            <p class="typing-dots" id="chatWaiting" role="status">HOMEmind AI is thinking...</p>
+            <form id="chatForm" class="chat-composer" method="post" action="@Url.Content("~/provider-ai-assistant/ask")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model?.AIConversationId" />
+                <textarea id="chatInput" name="question" rows="2" maxlength="1200" placeholder="Write your message..." aria-label="Your message" dir="auto" required></textarea>
+                <button type="submit" aria-label="Send message"><i class="bi bi-send-fill"></i></button>
+            </form>
+            <p class="chat-hint"><i class="bi bi-shield-check"></i> AI suggests safe checks. A technician confirms the actual fault.</p>
+        </section>
+    </main>
+    <script>
+            const messages = document.getElementById('chatMessages');
+            messages.scrollTop = messages.scrollHeight;
+            document.getElementById('chatForm').addEventListener('submit', function () {
+                document.getElementById('chatWaiting').style.display = 'block';
+                this.querySelector('button').disabled = true;
+            });
+    </script>
+</body>
+</html>

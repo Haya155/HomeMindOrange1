@@ -45,7 +45,7 @@ html.hm-ai-embedded .chat-hint{padding:8px 12px 10px;font-size:10px;}
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_83e93b7a0c.cshtml" />
+<partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
 <!-- ================= MAIN CONTENT ================= -->
 <main class="main-content chat-main">
 <!-- PAGE HEADER -->
@@ -113,7 +113,7 @@ html.hm-ai-embedded .chat-hint{padding:8px 12px 10px;font-size:10px;}
 <a class="more-item" href="~/management/warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
 <a class="more-item" href="~/management/repair-replace"><i aria-hidden="true" class="bi bi-arrow-left-right"></i><span>Repair vs Replace</span></a>
 <a class="more-item" href="~/profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>

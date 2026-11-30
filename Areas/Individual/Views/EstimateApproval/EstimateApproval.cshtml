@@ -1,3 +1,4 @@
+@model HomeMindOrange1.Models.ServiceEstimate
 @{
     ViewData["Title"] = "Review Estimate | HOMEmind";
     ViewData["BodyClass"] = "app-page";
@@ -24,7 +25,7 @@
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_c6c2cdcc97.cshtml" />
+<partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
 <!-- ================= MAIN CONTENT ================= -->
 <main class="main-content">
 <div class="page-header">
@@ -38,65 +39,49 @@
 <ol class="pay-steps"><li class="now">1. Review estimate</li><li class="">2. Approve</li><li class="">3. Work starts</li></ol>
 
 <section class="wf-card">
-<p class="wf-eyebrow">Inspection result</p>
-<h2 id="estEquipment">Air Conditioner · Repair</h2>
-<div class="track-summary">
-<div><span>Request</span><strong id="estRequestId">HM-205</strong></div>
-<div><span>Technician</span><strong id="estTechnician">Ahmad Khalil</strong></div>
-<div><span>Valid for</span><strong><span id="estValidHours">48</span> hours</strong></div>
-</div>
+    <p class="wf-eyebrow">Inspection result</p>
+    <h2>@Model.ServiceRequest.Device.Name · @Model.ServiceRequest.ServiceType</h2>
+    <div class="track-summary">
+        <div><span>Request</span><strong>HM-@Model.ServiceRequestId</strong></div>
+        <div><span>Technician</span><strong>@(Model.Technician?.User?.FullName ?? "Service provider")</strong></div>
+        <div><span>Received</span><strong>@Model.CreatedAt.ToString("MMM dd, yyyy")</strong></div>
+    </div>
 </section>
-
 <section class="wf-card">
-<h3>What the technician found</h3>
-<p id="estDiagnosis">The compressor start capacitor is weak, so the unit runs but does not cool.</p>
-<h3>Work to be done</h3>
-<p id="estWork">Replace the capacitor, clean the indoor filter and test cooling for 20 minutes.</p>
-<table class="estimate-lines">
-<thead><tr><th>Item</th><th>Cost</th></tr></thead>
-<tbody>
-<tr><td>Parts</td><td id="estPartsCell">14.00 JOD</td></tr>
-<tr><td>Labor</td><td id="estLaborCell">21.00 JOD</td></tr>
-</tbody>
-<tfoot><tr><td>Estimated total</td><td id="estTotalCell">35.00 JOD</td></tr></tfoot>
-</table>
+    <h3>Inspection and proposed work</h3>
+    <p style="white-space:pre-line">@Model.WorkDescription</p>
+    <table class="estimate-lines">
+        <thead><tr><th>Item</th><th>Cost</th></tr></thead>
+        <tbody>
+            <tr><td>Parts</td><td>@Model.PartsCost.ToString("F2") JOD</td></tr>
+            <tr><td>Labor</td><td>@Model.LaborCost.ToString("F2") JOD</td></tr>
+        </tbody>
+        <tfoot><tr><td>Estimated total</td><td>@Model.EstimatedAmount.ToString("F2") JOD</td></tr></tfoot>
+    </table>
 </section>
-
-<div class="cap-note" style="margin-bottom:20px"><i aria-hidden="true" class="bi bi-shield-check"></i><div>The final invoice cannot be more than <strong><span id="estPercent">10</span>% above this estimate</strong> (at most <strong id="estCap">38.50 JOD</strong>). If the real cost is higher, the technician must send a new estimate and you decide again.</div></div>
-
-<form action="~/services-history" id="approveForm" method="get">
-<input id="estReqInput" name="request" type="hidden" value="HM-205"/>
-<input id="estDeviceInput" name="device" type="hidden" value="Air Conditioner"/>
-<input id="estRoute" name="route" type="hidden" value="independent"/>
-<input id="estSource" name="source" type="hidden" value="individual"/>
-<input id="estTotalInput2" name="total" type="hidden" value="35.00"/>
-
-<section class="wf-card company-only" hidden="">
-<h3>Company approval details</h3>
-<div class="approval-box show" style="margin-top:6px">
-<label for="costCenter">Cost center / PO reference</label>
-<input id="costCenter" name="costCenter" placeholder="e.g. CC-204 or PO-7781" type="text"/>
-</div>
-<div class="approval-box" id="managerBox">
-<strong>Manager approval needed.</strong> Estimates above <span id="estThreshold">100</span> JOD are sent to your company manager before the technician can start.
-</div>
-</section>
-
-<div class="approval-box" id="rejectBox">
-<label for="rejectReason">Why are you rejecting the estimate?</label>
-<select id="rejectReason" name="reason">
-<option>The price is too high</option>
-<option>I want a second opinion</option>
-<option>I no longer need the repair</option>
-<option>Other</option>
-</select>
-<div class="wf-actions"><button class="wf-btn danger" name="status" type="submit" value="estimate_rejected"><i aria-hidden="true" class="bi bi-x-circle"></i> Confirm rejection</button></div>
-</div>
-
-<div class="wf-actions">
-<button class="wf-btn primary" id="approveBtn" name="status" type="submit" value="estimate_approved"><i aria-hidden="true" class="bi bi-check2-circle"></i> Approve estimate</button>
-<button class="wf-btn danger" data-reveal="#rejectBox" type="button"><i aria-hidden="true" class="bi bi-x-circle"></i> Reject</button>
-</div>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+<form action="@Url.Content("~/estimate-approval")" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.ServiceRequestId" />
+    <div class="wf-actions">
+        <button class="wf-btn primary" name="decision" value="Approve" type="submit"><i class="bi bi-check2-circle"></i> Approve estimate</button>
+    </div>
+    <details class="wf-card" style="margin-top:16px">
+        <summary>Reject estimate</summary>
+        <p>Rejecting this estimate will cancel this service request.</p>
+        <label for="reason">Reason for rejection</label>
+        <select class="form-select" id="reason" name="reason">
+            <option value="">Select a reason</option>
+            <option>The price is too high</option>
+            <option>I want a second opinion</option>
+            <option>I no longer need the repair</option>
+            <option>Other</option>
+        </select>
+        <div class="wf-actions"><button class="wf-btn danger" name="decision" value="Reject" type="submit">Confirm rejection</button></div>
+    </details>
 </form>
 </main>
 <!-- ================= FOOTER ================= -->
@@ -122,7 +107,7 @@
 <a class="more-item" href="~/management/warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
 <a class="more-item" href="~/management/repair-replace"><i aria-hidden="true" class="bi bi-arrow-left-right"></i><span>Repair vs Replace</span></a>
 <a class="more-item" href="~/profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>
@@ -130,9 +115,9 @@
 @section Scripts {
 <script src="~/js/animations.js"></script>
 
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
-<script src="~/js/request-status.js"></script>
-<script src="~/js/estimate-flow.js"></script>
-<script src="~/js/demo-actions.js"></script>
+
+
+
 }

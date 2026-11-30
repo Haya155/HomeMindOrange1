@@ -1,3 +1,14 @@
+@using HomeMindOrange1.Models
+@using HomeMindOrange1.Data
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext DbContext
+@{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var fullName = currentUser?.FullName ?? "User";
+    var unreadCount = currentUser == null ? 0 : await DbContext.Notifications.CountAsync(n => n.UserId == currentUser.Id && !n.IsRead);
+}
 <header class="app-nav">
     <div class="app-nav-inner">
         <a class="app-logo" href="~/dashboard" aria-label="HOMEmind">
@@ -24,21 +35,24 @@
 
         <div class="app-actions">
             <a class="app-cta" href="~/live-dispatch"><i class="bi bi-tools" aria-hidden="true"></i><span>Request Service</span></a>
-            <a class="app-bell" href="~/notifications" aria-label="Notifications"><i class="bi bi-bell" aria-hidden="true"></i><span class="dot"></span></a>
+            <a class="app-bell" href="~/notifications" aria-label="Notifications"><i class="bi bi-bell" aria-hidden="true"></i>@if (unreadCount > 0) { <span class="dot"></span> }</a>
             <div class="app-drop">
                 <button class="app-avatar-btn" type="button" aria-label="Account menu">
                     <partial name="~/Views/Shared/_UserAvatar.cshtml" />
-                    <span class="app-user-copy"><strong>Haya Ahmad</strong><small>Home Owner</small></span>
+                    <span class="app-user-copy"><strong>@fullName</strong><small>Home Owner</small></span>
                     <i class="bi bi-chevron-down app-user-chevron" aria-hidden="true"></i>
                 </button>
                 <div class="app-drop-menu right">
-<div class="app-menu-head"><strong>Haya Ahmad</strong><small>Home Owner</small></div>
+<div class="app-menu-head"><strong>@fullName</strong><small>Home Owner</small></div>
 
                     <a href="~/profile"><i class="bi bi-person" aria-hidden="true"></i>My Profile</a>
                     
                     <a href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i>Notifications</a>
                     <hr>
-                    <a class="danger" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i>Log out</a>
+                    <form action="/Account/Logout" method="post" style="margin: 0;">
+@Html.AntiForgeryToken()
+<button type="submit" class="danger" style="width:100%; background:none; border:none; padding:10px 12px; text-align:left; color:#dc3545;"><i class="bi bi-box-arrow-left"></i> Log out</button>
+</form>
                 </div>
             </div>
         </div>

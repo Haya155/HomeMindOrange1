@@ -1,3 +1,4 @@
+@model List<HomeMindOrange1.Models.Device>
 @{
     ViewData["Title"] = "Equipment | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
@@ -29,20 +30,24 @@
 </div>
 </header>
 <div class="page-stack">
+@if (TempData["EquipmentMessage"] != null) { <div class="alert alert-info">@TempData["EquipmentMessage"]</div> }
 <div><a class="btn-primary-custom" href="~/company-add-equipment"><i aria-hidden="true" class="bi bi-plus-lg"></i> Add Equipment</a></div>
 <article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">INVENTORY</p><h2>Devices that need the most attention</h2></div></div>
+<div class="panel-header"><div><p class="panel-eyebrow">INVENTORY</p><h2>Company devices</h2></div></div>
 <div class="table-wrap"><table class="data-table">
-<thead><tr><th>Device</th><th>Brand</th><th>Site</th><th>Category</th><th>Warranty</th><th>Last service</th><th>Failures</th><th>Status</th></tr></thead>
+<thead><tr><th>Device</th><th>Brand</th><th>Site</th><th>Category</th><th>Warranty</th><th>Last service</th><th>Repair requests</th><th>Status</th><th>Actions</th></tr></thead>
 <tbody>
-<tr><td><strong>Chiller #2</strong></td><td>Carrier</td><td>Al-Shifa Medical Wing</td><td>HVAC</td><td>Expired</td><td>30 Sep 2026</td><td>5</td><td><span class="badge badge-urgent">Replace</span></td></tr>
-<tr><td><strong>Water Pump P-3</strong></td><td>Grundfos</td><td>Sweifieh Residential</td><td>Water</td><td>Expired</td><td>18 Sep 2026</td><td>4</td><td><span class="badge badge-pending">Follow-up</span></td></tr>
-<tr><td><strong>Elevator Motor</strong></td><td>Otis</td><td>Abdali Office Tower</td><td>Electrical</td><td>Until Jan 2027</td><td>2 Sep 2026</td><td>2</td><td><span class="badge badge-pending">Follow-up</span></td></tr>
-<tr><td><strong>Water Heater Boiler</strong></td><td>Ariston</td><td>Sweifieh Residential</td><td>Water</td><td>Expired</td><td>11 Jun 2026</td><td>3</td><td><span class="badge badge-pending">Follow-up</span></td></tr>
-<tr><td><strong>Forklift Charger</strong></td><td>Toyota</td><td>Sahab Warehouse</td><td>Electrical</td><td>Expired</td><td>2 May 2026</td><td>3</td><td><span class="badge badge-pending">Follow-up</span></td></tr>
-<tr><td><strong>Backup Generator</strong></td><td>Cummins</td><td>Al-Shifa Medical Wing</td><td>Electrical</td><td>Until Mar 2027</td><td>14 Aug 2026</td><td>1</td><td><span class="badge badge-paid">Healthy</span></td></tr>
-<tr><td><strong>Medical Fridge</strong></td><td>LG</td><td>Al-Shifa Medical Wing</td><td>Electrical</td><td>Until May 2027</td><td>25 Sep 2026</td><td>1</td><td><span class="badge badge-paid">Healthy</span></td></tr>
-<tr><td><strong>Split AC (Floor 5)</strong></td><td>Samsung</td><td>Abdali Office Tower</td><td>HVAC</td><td>Until Dec 2026</td><td>20 Jul 2026</td><td>0</td><td><span class="badge badge-paid">Healthy</span></td></tr>
+@if (Model.Count == 0) { <tr><td colspan="9">No equipment registered yet.</td></tr> }
+@foreach (var d in Model)
+{
+    var last = d.ServiceRequests.Where(r => r.RequestStatus == "Completed").Max(r => r.CompletedAt) ?? d.LastServiceDate;
+    var active = d.ServiceRequests.Any(r => r.RequestStatus != "Completed" && r.RequestStatus != "Cancelled");
+    <tr><td><strong>@d.Name</strong></td><td>@d.Manufacturer.Name</td><td>@d.CompanyLocation?.Name</td><td>@d.Category.Name</td>
+    <td>@(d.WarrantyEndDate == null ? "Unknown" : d.WarrantyEndDate.Value.Date < DateTime.UtcNow.AddHours(3).Date ? "Expired" : "Until " + d.WarrantyEndDate.Value.ToString("dd MMM yyyy"))</td>
+    <td>@(last?.ToString("dd MMM yyyy") ?? "No service")</td><td>@d.ServiceRequests.Count(r => r.ServiceType == "Repair")</td><td>@(active ? "Open request" : "No open request")</td>
+    <td><a class="btn-outline-custom" href="@Url.Action("AddEquipment", "Equipment", new { area = "Company", id = d.DeviceId })">Edit</a>
+    <form action="~/company-equipment/delete" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@d.DeviceId" /><button class="btn-outline-custom" type="submit">Delete</button></form></td></tr>
+}
 </tbody>
 </table></div>
 </article>

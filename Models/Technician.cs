@@ -1,12 +1,15 @@
-﻿
+
 namespace HomeMindOrange1.Models;
 
 public class Technician
 {
     public int TechnicianId { get; set; }
 
-    public string UserId { get; set; } = string.Empty;
-    public ApplicationUser User { get; set; } = null!;
+    public string? UserId { get; set; }
+    public ApplicationUser? User { get; set; }
+
+    public string? StaffName { get; set; }
+    public string? StaffPhone { get; set; }
 
     // Independent or Authorized
     public string TechnicianType { get; set; } = "Independent";

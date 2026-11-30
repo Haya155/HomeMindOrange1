@@ -1,3 +1,4 @@
+@model HomeMindOrange1.ViewModels.IndividualDashboardViewModel
 @{
     ViewData["Title"] = "Dashboard | HOMEmind";
     ViewData["BodyClass"] = "app-page role-individual";
@@ -36,7 +37,7 @@
     <div class="dashboard-layout">
 
         <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_9edaff1861.cshtml" />
+<partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
 
 <!-- ================= MAIN AREA ================= -->
 
@@ -47,7 +48,7 @@
 
                 <div>
                     <h1>
-                        Good morning, <span>Haya</span>
+                        Welcome, <span>@Model.FullName</span>
                     </h1>
 
                     <p class="welcome-text">
@@ -78,7 +79,7 @@
 
                     <div class="stat-content">
                         <span>MY DEVICES</span>
-                        <strong data-count="14">14</strong>
+                        <strong data-count="@Model.DeviceCount">@Model.DeviceCount</strong>
                         <small>Registered devices</small>
                     </div>
 
@@ -92,8 +93,8 @@
 
                     <div class="stat-content">
                         <span>SERVICE REQUESTS</span>
-                        <strong data-count="4">4</strong>
-                        <small>Opened in October</small>
+                        <strong data-count="@Model.RequestCount">@Model.RequestCount</strong>
+                        <small>Opened this month</small>
                     </div>
 
                 </div>
@@ -106,7 +107,7 @@
 
                     <div class="stat-content">
                         <span>ACTIVE SERVICES</span>
-                        <strong data-count="2">2</strong>
+                        <strong data-count="@Model.ActiveCount">@Model.ActiveCount</strong>
                         <small>Currently in progress</small>
                     </div>
 
@@ -120,7 +121,7 @@
 
                     <div class="stat-content">
                         <span>WARRANTY ALERTS</span>
-                        <strong data-count="1">1</strong>
+                        <strong data-count="@Model.WarrantyCount">@Model.WarrantyCount</strong>
                         <small>Expiring soon</small>
                     </div>
 
@@ -147,64 +148,25 @@
                     </div>
 
                     <div class="service-list">
+@if (Model.RecentServices.Count == 0)
+{
+    <p class="text-muted">No service requests yet.</p>
+}
+@foreach (var request in Model.RecentServices)
+{
+    <div class="service-item">
+        <div class="service-icon"><i class="bi bi-tools"></i></div>
+        <div class="service-details">
+            <strong>@request.ProblemTitle</strong>
+            <span>@request.Device?.Name · @request.CreatedAt.ToString("MMM d, yyyy")</span>
+        </div>
+        <span class="status @(request.RequestStatus == "Completed" ? "completed" : "in-progress")">@request.RequestStatus</span>
+    </div>
+}
+</div>
+</div>
 
-                        <div class="service-item">
-
-                            <div class="service-icon">
-                                <i class="bi bi-snow" aria-hidden="true"></i>
-                            </div>
-
-                            <div class="service-details">
-                                <strong>Air Conditioner Repair</strong>
-                                <span>Samsung AC · Living Room · Oct 6, 2026</span>
-                            </div>
-
-                            <span class="status in-progress">
-                                Technician Assigned
-                            </span>
-
-                        </div>
-
-                        <div class="service-item">
-
-                            <div class="service-icon">
-                                <i class="bi bi-droplet" aria-hidden="true"></i>
-                            </div>
-
-                            <div class="service-details">
-                                <strong>Water Heater Maintenance</strong>
-                                <span>Ariston Water Heater · Oct 5, 2026 · Warranty expired</span>
-                            </div>
-
-                            <!-- was "status progress": clashed with Bootstrap's .progress -->
-                            <span class="status in-progress">
-                                In Progress
-                            </span>
-
-                        </div>
-
-                        <div class="service-item">
-
-                            <div class="service-icon">
-                                <i class="bi bi-snow" aria-hidden="true"></i>
-                            </div>
-
-                            <div class="service-details">
-                                <strong>Air Conditioner Maintenance</strong>
-                                <span>Samsung AC · Living Room · Sep 12, 2026</span>
-                            </div>
-
-                            <span class="status completed">
-                                Completed
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <!-- Warranty -->
+<!-- Warranty -->
                 <div class="dashboard-card warranty-card">
 
                     <div class="card-header">
@@ -217,55 +179,26 @@
 
                     </div>
 
-                    <div class="warranty-device">
-
-                        <div class="device-icon">
-                            <i class="bi bi-thermometer-snow" aria-hidden="true"></i>
-                        </div>
-
-                        <div class="device-details">
-
-                            <strong>LG Refrigerator</strong>
-
-                            <span>
-                                Warranty expires in
-                                <b>23 days</b>
-                            </span>
-
-                        </div>
-
-                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
-
-                    </div>
-
-                    <div class="warranty-progress">
-
-                        <div class="progress-info">
-                            <span>Warranty period</span>
-                            <strong>92%</strong>
-                        </div>
-
-                        <div
-                            class="progress"
-                            role="progressbar"
-                            aria-label="Warranty period used"
-                            aria-valuenow="92"
-                            aria-valuemin="0"
-                            aria-valuemax="100"
-                        >
-                            <div class="progress-bar" style="width: 92%;"></div>
-                        </div>
-
-                    </div>
-
-                    <a href="~/device-details?deviceId=lg-refrigerator-kitchen" class="warranty-button">
-                        View Warranty Details
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-
-                </div>
-
-            </section>
+                    @if (Model.ExpiringDevice is { } device && device.WarrantyEndDate.HasValue)
+{
+    var days = (device.WarrantyEndDate.Value.Date - DateTime.Today).Days;
+    <div class="warranty-device">
+        <div class="device-icon"><i class="bi bi-shield-check"></i></div>
+        <div class="device-details"><strong>@device.Name</strong><span>Warranty expires in <b>@days days</b></span></div>
+    </div>
+    @if (device.PurchaseDate.HasValue && device.WarrantyEndDate.Value > device.PurchaseDate.Value)
+    {
+        var percent = (int)Math.Clamp((DateTime.Today - device.PurchaseDate.Value.Date).TotalDays / (device.WarrantyEndDate.Value.Date - device.PurchaseDate.Value.Date).TotalDays * 100, 0, 100);
+        <div class="warranty-progress"><div class="progress-info"><span>Warranty period</span><strong>@percent%</strong></div><div class="progress"><div class="progress-bar" style="width: @(percent)%;"></div></div></div>
+    }
+    <a href="~/device-details/@device.DeviceId" class="warranty-button">View Warranty Details <i class="bi bi-arrow-right"></i></a>
+}
+else
+{
+    <p class="text-muted">No warranties expiring soon.</p>
+}
+</div>
+</section>
 
             <!-- ================= DEVICES ================= -->
 
@@ -283,85 +216,25 @@
                 </div>
 
                 <div class="devices-grid">
-
-                    <div class="device-card">
-
-                        <div class="device-card-top">
-
-                            <div class="device-icon">
-                                <i class="bi bi-snow" aria-hidden="true"></i>
-                            </div>
-
-                            <span class="device-status active">
-                                Warranty Active
-                            </span>
-
-                        </div>
-
-                        <h3>Air Conditioner</h3>
-
-                        <p>Samsung · Living Room</p>
-
-                        <div class="device-footer">
-                            <span>Warranty</span>
-                            <strong>7 months</strong>
-                        </div>
-
-                    </div>
-
-                    <div class="device-card">
-
-                        <div class="device-card-top">
-
-                            <div class="device-icon">
-                                <i class="bi bi-thermometer-snow" aria-hidden="true"></i>
-                            </div>
-
-                            <span class="device-status active">
-                                Warranty Active
-                            </span>
-
-                        </div>
-
-                        <h3>Refrigerator</h3>
-
-                        <p>LG · Kitchen</p>
-
-                        <div class="device-footer">
-                            <span>Warranty</span>
-                            <strong class="warn">23 days</strong>
-                        </div>
-
-                    </div>
-
-                    <div class="device-card">
-
-                        <div class="device-card-top">
-
-                            <div class="device-icon">
-                                <i class="bi bi-box-seam" aria-hidden="true"></i>
-                            </div>
-
-                            <span class="device-status maintenance">
-                                Maintenance
-                            </span>
-
-                        </div>
-
-                        <h3>Washing Machine</h3>
-
-                        <p>Samsung · Laundry Room</p>
-
-                        <div class="device-footer">
-                            <span>Last Service</span>
-                            <strong>Sep 28</strong>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </section>
+@if (Model.Devices.Count == 0)
+{
+    <p class="text-muted">No devices registered yet. <a href="~/add-device">Add Device</a></p>
+}
+@foreach (var item in Model.Devices)
+{
+    var active = item.WarrantyEndDate.HasValue && item.WarrantyEndDate.Value.Date >= DateTime.Today;
+    <div class="device-card">
+        <div class="device-card-top">
+            <div class="device-icon"><i class="bi bi-cpu"></i></div>
+            <span class="device-status @(active ? "active" : "maintenance")">@(active ? "Warranty Active" : item.WarrantyEndDate.HasValue ? "Warranty Expired" : "No Warranty Recorded")</span>
+        </div>
+        <h3>@item.Name</h3>
+        <p>@item.Manufacturer?.Name · @item.Location</p>
+        <div class="device-footer"><span>Warranty</span><strong>@(item.WarrantyEndDate?.ToString("MMM d, yyyy") ?? "Not recorded")</strong></div>
+    </div>
+}
+</div>
+</section>
 
         </main>
 

@@ -1,3 +1,4 @@
+@model List<HomeMindOrange1.Models.Notification>
 @{
     ViewData["Title"] = "Notifications | HOMEmind";
     ViewData["BodyClass"] = "app-page role-individual";
@@ -25,7 +26,7 @@
 <div class="dashboard-layout">
 
     <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_d2ec0f8745.cshtml" />
+<partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
 
 <!-- ================= MAIN CONTENT ================= -->
 
@@ -51,11 +52,10 @@
             </div>
 
 
-            <input type="checkbox" id="markRead" class="visually-hidden">
-            <label for="markRead" class="mark-read-button">
-                <i class="bi bi-check2-all" aria-hidden="true"></i>
-                Mark all as read
-            </label>
+            <form method="post" action="@Url.Content("~/notifications/read-all")">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="mark-read-button">Mark all as read</button>
+            </form>
 
         </div>
 
@@ -71,8 +71,7 @@
                 </div>
 
                 <div>
-                    <span>Unread</span>
-                    <strong data-count="4">4</strong>
+                    <span>Unread</span><strong>@Model.Count(n => !n.IsRead)</strong>
                 </div>
 
             </div>
@@ -85,8 +84,7 @@
                 </div>
 
                 <div>
-                    <span>Service Updates</span>
-                    <strong data-count="3">3</strong>
+                    <span>Read</span><strong>@Model.Count(n => n.IsRead)</strong>
                 </div>
 
             </div>
@@ -99,27 +97,13 @@
                 </div>
 
                 <div>
-                    <span>Warranty Alerts</span>
-                    <strong data-count="1">1</strong>
+                    <span>Total</span><strong>@Model.Count</strong>
                 </div>
 
             </div>
 
 
-            <div class="summary-item">
-
-                <div class="summary-icon reminder-icon">
-                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
-                </div>
-
-                <div>
-                    <span>Reminders</span>
-                    <strong data-count="2">2</strong>
-                </div>
-
-            </div>
-
-        </section>
+            </section>
 
 
         <!-- ================= NOTIFICATIONS ================= -->
@@ -139,394 +123,44 @@
                 </div>
 
                 <span class="notification-count">
-                    7 notifications
+                    @Model.Count notifications
                 </span>
 
             </div>
 
 
             <div class="notifications-list">
-
-
-                <!-- ================= NOTIFICATION 1 ================= -->
-
-                <article class="notification-card unread">
-
-                    <div class="notification-icon service-notification">
-                        <i class="bi bi-receipt" aria-hidden="true"></i>
-                    </div>
-
-                    <div class="notification-content">
-
-                        <div class="notification-title-row">
-
-                            <h3>Invoice Ready</h3>
-
-                            <span class="unread-dot"></span>
-
+                @if (Model.Count == 0)
+                {
+                    <p>No notifications yet.</p>
+                }
+                @foreach (var notification in Model)
+                {
+                    <article class="notification-card @(!notification.IsRead ? "unread" : "")">
+                        <div class="notification-icon service-notification"><i class="bi bi-bell"></i></div>
+                        <div class="notification-content">
+                            <div class="notification-title-row">
+                                <h3>@notification.Title</h3>
+                                @if (!notification.IsRead) { <span class="unread-dot"></span> }
+                            </div>
+                            <p>@notification.Message</p>
+                            <div class="notification-meta">@notification.CreatedAt.ToString("dd MMM yyyy HH:mm") UTC</div>
                         </div>
-
-                        <p>
-                            Omar Saleh finished your Water Heater repair and sent the
-                            invoice: 40.00 JOD. Confirm the work and pay the technician directly (cash or CliQ).
-                        </p>
-
-                        <div class="notification-meta">
-
-                            <span>
-                                <i class="bi bi-clock" aria-hidden="true"></i>
-                                10 minutes ago
-                            </span>
-
-                            <span>
-                                <i class="bi bi-credit-card" aria-hidden="true"></i>
-                                Payment
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    <a href="~/invoice-payment" class="notification-action">
-                        Review & Pay
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-
-                </article>
-
-                <article class="notification-card unread">
-
-                    <div class="notification-icon service-notification">
-                        <i class="bi bi-person-check-fill" aria-hidden="true"></i>
-                    </div>
-
-
-                    <div class="notification-content">
-
-                        <div class="notification-title-row">
-
-                            <h3>Estimate Ready</h3>
-
-                            <span class="unread-dot"></span>
-
-                        </div>
-
-                        <p>
-                            Ahmad Khalil inspected your Air Conditioner and sent an estimate of 35.00 JOD. Approve it before the work starts. It is valid for 48 hours.
-                        </p>
-
-                        <div class="notification-meta">
-
-                            <span>
-                                <i class="bi bi-clock" aria-hidden="true"></i>
-                                15 minutes ago
-                            </span>
-
-                            <span>
-                                <i class="bi bi-tools" aria-hidden="true"></i>
-                                Service Request
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    <a href="~/live-dispatch" class="notification-action">
-                        View Service
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-
-                </article>
-
-
-                <!-- ================= NOTIFICATION 2 ================= -->
-
-                <article class="notification-card unread">
-
-                    <div class="notification-icon warranty-notification">
-                        <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
-                    </div>
-
-
-                    <div class="notification-content">
-
-                        <div class="notification-title-row">
-
-                            <h3>Warranty Expiring Soon</h3>
-
-                            <span class="unread-dot"></span>
-
-                        </div>
-
-                        <p>
-                            Your LG Refrigerator warranty will expire
-                            in 23 days. Check your warranty coverage.
-                        </p>
-
-                        <div class="notification-meta">
-
-                            <span>
-                                <i class="bi bi-clock" aria-hidden="true"></i>
-                                2 hours ago
-                            </span>
-
-                            <span>
-                                <i class="bi bi-shield-check" aria-hidden="true"></i>
-                                Warranty
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    <a href="~/management/warranty" class="notification-action">
-                        View Warranty
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-
-                </article>
-
-
-                <!-- ================= NOTIFICATION 3 ================= -->
-
-                <article class="notification-card unread">
-
-                    <div class="notification-icon maintenance-notification">
-                        <i class="bi bi-calendar-check-fill" aria-hidden="true"></i>
-                    </div>
-
-
-                    <div class="notification-content">
-
-                        <div class="notification-title-row">
-
-                            <h3>Maintenance Reminder</h3>
-
-                            <span class="unread-dot"></span>
-
-                        </div>
-
-                        <p>
-                            Your Washing Machine is due for maintenance.
-                            Schedule a service to keep it running efficiently.
-                        </p>
-
-                        <div class="notification-meta">
-
-                            <span>
-                                <i class="bi bi-clock" aria-hidden="true"></i>
-                                Yesterday
-                            </span>
-
-                            <span>
-                                <i class="bi bi-calendar-check" aria-hidden="true"></i>
-                                Maintenance
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    <a href="~/live-dispatch" class="notification-action">
-                        Schedule Service
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-
-                </article>
-
-
-                <!-- ================= NOTIFICATION 4 ================= -->
-
-                <article class="notification-card">
-
-                    <div class="notification-icon completed-notification">
-                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                    </div>
-
-
-                    <div class="notification-content">
-
-                        <div class="notification-title-row">
-
-                            <h3>Service Completed</h3>
-
-                        </div>
-
-                        <p>
-                            Your Water Heater repair was successfully completed.
-                            The service cost was 40 JOD.
-                        </p>
-
-                        <div class="notification-meta">
-
-                            <span>
-                                <i class="bi bi-clock" aria-hidden="true"></i>
-                                Sep 28, 2026
-                            </span>
-
-                            <span>
-                                <i class="bi bi-receipt" aria-hidden="true"></i>
-                                40 JOD
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    <a href="~/management/maintenance-history" class="notification-action">
-                        View History
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-
-                </article>
-
-
-                <!-- ================= NOTIFICATION 5 ================= -->
-
-                <article class="notification-card">
-
-                    <div class="notification-icon service-notification">
-                        <i class="bi bi-broadcast-pin" aria-hidden="true"></i>
-                    </div>
-
-
-                    <div class="notification-content">
-
-                        <div class="notification-title-row">
-
-                            <h3>Service Request Received</h3>
-
-                        </div>
-
-                        <p>
-                            Your refrigerator repair request is ready. Choose an available technician to continue.
-                        </p>
-
-                        <div class="notification-meta">
-
-                            <span>
-                                <i class="bi bi-clock" aria-hidden="true"></i>
-                                Oct 6, 2026
-                            </span>
-
-                            <span>
-                                <i class="bi bi-person-workspace" aria-hidden="true"></i>
-                                Technician Selection
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    <a href="~/services-history" class="notification-action">
-                        View Request
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-
-                </article>
-
-
-                <!-- ================= NOTIFICATION 6 ================= -->
-
-                <article class="notification-card">
-
-                    <div class="notification-icon reminder-notification">
-                        <i class="bi bi-calendar-event-fill" aria-hidden="true"></i>
-                    </div>
-
-
-                    <div class="notification-content">
-
-                        <div class="notification-title-row">
-
-                            <h3>Upcoming Maintenance</h3>
-
-                        </div>
-
-                        <p>
-                            Your Air Conditioner is scheduled for its next
-                            recommended maintenance on December 28, 2026.
-                        </p>
-
-                        <div class="notification-meta">
-
-                            <span>
-                                <i class="bi bi-clock" aria-hidden="true"></i>
-                                Oct 4, 2026
-                            </span>
-
-                            <span>
-                                <i class="bi bi-calendar3" aria-hidden="true"></i>
-                                Upcoming
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    <a href="~/management/maintenance-history" class="notification-action">
-                        View Schedule
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-
-                </article>
-
-
-                <!-- ================= NOTIFICATION 7 ================= -->
-
-                <article class="notification-card">
-
-                    <div class="notification-icon device-notification">
-                        <i class="bi bi-cpu-fill" aria-hidden="true"></i>
-                    </div>
-
-
-                    <div class="notification-content">
-
-                        <div class="notification-title-row">
-
-                            <h3>Device Added Successfully</h3>
-
-                        </div>
-
-                        <p>
-                            Your Ariston Water Heater has been added to
-                            your HOMEmind device list.
-                        </p>
-
-                        <div class="notification-meta">
-
-                            <span>
-                                <i class="bi bi-clock" aria-hidden="true"></i>
-                                Oct 3, 2026
-                            </span>
-
-                            <span>
-                                <i class="bi bi-cpu" aria-hidden="true"></i>
-                                My Devices
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    <a href="~/my-devices" class="notification-action">
-                        View Devices
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-
-                </article>
-
-
+                        <form method="post" action="@Url.Content("~/notifications/read")">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@notification.NotificationId" />
+                            @if (Url.IsLocalUrl(notification.TargetUrl))
+                            {
+                                <button class="notification-action" name="open" value="true">View details</button>
+                            }
+                            @if (!notification.IsRead)
+                            {
+                                <button class="notification-action" type="submit">Mark as read</button>
+                            }
+                        </form>
+                    </article>
+                }
             </div>
-
         </section>
 
 
@@ -578,7 +212,7 @@
         <a class="more-item" href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Warranty Center</span></a>
         <a class="more-item" href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Repair vs Replace</span></a>
         <a class="more-item" href="~/profile"><i class="bi bi-person" aria-hidden="true"></i><span>My Profile</span></a>
-        <a class="more-item danger" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Log out</span></a>
+        <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Log out</span></button></form>
     </div>
 </div>
 

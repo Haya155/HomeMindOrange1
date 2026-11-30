@@ -1,83 +1,90 @@
+@model HomeMindOrange1.ViewModels.CompanyEquipmentForm
 @{
     ViewData["Title"] = "Add Equipment | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
 }
 
 @section Head {
-<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
-<link href="~/css/workspace.css" rel="stylesheet"/>
-<link href="~/css/app-shell.css" rel="stylesheet"/>
-  <link rel="stylesheet" href="~/css/global-polish.css">
-<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
-<link href="~/css/theme.css" rel="stylesheet"/>
-<link href="~/css/logo.css" rel="stylesheet"/>
+    <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/workspace.css" rel="stylesheet" />
+    <link href="~/css/app-shell.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/global-polish.css">
+    <link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+    <link href="~/css/theme.css" rel="stylesheet" />
+    <link href="~/css/logo.css" rel="stylesheet" />
+<link href="~/css/company-workspace.css" rel="stylesheet" />
 }
 
 <div class="dashboard-layout">
-<!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_829370217d.cshtml" />
-<main class="main-content">
-<header class="topbar">
-<div class="topbar-title">
-<p class="eyebrow">COMPANY WORKSPACE</p>
-<h1>Add Equipment</h1>
-</div>
-</header>
-<div class="page-stack">
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">NEW DEVICE FILE</p><h2>Device information</h2></div></div>
-<form action="~/company-equipment" class="form-grid">
-<div><label for="deviceName">Device name</label><input id="deviceName" name="deviceName" placeholder="e.g. Chiller #3" required="" type="text"/></div>
-<div><label for="category">Category</label><select id="category" name="category" required=""><option>Air Conditioning</option><option>Electrical</option><option>Water &amp; Plumbing</option><option>Smart Electronics</option></select></div>
-<div><label for="site">Site</label><select id="site" name="site" required=""><option>Al-Shifa Medical Wing</option><option>Sweifieh Residential Complex</option><option>Abdali Office Tower</option><option>Sahab Warehouse</option></select></div>
-<div><label for="manufacturer">Manufacturer</label><input id="manufacturer" name="manufacturer" placeholder="e.g. Carrier" required="" type="text"/></div>
-<div><label for="model">Model</label><input id="model" name="model" type="text"/></div>
-<div><label for="serialNumber">Serial number</label><input id="serialNumber" name="serialNumber" type="text"/></div>
-<div><label for="purchaseDate">Purchase date</label><input id="purchaseDate" name="purchaseDate" type="date"/></div>
-<div><label for="warrantyEnds">Warranty ends</label><input id="warrantyEnds" name="warrantyEnds" type="date"/></div>
-<div><label for="purchasePrice">Purchase price (JOD)</label><input id="purchasePrice" min="0" name="purchasePrice" placeholder="0.00" step="0.01" type="number"/></div>
-<div><label for="maintenanceInterval">Periodic maintenance</label><select id="maintenanceInterval" name="maintenanceInterval" required=""><option>Every month</option><option>Every 3 months</option><option>Every 6 months</option><option>Every year</option><option>No schedule</option></select></div>
-<div class="full"><label for="notes">Notes</label><textarea id="notes" name="notes" placeholder="Anything the technician should know" rows="3"></textarea></div>
-<div class="full"><button class="btn-primary-custom" type="submit">Save Device</button> <a class="btn-outline-custom" href="~/company-equipment">Cancel</a></div>
-</form>
-</article>
-</div>
-<partial name="~/Views/Shared/_SharedAdminFooter_e930edb519.cshtml" />
-</main>
-<!-- ================= FOOTER ================= -->
-<partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
-<!-- ================= MOBILE TAB BAR ================= -->
-<nav aria-label="Quick navigation" class="app-tabbar">
-<a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
-<a class="tab active" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
-<a class="tab tab-main" href="~/company-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
-<a class="tab" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
-<label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
-</nav>
-<input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
-<label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
-<div class="more-sheet">
-<div class="more-handle"></div>
-<p class="more-title">More</p>
-<div class="more-grid">
-<a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
-<a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
-<a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
-<a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
-<a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i><span>Company Profile</span></a>
-<a class="more-item" href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i><span>Company Overview</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
-</div>
-</div>
+    <!-- ================= NAVBAR ================= -->
+    <partial name="~/Views/Shared/_SharedAppNavbar_829370217d.cshtml" />
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-title">
+                <p class="eyebrow">COMPANY WORKSPACE</p>
+                <h1>Add Equipment</h1>
+            </div>
+        </header>
+        <div class="page-stack">
+            <article class="panel">
+                <div class="panel-header"><div><p class="panel-eyebrow">NEW DEVICE FILE</p><h2>Device information</h2></div></div>
+                @if (ViewBag.HasLocations != true)
+                {
+                    <div class="alert alert-warning">Add a company location before adding equipment. <a href="~/company-locations">Add location</a></div>
+                }
+                <form method="post" asp-area="Company" asp-controller="Equipment" asp-action="AddEquipment" class="form-grid">
+                    <div asp-validation-summary="All" class="text-danger full"></div>
+                    <div><label asp-for="Name">Device name</label><input asp-for="Name" required /></div>
+                    <div><label asp-for="CategoryId">Category</label><select asp-for="CategoryId" asp-items="ViewBag.Categories" required><option value="">Choose category</option></select></div>
+                    <div><label asp-for="CompanyLocationId">Site</label><select asp-for="CompanyLocationId" asp-items="ViewBag.Locations" required><option value="">Choose location</option></select><a href="~/company-locations">Manage locations</a></div>
+                    <div><label asp-for="ManufacturerId">Manufacturer</label><select asp-for="ManufacturerId" asp-items="ViewBag.Manufacturers" required><option value="">Choose manufacturer</option></select></div>
+                    <div><label asp-for="ModelNumber">Model</label><input asp-for="ModelNumber" /></div>
+                    <div><label asp-for="SerialNumber">Serial number</label><input asp-for="SerialNumber" /></div>
+                    <div><label asp-for="PurchaseDate">Purchase date</label><input asp-for="PurchaseDate" type="date" /></div>
+                    <div><label asp-for="WarrantyEndDate">Warranty ends</label><input asp-for="WarrantyEndDate" type="date" /></div>
+                    <div><label asp-for="PurchasePrice">Purchase price (JOD)</label><input asp-for="PurchasePrice" type="number" min="0" step="0.01" /></div>
+                    <div><label asp-for="MaintenanceInterval">Periodic maintenance</label><select asp-for="MaintenanceInterval"><option>Every month</option><option>Every 3 months</option><option>Every 6 months</option><option>Every year</option><option>No schedule</option></select></div>
+                    <div class="full"><label asp-for="Notes">Notes</label><textarea asp-for="Notes" rows="3"></textarea></div>
+                    <div class="full"><button class="btn-primary-custom" type="submit" disabled="@(ViewBag.HasLocations != true)">Save Device</button> <a class="btn-outline-custom" href="~/company-equipment">Cancel</a></div>
+                </form>
+            </article>
+        </div>
+        <partial name="~/Views/Shared/_SharedAdminFooter_e930edb519.cshtml" />
+    </main>
+    <!-- ================= FOOTER ================= -->
+    <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
+    <!-- ================= MOBILE TAB BAR ================= -->
+    <nav aria-label="Quick navigation" class="app-tabbar">
+        <a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+        <a class="tab active" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
+        <a class="tab tab-main" href="~/company-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
+        <a class="tab" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+        <label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
+    </nav>
+    <input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox" />
+    <label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
+    <div class="more-sheet">
+        <div class="more-handle"></div>
+        <p class="more-title">More</p>
+        <div class="more-grid">
+            <a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
+            <a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
+            <a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
+            <a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
+            <a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i><span>Company Profile</span></a>
+            <a class="more-item" href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i><span>Company Overview</span></a>
+            <a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+        </div>
+    </div>
 </div>
 
 @section Scripts {
-<script src="~/js/animations.js"></script>
-<script src="~/js/view-modal.js"></script>
-<script src="~/js/ai-floating-assistant.js"></script>
+    <script src="~/js/animations.js"></script>
+    <script src="~/js/view-modal.js"></script>
+    <script src="~/js/ai-floating-assistant.js"></script>
 }

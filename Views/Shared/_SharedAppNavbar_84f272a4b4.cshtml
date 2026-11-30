@@ -1,3 +1,23 @@
+@using HomeMindOrange1.Models
+@using HomeMindOrange1.Data
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext Db
+@{
+    var account = await UserManager.GetUserAsync(User);
+    var company = account == null ? null : await Db.Companies.FirstOrDefaultAsync(c => c.UserId == account.Id);
+    var companyName = company?.Name ?? "Company";
+    var initials = new string(companyName.Where(char.IsLetterOrDigit).Take(2).ToArray()).ToUpperInvariant();
+    var unread = account == null ? 0 : await Db.Notifications.CountAsync(n => n.UserId == account.Id && !n.IsRead);
+    var subscription = company == null ? null : await Db.ProviderSubscriptions.Include(s => s.Plan).Where(s => s.CompanyId == company.CompanyId).OrderByDescending(s => s.IsActive).ThenByDescending(s => s.StartDate).FirstOrDefaultAsync();
+    var now = DateTime.UtcNow;
+    var trial = subscription != null && subscription.IsActive && subscription.TrialEndDate > now;
+    var paid = subscription != null && subscription.IsActive && subscription.PaidUntil.HasValue && subscription.PaidUntil.Value > now;
+    var status = paid ? "Active" : trial ? $"Trial · {Math.Ceiling((subscription!.TrialEndDate - now).TotalDays)} days left" : "Inactive";
+    var path = Context.Request.Path.Value ?? "";
+    string Active(string route) => path.Equals(route, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
 <header class="app-nav">
 <div class="app-nav-inner">
 <a aria-label="HOMEmind" class="app-logo" href="~/company-dashboard">
@@ -5,13 +25,13 @@
 <span class="app-logo-text">HOME<span>mind</span></span>
 </a>
 <nav aria-label="Main navigation" class="app-links">
-<a aria-current="page" class="app-link active" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Dashboard</span></a>
-<a class="app-link" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
-<a class="app-link" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
-<a class="app-link" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
-<a class="app-link" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+<a class="app-link @Active("/company-dashboard")" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Dashboard</span></a>
+<a class="app-link @Active("/company-locations")" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
+<a class="app-link @Active("/company-equipment")" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
+<a class="app-link @Active("/company-technicians")" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
+<a class="app-link @Active("/company-reports")" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
 <div class="app-drop">
-<button class="app-link" type="button"><i aria-hidden="true" class="bi bi-grid"></i><span>Operations</span><i aria-hidden="true" class="bi bi-chevron-down caret"></i></button>
+<button class="app-link @(new[] { "/company-requests", "/company-maintenance", "/company-warranty" }.Contains(path, StringComparer.OrdinalIgnoreCase) ? "active" : "")" type="button"><i aria-hidden="true" class="bi bi-grid"></i><span>Operations</span><i aria-hidden="true" class="bi bi-chevron-down caret"></i></button>
 <div class="app-drop-menu">
 <a href="~/company-requests"><i aria-hidden="true" class="bi bi-inbox"></i>Service Requests</a>
 <a href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i>Maintenance Log</a>
@@ -21,20 +41,28 @@
 </nav>
 <div class="app-actions">
 <a class="app-cta" href="~/company-add-equipment"><i aria-hidden="true" class="bi bi-plus-lg"></i><span>Add Equipment</span></a>
-<a aria-label="Notifications" class="app-bell" href="~/company-warranty"><i aria-hidden="true" class="bi bi-bell"></i><span class="dot"></span></a>
+<a aria-label="Notifications (@unread unread)" title="@unread unread notifications" class="app-bell" href="~/company-warranty"><i aria-hidden="true" class="bi bi-bell"></i>@if (unread > 0) { <span class="dot"></span> }</a>
 <div class="app-drop">
 <button aria-label="Account menu" class="app-avatar-btn" type="button">
-<span class="app-avatar">A</span>
-<span class="app-user-copy"><strong>Amman Towers Group</strong><small>Company Admin</small></span>
+@if (!string.IsNullOrWhiteSpace(account?.ProfilePicturePath))
+{
+    <span class="app-avatar" style="overflow:hidden;padding:0"><img src="@Url.Content(account.ProfilePicturePath)" alt="Profile picture" style="width:100%;height:100%;object-fit:cover" /></span>
+}
+else { <span class="app-avatar">@initials</span> }
+<span class="app-user-copy"><strong>@companyName</strong><small>Company Admin</small></span>
 <i aria-hidden="true" class="bi bi-chevron-down app-user-chevron"></i>
 </button>
 <div class="app-drop-menu right">
-<div class="app-menu-head"><strong>Amman Towers Group</strong><small>Company Admin</small></div>
+<div class="app-menu-head"><strong>@companyName</strong><small>Company Admin</small><small>@status</small></div>
 
 <a href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i>Company Profile</a>
+<a href="~/company-subscription"><i aria-hidden="true" class="bi bi-credit-card"></i>Subscription</a>
 <a href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i>Company Overview</a>
 <hr/>
-<a class="danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i>Log out</a>
+<form action="@Url.Content("~/Account/Logout")" method="post" style="margin:0">
+@Html.AntiForgeryToken()
+<button type="submit" class="danger" style="width:100%;background:none;border:none;padding:10px 12px;text-align:left;cursor:pointer;color:#dc3545"><i class="bi bi-box-arrow-left"></i> Log out</button>
+</form>
 </div>
 </div>
 </div>

@@ -1,3 +1,4 @@
+@model List<HomeMindOrange1.Models.ServiceRequest>
 @{
     ViewData["Title"] = "Service History | HOMEmind";
     ViewData["BodyClass"] = "app-page role-technician";
@@ -20,7 +21,7 @@
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_a0ce375cc1.cshtml" />
+<partial name="~/Views/Shared/_SharedAppNavbar_1586b6dc3b.cshtml" />
 <main class="main-content">
 <header class="topbar">
 <div class="topbar-title">
@@ -31,7 +32,48 @@
 <div class="page-stack">
 <article class="panel">
 <div class="panel-header"><div><p class="panel-eyebrow">COMPLETED WORK</p><h2>Completed Services</h2></div></div>
-<div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Equipment</th><th>Customer</th><th>Service status</th></tr></thead><tbody><tr><td>28 Sep 2026</td><td>Air Conditioner</td><td>Rana Haddad</td><td>Completed</td></tr><tr><td>21 Sep 2026</td><td>Water Pump</td><td>Ahmad Al-Khatib</td><td>Completed</td></tr><tr><td>12 Sep 2026</td><td>Oven</td><td>Sami Odeh</td><td>Completed</td></tr></tbody></table></div>
+<div class="table-wrap">
+<table class="data-table">
+<thead><tr><th>Date</th><th>Equipment</th><th>Customer</th><th>Service status</th><th>Invoice</th><th>Payment</th><th>Rating</th></tr></thead>
+<tbody>
+@if (Model.Count == 0)
+{
+    <tr><td colspan="7">No completed services yet.</td></tr>
+}
+@foreach (var request in Model)
+{
+    <tr>
+        <td>@(request.CompletedAt?.ToString("dd MMM yyyy") ?? "—")</td>
+        <td>@request.Device.Name</td>
+        <td>@request.User.FullName</td>
+        <td>@request.RequestStatus</td>
+        <td>@(request.Invoice == null ? "—" : request.Invoice.TotalAmount.ToString("F2") + " JOD")</td>
+        <td>
+            @(request.Payment?.PaymentStatus ?? "Not paid")
+            @if (request.Payment?.PaymentStatus == "Pending" && request.Payment.PaymentMethod == "Cash")
+            {
+                <a href="~/technician-earnings">View payment</a>
+            }
+        </td>
+        <td>
+            @if (request.Review != null)
+            {
+                <span><i class="bi bi-star-fill" aria-hidden="true"></i> @request.Review.Rating / 5</span>
+                @if (!string.IsNullOrWhiteSpace(request.Review.Comment))
+                {
+                    <div>@request.Review.Comment</div>
+                }
+            }
+            else
+            {
+                <span>Not rated yet</span>
+            }
+        </td>
+    </tr>
+}
+</tbody>
+</table>
+</div>
 </article>
 </div>
 <partial name="~/Views/Shared/_SharedAdminFooter_7d6b92fb91.cshtml" />
@@ -54,13 +96,13 @@
 <a class="more-item" href="~/technician-history"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Service History</span></a>
 <a class="more-item" href="~/technician-notifications"><i aria-hidden="true" class="bi bi-bell"></i><span>Notifications</span></a>
 <a class="more-item" href="~/technician-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+
 <script src="~/js/ai-floating-assistant.js"></script>
 }

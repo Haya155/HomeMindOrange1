@@ -77,14 +77,14 @@
                                 !t.IsApproved && !t.IsRejected))
                             {
                                 <tr>
-                                    <td>@tech.User.FullName</td>
+                                    <td>@(tech.User?.FullName ?? tech.StaffName ?? "Technician")</td>
                                     <td>@tech.Specialization</td>
                                     <td>@tech.TechnicianType</td>
                                     <td>@tech.ServiceArea</td>
                                     <td>@tech.YearsOfExperience years</td>
 
                                     <td>
-                                        <form asp-area="Admin" asp-controller="Technicians"
+                                        <form asp-controller="Admin"
                                               asp-action="ApproveTechnician"
                                               method="post"
                                               style="display:inline;">
@@ -101,7 +101,7 @@
                                             </button>
                                         </form>
 
-                                        <form asp-area="Admin" asp-controller="Technicians"
+                                        <form asp-controller="Admin"
                                               asp-action="RejectTechnician"
                                               method="post"
                                               style="display:inline;">
@@ -142,7 +142,7 @@
                             @foreach (var tech in Model.Where(t => t.IsApproved))
                             {
                                 <tr>
-                                    <td>@tech.User.FullName</td>
+                                    <td>@(tech.User?.FullName ?? tech.StaffName ?? "Technician")</td>
                                     <td>@tech.Specialization</td>
                                     <td>@tech.TechnicianType</td>
                                     <td>@tech.ServiceArea</td>
@@ -157,7 +157,7 @@
                                     </td>
 
                                     <td>
-                                        <form asp-area="Admin" asp-controller="Technicians"
+                                        <form asp-controller="Admin"
                                               asp-action="RejectTechnician"
                                               method="post">
 

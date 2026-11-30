@@ -1,6 +1,5 @@
 
 @model IReadOnlyList<HomeMindOrange1.Models.ServiceRequest>
-
 @{
     ViewData["Title"] = "Services & History | HOMEmind";
     ViewData["BodyClass"] = "app-page role-individual";
@@ -55,7 +54,7 @@
 
     <!-- ================= NAVBAR ================= -->
 
-    <partial name="~/Views/Shared/_SharedAppNavbar_7f9432199e.cshtml" />
+    <partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
 
     <!-- ================= MAIN CONTENT ================= -->
 
@@ -156,8 +155,8 @@
 
                 <div>
                     <span>Total Spent</span>
-                    <strong>—</strong>
-                    <small>Available after payment integration</small>
+                    <strong>@(Model.Where(r => r.Payment != null && r.Payment.PaymentStatus == "Paid").Sum(r => r.Payment!.Amount).ToString("F2")) JOD</strong>
+                    <small>Total paid services</small>
                 </div>
             </div>
 
@@ -262,6 +261,10 @@
                         <div class="service-side">
 
                             <div class="price">—</div>
+                            @if (request.RequestStatus == "WaitingApproval")
+                            {
+                                <a class="primary-button" href="@Url.Content("~/estimate-approval?id=" + request.ServiceRequestId)">Review Estimate</a>
+                            }
 
                             <button type="button"
                                     class="details-link"
@@ -374,7 +377,7 @@
 
                             <!-- COST -->
 
-                            <strong>—</strong>
+                            <strong>@(request.Invoice == null ? "—" : request.Invoice.TotalAmount.ToString("F2") + " JOD")</strong>
 
                             <!-- STATUS AND REPORT BUTTON -->
 
@@ -384,6 +387,21 @@
                                     Completed
                                 </span>
 
+                                @if (request.Invoice != null && request.Technician?.TechnicianType == "Independent")
+                                {
+                                    <a class="view-all d-block mt-2" href="@Url.Content("~/invoice-payment?id=" + request.ServiceRequestId)">@(request.Payment == null ? "Review Invoice" : "View Payment")</a>
+                                }
+                                @if (request.Payment?.PaymentStatus == "Paid" && request.TechnicianId != null)
+                                {
+                                    if (request.Review == null)
+                                    {
+                                        <a class="view-all d-block mt-2" href="@Url.Content("~/rate-technician?serviceRequestId=" + request.ServiceRequestId)">Rate Technician</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="d-block mt-2"><i class="bi bi-star-fill text-warning"></i> @request.Review.Rating / 5</span>
+                                    }
+                                }
                                 @if (request.ProblemReport != null)
                                 {
                                     <span class="badge bg-warning text-dark d-block mt-2">
@@ -509,6 +527,11 @@
                             <p>
                                 <strong>Problem:</strong>
                                 @request.ProblemDescription
+                                @if (request.WarrantyClaim?.Status == "Rejected")
+                                {
+                                    <p class="text-danger mt-2"><strong>Warranty rejected:</strong> @request.WarrantyClaim.DecisionNotes</p>
+                                    <a class="btn btn-outline-primary" href="@Url.Content("~/live-dispatch?rejectedRequestId=" + request.ServiceRequestId)">Request paid independent repair</a>
+                                }
                             </p>
 
                         </div>
@@ -624,10 +647,10 @@
                 <span>My Profile</span>
             </a>
 
-            <a class="more-item danger" href="~/home">
+            <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;">
                 <i class="bi bi-box-arrow-left" aria-hidden="true"></i>
                 <span>Log out</span>
-            </a>
+            </button></form>
 
         </div>
 

@@ -1,3 +1,4 @@
+@model HomeMindOrange1.ViewModels.CompanyEquipmentForm
 @{
     ViewData["Title"] = "Add Equipment | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
@@ -25,24 +26,27 @@
 <header class="topbar">
 <div class="topbar-title">
 <p class="eyebrow">COMPANY WORKSPACE</p>
-<h1>Add Equipment</h1>
+<h1>@(Model.DeviceId == 0 ? "Add Equipment" : "Edit Equipment")</h1>
 </div>
 </header>
 <div class="page-stack">
 <article class="panel">
 <div class="panel-header"><div><p class="panel-eyebrow">NEW DEVICE FILE</p><h2>Device information</h2></div></div>
-<form action="~/company-equipment" class="form-grid">
-<div><label for="deviceName">Device name</label><input id="deviceName" name="deviceName" placeholder="e.g. Chiller #3" required="" type="text"/></div>
-<div><label for="category">Category</label><select id="category" name="category" required=""><option>Air Conditioning</option><option>Electrical</option><option>Water &amp; Plumbing</option><option>Smart Electronics</option></select></div>
-<div><label for="site">Site</label><select id="site" name="site" required=""><option>Al-Shifa Medical Wing</option><option>Sweifieh Residential Complex</option><option>Abdali Office Tower</option><option>Sahab Warehouse</option></select></div>
-<div><label for="manufacturer">Manufacturer</label><input id="manufacturer" name="manufacturer" placeholder="e.g. Carrier" required="" type="text"/></div>
-<div><label for="model">Model</label><input id="model" name="model" type="text"/></div>
-<div><label for="serialNumber">Serial number</label><input id="serialNumber" name="serialNumber" type="text"/></div>
-<div><label for="purchaseDate">Purchase date</label><input id="purchaseDate" name="purchaseDate" type="date"/></div>
-<div><label for="warrantyEnds">Warranty ends</label><input id="warrantyEnds" name="warrantyEnds" type="date"/></div>
-<div><label for="purchasePrice">Purchase price (JOD)</label><input id="purchasePrice" min="0" name="purchasePrice" placeholder="0.00" step="0.01" type="number"/></div>
-<div><label for="maintenanceInterval">Periodic maintenance</label><select id="maintenanceInterval" name="maintenanceInterval" required=""><option>Every month</option><option>Every 3 months</option><option>Every 6 months</option><option>Every year</option><option>No schedule</option></select></div>
-<div class="full"><label for="notes">Notes</label><textarea id="notes" name="notes" placeholder="Anything the technician should know" rows="3"></textarea></div>
+<form action="~/company-add-equipment" method="post" class="form-grid">
+@Html.AntiForgeryToken()
+<input asp-for="DeviceId" type="hidden" />
+<div class="full" asp-validation-summary="All"></div>
+<div><label asp-for="Name">Device name</label><input asp-for="Name" required /></div>
+<div><label asp-for="CategoryId">Category</label><select asp-for="CategoryId" asp-items="ViewBag.Categories"><option value="">Choose category</option></select></div>
+<div><label asp-for="CompanyLocationId">Site</label><select asp-for="CompanyLocationId" asp-items="ViewBag.Locations"><option value="">Choose location</option></select><a href="~/company-locations">Manage locations</a></div>
+<div><label asp-for="ManufacturerId">Manufacturer</label><select asp-for="ManufacturerId" asp-items="ViewBag.Manufacturers"><option value="">Choose manufacturer</option></select></div>
+<div><label asp-for="ModelNumber">Model</label><input asp-for="ModelNumber" /></div>
+<div><label asp-for="SerialNumber">Serial number</label><input asp-for="SerialNumber" /></div>
+<div><label asp-for="PurchaseDate">Purchase date</label><input asp-for="PurchaseDate" type="date" /></div>
+<div><label asp-for="WarrantyEndDate">Warranty ends</label><input asp-for="WarrantyEndDate" type="date" /></div>
+<div><label asp-for="PurchasePrice">Purchase price (JOD)</label><input asp-for="PurchasePrice" type="number" min="0" step="0.01" /></div>
+<div><label asp-for="MaintenanceInterval">Periodic maintenance</label><select asp-for="MaintenanceInterval"><option>Every month</option><option>Every 3 months</option><option>Every 6 months</option><option>Every year</option><option>No schedule</option></select></div>
+<div class="full"><label asp-for="Notes">Notes</label><textarea asp-for="Notes" rows="3"></textarea></div>
 <div class="full"><button class="btn-primary-custom" type="submit">Save Device</button> <a class="btn-outline-custom" href="~/company-equipment">Cancel</a></div>
 </form>
 </article>

@@ -917,12 +917,17 @@ namespace HomeMindOrange1.Data.Migrations
                     b.Property<string>("Specialization")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("StaffName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StaffPhone")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("TechnicianType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("YearsOfExperience")
@@ -1447,8 +1452,7 @@ namespace HomeMindOrange1.Data.Migrations
                     b.HasOne("HomeMindOrange1.Models.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Company");
 

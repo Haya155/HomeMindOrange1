@@ -1,3 +1,4 @@
+@model List<HomeMindOrange1.Models.ServiceRequest>
 @{
     ViewData["Title"] = "Agent Requests | HOMEmind";
     ViewData["BodyClass"] = "app-page role-service-center";
@@ -26,77 +27,77 @@
 <main class="main-content">
 <header class="topbar">
 <div class="topbar-title">
-<p class="eyebrow">LG AUTHORIZED AGENT</p>
+<p class="eyebrow">AUTHORIZED AGENT</p>
 <h1>Warranty Requests</h1>
 </div>
-</header><section class="center-note" hidden="True" id="request-completed" role="status"><i aria-hidden="true" class="bi bi-check-circle"></i><div><strong>Work recorded successfully.</strong> The warranty service result has been added to the device history.</div></section>
-<section class="center-note"><i aria-hidden="true" class="bi bi-diagram-3"></i><div>Check coverage, then assign one of your technicians. Warranty repairs are free for the customer.</div></section>
+</header>
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+<section class="center-note"><i class="bi bi-diagram-3"></i><div>Check coverage, then assign one of your technicians. Warranty repairs are free for the customer.</div></section>
 <div class="page-stack">
-<article class="job-card request-card" id="request-212">
-<div class="request-main">
-<p class="request-id">INCOMING REQUEST · #HM-212</p>
-<h3>Equipment: LG Washing Machine <span class="badge badge-new">New</span></h3>
-<p><strong>Problem:</strong> Loud noise during spinning</p>
-<span class="response-window"><i aria-hidden="true" class="bi bi-clock"></i> Respond within 4 hours</span><br/><small><i aria-hidden="true" class="bi bi-person"></i> Customer: Haya   <i aria-hidden="true" class="bi bi-shield-check"></i> Warranty Active — Coverage Verification Required</small>
-</div>
-</article>
-<section aria-label="Coverage decision" class="panel" id="coverage-decision">
-<div class="panel-header"><div><p class="panel-eyebrow">REQUEST #HM-212</p><h2>Coverage decision</h2></div></div>
-<p class="assign-help">Check the serial number and the purchase proof, then choose what applies. If the center does not answer within 4 hours, HOMEmind asks the customer to continue with an independent technician.</p>
-<div class="coverage-options">
-<label class="coverage-option"><input checked="" name="coverage" type="radio" value="covered"/> <strong>Covered, we will repair it</strong><p>The fault is covered by the manufacturer warranty. Assign one of your technicians below. The repair is free for the customer and nothing is paid through HOMEmind.</p></label>
-<label class="coverage-option"><input name="coverage" type="radio" value="not_covered"/> <strong>Not covered</strong><p>For example damage caused by use, or the warranty is invalid. Write the reason below. With the customer's approval the request goes to an independent technician, whom the customer pays.</p></label>
-<label class="coverage-option"><input name="coverage" type="radio" value="cannot_fix"/> <strong>Covered, but we cannot fix it</strong><p>Write the reason below. The attempt stays in the device history and, with the customer's approval, the request goes to the independent network.</p></label>
-</div>
-<label class="confirm-work" style="margin-top:14px"><input type="checkbox"/> <span>I checked the serial number and the purchase proof.</span></label>
-<div class="wf-actions"><button class="btn-primary-custom" type="button" data-api="POST /api/requests/{id}/coverage" data-toast="Decision saved. If it is covered, assign a technician below. Otherwise submit the reason in the next section.">Save decision</button></div>
-</section>
-<section aria-label="Assign Technician" class="panel assign-panel">
-<div class="panel-header"><div><p class="panel-eyebrow">REQUEST #HM-212</p><h2>Assign Technician</h2></div></div>
-<p class="assign-help">Choose an available technician from your center staff.</p>
-<div class="assign-list">
-<label class="assign-option">
-<input name="assign-tech" type="radio" value="Ahmed Salem"/>
-<span class="assign-body"><strong>Ahmed Salem</strong><small>Specialization: Washing Machines</small></span>
-<span class="badge badge-paid">Available</span>
-</label>
-<label class="assign-option">
-<input name="assign-tech" type="radio" value="Omar Qudah"/>
-<span class="assign-body"><strong>Omar Qudah</strong><small>Specialization: Home Appliances</small></span>
-<span class="badge badge-paid">Available</span>
-</label>
-<label class="assign-option">
-<input name="assign-tech" type="radio" value="Sami Rabadi"/>
-<span class="assign-body"><strong>Sami Rabadi</strong><small>Specialization: Electrical Appliances</small></span>
-<span class="badge badge-progress">On a job</span>
-</label>
-</div>
-<a class="btn-primary-custom" href="#assigned-confirm">Assign Technician</a>
-<p class="result-submitted" id="assigned-confirm"><i aria-hidden="true" class="bi bi-check-circle"></i> Technician assigned. The customer is notified and the request moves to Maintenance. <a class="btn-outline-custom" href="~/technician-active-services?source=service-center">Open assigned technician work</a></p>
-</section>
-<article class="job-card request-card" id="request-209">
-<div class="request-main">
-<p class="request-id">INCOMING REQUEST · #HM-209</p>
-<h3>Equipment: LG Refrigerator <span class="badge badge-pending">Waiting for customer decision</span></h3>
-<p><strong>Problem:</strong> Temperature alarm</p>
-<small><i aria-hidden="true" class="bi bi-person"></i> Customer: Rama Hijazi   <i aria-hidden="true" class="bi bi-person-gear"></i> Assigned to Omar Qudah</small>
-</div>
-</article>
-<section aria-label="Unable to resolve the problem" class="unresolved-panel" id="unable-to-resolve">
-<p class="eyebrow">NOT COVERED, OR THE CENTER CANNOT FIX IT</p>
-<h3><i aria-hidden="true" class="bi bi-x-octagon"></i> Not covered or unable to resolve</h3>
-<label for="center-unresolved-reason">Reason</label>
-<textarea id="center-unresolved-reason" name="center-unresolved-reason" placeholder="Enter Reason" rows="3"></textarea>
-<a class="btn-primary-custom" href="#center-result-submitted">Submit Result</a>
-<p class="result-submitted" id="center-result-submitted"><i aria-hidden="true" class="bi bi-check-circle"></i> Result submitted. The customer will be notified of the result. With the customer’s approval the request is sent to HOMEmind’s independent technician network. The customer pays that technician. The center attempt remains in the device history. <a class="btn-outline-custom" href="#" data-toast="Forwarded to the independent network after the customer approves.">Send to independent network</a></p>
-</section>
-<section aria-label="Staff technicians" class="panel" id="staff">
-<div class="panel-header"><div><p class="panel-eyebrow">YOUR TEAM</p><h2>Staff Technicians</h2></div></div>
-<div class="table-wrap"><table class="data-table">
-<thead><tr><th>Technician</th><th>Specialization</th><th>Status</th><th>Workload</th></tr></thead>
-<tbody><tr><td><strong>Ahmed Salem</strong></td><td>Washing Machines</td><td><span class="badge badge-paid">Available</span></td><td>1 active job</td></tr><tr><td><strong>Omar Qudah</strong></td><td>Home Appliances</td><td><span class="badge badge-paid">Available</span></td><td>No active jobs</td></tr><tr><td><strong>Sami Rabadi</strong></td><td>Electrical Appliances</td><td><span class="badge badge-progress">On a job</span></td><td>2 active jobs</td></tr></tbody>
-</table></div>
-</section>
+@{
+    var staff = ViewBag.Staff as List<HomeMindOrange1.Models.Technician> ?? new List<HomeMindOrange1.Models.Technician>();
+}
+@if (!Model.Any()) { <section class="panel">No warranty requests yet.</section> }
+@foreach (var request in Model)
+{
+    var eligible = staff.Where(t => t.Categories.Any(c => c.CategoryId == request.Device.CategoryId)).ToList();
+    <article class="job-card request-card">
+        <div class="request-main">
+            <p class="request-id">REQUEST #HM-@request.ServiceRequestId</p>
+            <h3>@request.Device.Name <span class="badge badge-new">@request.RequestStatus</span></h3>
+            <p><strong>Problem:</strong> @request.ProblemTitle — @request.ProblemDescription</p>
+            <p>Customer: @request.User.FullName | Category: @request.Device.Category.Name</p>
+            <p>Serial number: @(request.Device.SerialNumber ?? "Not provided") | Warranty end: @(request.Device.WarrantyEndDate?.ToString("dd MMM yyyy") ?? "Not provided")</p>
+            <p>Location: @request.ServiceLocation | Preferred date: @(request.PreferredDate?.ToString("dd MMM yyyy")) @request.PreferredTime</p>
+            @if (!string.IsNullOrEmpty(request.Device.PurchaseProofPath)) { <p><a href="@Url.Content(request.Device.PurchaseProofPath)">View purchase proof</a></p> }
+            @if (request.Technician != null) { <p>Assigned to: @(request.Technician.StaffName ?? "Technician")</p> }
+            @if (request.WarrantyClaim?.Status == "Rejected") { <p><strong>Warranty rejected:</strong> @request.WarrantyClaim.DecisionNotes</p> }
+        </div>
+    </article>
+    @if (request.RequestStatus == "Assigned")
+    {
+        <form method="post" action="@Url.Content("~/service-center-completion/start")">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="requestId" value="@request.ServiceRequestId" />
+            <button class="btn-primary-custom" type="submit">Start Service</button>
+        </form>
+    }
+    @if (request.RequestStatus == "InProgress")
+    {
+        <a class="btn-primary-custom" href="@Url.Content("~/service-center-completion?requestId=" + request.ServiceRequestId)">Complete Service</a>
+    }
+    @if (request.RequestStatus == "Pending")
+    {
+        <section class="panel assign-panel">
+            <div class="panel-header"><div><p class="panel-eyebrow">REQUEST #HM-@request.ServiceRequestId</p><h2>Coverage &amp; Assign Technician</h2></div></div>
+            @if (!eligible.Any()) { <p>No available technicians match this device category. <a href="~/service-center-staff">Manage technicians</a></p> }
+            else
+            {
+                <form method="post" action="@Url.Content("~/service-center-requests/assign")">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="requestId" value="@request.ServiceRequestId" />
+                    <label class="confirm-work"><input type="checkbox" name="verified" value="true" required /> I verified the warranty coverage and purchase proof.</label>
+                    <div class="assign-list">
+                    @foreach (var technician in eligible)
+                    {
+                        <label class="assign-option"><input type="radio" name="technicianId" value="@technician.TechnicianId" required /><span class="assign-body"><strong>@technician.StaffName</strong><small>@request.Device.Category.Name</small></span><span class="badge badge-paid">Available</span></label>
+                    }
+                    </div>
+                    <button class="btn-primary-custom" type="submit">Accept &amp; Assign Technician</button>
+                </form>
+            }
+            <hr />
+            <form method="post" action="@Url.Content("~/service-center-requests/reject")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="requestId" value="@request.ServiceRequestId" />
+                <label>Reason for rejecting coverage</label>
+                <textarea class="form-control mb-2" name="reason" required maxlength="500"></textarea>
+                <button class="btn btn-outline-danger" type="submit">Reject Warranty</button>
+            </form>
+        </section>
+    }
+}
 </div>
 <partial name="~/Views/Shared/_SharedAdminFooter_519a2a9992.cshtml" />
 </main>
@@ -110,9 +111,6 @@
 </div>
 
 @section Scripts {
-<script src="~/js/animations.js"></script><script src="~/js/service-center-request-context.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/animations.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
-<script src="~/js/demo-actions.js"></script>
-<script src="~/js/service-center-coverage.js"></script>
 }

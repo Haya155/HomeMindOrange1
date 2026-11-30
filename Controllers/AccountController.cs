@@ -235,7 +235,7 @@ namespace HomeMindOrange1.Controllers
                     return ShowError("Please enter the service area.");
             }
 
-            if (registrationRole == "CompanyAdmin" && string.IsNullOrWhiteSpace(companyName))
+            if (registrationRole == "CompanyAdmin" && (string.IsNullOrWhiteSpace(companyName) || companyName.Length > 200))
                 return ShowError("Please enter the company name.");
 
             // ---- Check email ----
@@ -271,14 +271,17 @@ namespace HomeMindOrange1.Controllers
 
                 if (registrationRole == "CompanyAdmin")
                 {
-                    _context.Companies.Add(new Company
+                    var company = new Company
                     {
                         Name = companyName!.Trim(),
                         ContactEmail = user.Email,
                         UserId = user.Id
-                    });
+                    };
 
+                    company.Locations.Add(new CompanyLocation { Name = "Main Branch" });
+                    _context.Companies.Add(company);
                     await _context.SaveChangesAsync();
+                    await AddSubscriptionAsync("Company", companyId: company.CompanyId);
                 }
 
                 if (registrationRole == "Technician")
@@ -363,9 +366,9 @@ namespace HomeMindOrange1.Controllers
         // HELPERS
         // ==========================================
 
-        // Creates the 30-day trial subscription (plans are seeded in Program.cs)
+        // Creates the trial subscription (plans are seeded in Program.cs)
         private async Task AddSubscriptionAsync(
-            string providerType, int? technicianId = null, int? serviceCenterId = null)
+            string providerType, int? technicianId = null, int? serviceCenterId = null, int? companyId = null)
         {
             var plan = await _context.ProviderPlans
                 .FirstAsync(p => p.ProviderType == providerType && p.IsActive);
@@ -377,6 +380,7 @@ namespace HomeMindOrange1.Controllers
                 ProviderPlanId = plan.ProviderPlanId,
                 TechnicianId = technicianId,
                 ServiceCenterId = serviceCenterId,
+                CompanyId = companyId,
                 StartDate = now,
                 TrialEndDate = now.AddDays(plan.TrialDays),
                 PaidUntil = null,

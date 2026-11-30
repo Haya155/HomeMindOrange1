@@ -77,7 +77,7 @@
                                 !t.IsApproved && !t.IsRejected))
                             {
                                 <tr>
-                                    <td>@tech.User.FullName</td>
+                                    <td>@(tech.User?.FullName ?? tech.StaffName ?? "Technician")</td>
                                     <td>@tech.Specialization</td>
                                     <td>@tech.TechnicianType</td>
                                     <td>@tech.ServiceArea</td>
@@ -142,7 +142,7 @@
                             @foreach (var tech in Model.Where(t => t.IsApproved))
                             {
                                 <tr>
-                                    <td>@tech.User.FullName</td>
+                                    <td>@(tech.User?.FullName ?? tech.StaffName ?? "Technician")</td>
                                     <td>@tech.Specialization</td>
                                     <td>@tech.TechnicianType</td>
                                     <td>@tech.ServiceArea</td>

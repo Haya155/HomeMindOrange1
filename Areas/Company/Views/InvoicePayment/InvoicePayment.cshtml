@@ -1,0 +1,134 @@
+@model HomeMindOrange1.Models.ServiceInvoice
+@{
+    var payment = Model.ServiceRequest.Payment;
+    var estimate = Model.ServiceRequest.Estimates.Where(e => e.Status == "Approved").OrderByDescending(e => e.ServiceEstimateId).FirstOrDefault();
+    ViewData["Title"] = "Review Invoice & Pay | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-company";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="~/css/add-device.css" rel="stylesheet"/>
+<link href="~/css/rate-technician.css" rel="stylesheet"/>
+<link href="~/css/payments.css" rel="stylesheet"/>
+<link href="~/css/animations.css" rel="stylesheet"/>
+<link href="~/css/app-shell.css" rel="stylesheet"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link rel="stylesheet" href="~/css/workflow.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+<link href="~/css/company-workspace.css" rel="stylesheet" />
+}
+
+<div class="dashboard-layout">
+<!-- ================= NAVBAR ================= -->
+<partial name="~/Views/Shared/_SharedAppNavbar_7081a6fd39.cshtml" />
+<!-- ================= MAIN CONTENT ================= -->
+<main class="main-content">
+<div class="page-header">
+<div>
+<p class="page-label">SERVICE INVOICE</p>
+<h1>Review Invoice &amp; Pay</h1>
+<p class="page-description">The independent technician has completed the work. Check the invoice, confirm the work is done, and pay the technician directly by cash.</p>
+</div>
+<a class="back-button" href="~/company-requests"><i aria-hidden="true" class="bi bi-arrow-left"></i> Back to Services</a>
+</div>
+<ol class="pay-steps"><li class="now">1. Review invoice</li><li class="">2. Confirm and pay</li><li class="">3. Receipt and rating</li></ol>
+<section class="device-form-card">
+<div class="form-card-header">
+<div class="form-icon"><i aria-hidden="true" class="bi bi-receipt"></i></div>
+<div>
+<h2 id="invoiceHeading">Invoice HM-@Model.ServiceRequestId</h2>
+<p>Sent by the technician after the repair.</p>
+</div>
+</div>
+<div class="service-summary">
+<div><span>Technician</span><strong>@(Model.ServiceRequest.Technician?.User?.FullName ?? Model.ServiceRequest.Technician?.StaffName ?? "Service provider")</strong></div>
+<div><span>Service</span><strong id="invoiceService">@Model.ServiceRequest.Device.Name · @Model.ServiceRequest.ServiceType</strong></div>
+<div><span>Date</span><strong>@Model.CreatedAt.ToString("MMM dd, yyyy")</strong></div>
+<div><span>Status</span><strong>@Model.Status</strong></div>
+</div>
+<div class="form-section">
+    <h3>What you are paying for</h3>
+    <p style="white-space:pre-line">@Model.Notes</p>
+    <div class="invoice-lines">
+        <div class="invoice-compare"><span>Approved estimate</span><strong>@(estimate?.EstimatedAmount.ToString("F2") ?? "—") JOD</strong></div>
+        <div class="invoice-total"><span>Final total</span><strong>@Model.TotalAmount.ToString("F2") JOD</strong></div>
+    </div>
+</div>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (Model.Status == "PendingApproval" && payment == null)
+{
+    <form action="~/company-invoice-payment" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.ServiceRequestId" />
+        <div class="form-section">
+            <label class="confirm-work"><input type="checkbox" name="workConfirmed" value="true" required /><span>I confirm the work was completed and the device works.</span></label>
+        </div>
+        <div class="form-section">
+            <h3>Payment method</h3>
+            <div class="pay-options">
+                <label class="pay-option"><input type="radio" name="paymentMethod" value="Cash" checked /><i class="bi bi-cash-coin"></i><span><strong>Cash</strong><small>Pay the technician directly</small></span></label>
+                <label class="pay-option"><input type="radio" disabled /><i class="bi bi-credit-card"></i><span><strong>Visa</strong><small>Not available yet</small></span></label>
+            </div>
+            <p class="pay-note">Payment remains pending until the technician confirms receipt.</p>
+        </div>
+        <div class="form-actions">
+            <a class="cancel-button" href="~/company-requests">Not now</a>
+            <button class="save-button" type="submit">Approve invoice &amp; report cash payment</button>
+        </div>
+    </form>
+}
+else if (payment != null)
+{
+    <div class="form-section">
+        <h3>Payment status: @payment.PaymentStatus</h3>
+        <p>@(payment.PaymentStatus == "Paid" ? "Payment confirmed." : "Awaiting technician confirmation.")</p>
+    </div>
+}
+<a class="back-button" href="~/company-requests">Back to Services</a>
+</section>
+</main>
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav aria-label="Quick navigation" class="app-tabbar">
+<a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Devices</span></a>
+<a class="tab tab-main" href="~/company-ai-assistant"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-stars"></i></span><span>AI</span></a>
+<a class="tab active" href="~/company-requests"><i aria-hidden="true" class="bi bi-tools"></i><span>Services</span></a>
+<label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
+</nav>
+<input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
+<label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
+<div class="more-sheet">
+<div class="more-handle"></div>
+<p class="more-title">More</p>
+<div class="more-grid">
+<a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-person-badge"></i><span>Technicians</span></a>
+<a class="more-item" href="~/company-live-dispatch"><i aria-hidden="true" class="bi bi-broadcast"></i><span>Request Service</span></a>
+
+<a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Maintenance History</span></a>
+<a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
+
+<a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
+<form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
+</div>
+</div>
+</div>
+
+@section Scripts {
+<script src="~/js/animations.js"></script>
+
+<script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

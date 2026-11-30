@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Rate Technician | HOMEmind";
     ViewData["BodyClass"] = "app-page role-individual";
-    var technicianName = Model.Technician?.User?.UserName ?? "Technician";
+    var technicianName = Model.Technician?.User?.FullName ?? "Technician";
     var deviceName = Model.Device?.Name ?? "Unknown Device";
 }
 @section Head {
@@ -19,7 +19,7 @@
     <link href="~/css/logo.css" rel="stylesheet" />
 }
 <div class="dashboard-layout">
-    <partial name="~/Views/Shared/_SharedAppNavbar_c6c2cdcc97.cshtml" />
+    <partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
     <main class="main-content">
         <div class="page-header">
             <div>
@@ -29,6 +29,10 @@
             </div>
             <a class="back-button" href="~/services-history"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Services</a>
         </div>
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
         <section class="device-form-card">
             <div class="form-card-header">
                 <div class="form-icon"><i class="bi bi-star-fill" aria-hidden="true"></i></div>

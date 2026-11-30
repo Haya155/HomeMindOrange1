@@ -1,4 +1,10 @@
+@model List<HomeMindOrange1.Models.ServiceRequest>
 @{
+    var paid = Model.Where(r => r.Payment?.PaymentStatus == "Paid").ToList();
+    var total = paid.Sum(r => r.Payment!.Amount);
+    var start = DateTime.UtcNow.Date.AddMonths(-6);
+    var repairs = Model.Where(r => r.ServiceType == "Repair" && r.CreatedAt >= start && r.RequestStatus != "Cancelled").ToList();
+    var repeated = repairs.GroupBy(r => r.DeviceId).Where(g => g.Count() >= 3).OrderByDescending(g => g.Count()).ToList();
     ViewData["Title"] = "Reports & Analytics | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
 }
@@ -16,6 +22,7 @@
 <link rel="stylesheet" href="~/css/ai-floating-assistant.css">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
+<link href="~/css/company-workspace.css" rel="stylesheet" />
 }
 
 <div class="dashboard-layout">
@@ -29,65 +36,11 @@
 </div>
 </header>
 <div class="page-stack">
-<section class="stats-grid">
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-exclamation-triangle"></i></span><span class="stat-caption">Failures</span></div><p class="stat-value" data-count="58">58</p><p class="stat-label">Failures in the last 6 months</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i aria-hidden="true" class="bi bi-arrow-repeat"></i></span><span class="stat-caption">Repeated</span></div><p class="stat-value" data-count="9">9</p><p class="stat-label">Devices that failed 3+ times</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-cash-coin"></i></span><span class="stat-caption">Cost</span></div><p class="stat-value" data-count="1240">1,240</p><p class="stat-label">Maintenance cost this month (JOD)</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-arrow-left-right"></i></span><span class="stat-caption">Replace</span></div><p class="stat-value" data-count="2">2</p><p class="stat-label">Devices worth replacing</p></article>
-</section>
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">FAILURES</p><h2>Failures per month</h2></div></div>
-<div class="col-chart"><div class="col"><strong>6</strong><div class="col-fill" style="--h:43%"></div><span>Apr</span></div><div class="col"><strong>9</strong><div class="col-fill" style="--h:64%"></div><span>May</span></div><div class="col"><strong>7</strong><div class="col-fill" style="--h:50%"></div><span>Jun</span></div><div class="col"><strong>12</strong><div class="col-fill" style="--h:86%"></div><span>Jul</span></div><div class="col"><strong>10</strong><div class="col-fill" style="--h:71%"></div><span>Aug</span></div><div class="col"><strong>14</strong><div class="col-fill" style="--h:100%"></div><span>Sep</span></div></div>
-</article>
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">FAILURE FREQUENCY</p><h2>Devices that fail most often</h2></div></div>
-<p class="stat-label">Devices with 3 or more failures in the last 6 months. A short gap between failures means the device needs follow-up.</p>
-<div class="table-wrap"><table class="data-table">
-<thead><tr><th>Device</th><th>Site</th><th>Failures (6 months)</th><th>Last failure</th><th>Average gap</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td><strong>Chiller #2</strong></td><td>Al-Shifa Medical Wing</td><td>6</td><td>Sep 21, 2026</td><td>28 days</td><td><span class="badge badge-urgent">Replace</span></td></tr>
-<tr><td><strong>Water Pump P-3</strong></td><td>Sahab Warehouse</td><td>5</td><td>Sep 17, 2026</td><td>34 days</td><td><span class="badge badge-urgent">Replace</span></td></tr>
-<tr><td><strong>Elevator Door Motor</strong></td><td>Abdali Office Tower</td><td>4</td><td>Sep 09, 2026</td><td>41 days</td><td><span class="badge badge-pending">Follow-up</span></td></tr>
-<tr><td><strong>Forklift Charger</strong></td><td>Sahab Warehouse</td><td>4</td><td>Aug 30, 2026</td><td>45 days</td><td><span class="badge badge-pending">Follow-up</span></td></tr>
-<tr><td><strong>Water Heater Boiler</strong></td><td>Sweifieh Residential Complex</td><td>3</td><td>Aug 12, 2026</td><td>58 days</td><td><span class="badge badge-paid">Keep repairing</span></td></tr>
-</tbody>
-</table></div>
-</article>
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">COST ANALYSIS</p><h2>Maintenance cost by category</h2></div></div>
-<div class="bar-row"><span>Air Conditioning</span><div class="bar-track"><div class="bar-fill" style="--w:100%"></div></div><span class="bar-value">520 JOD</span></div>
-<div class="bar-row"><span>Electrical</span><div class="bar-track"><div class="bar-fill" style="--w:75%"></div></div><span class="bar-value">390 JOD</span></div>
-<div class="bar-row"><span>Water &amp; Plumbing</span><div class="bar-track"><div class="bar-fill" style="--w:48%"></div></div><span class="bar-value">250 JOD</span></div>
-<div class="bar-row"><span>Smart Electronics</span><div class="bar-track"><div class="bar-fill" style="--w:15%"></div></div><span class="bar-value">80 JOD</span></div>
-</article>
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">WHO DOES THE WORK</p><h2>In-house vs external cost</h2></div></div>
-<p class="stat-label">Compare what your own technicians, the authorized agents and the independent network cost this month. Warranty work at authorized agents is free.</p>
-<div class="table-wrap"><table class="data-table">
-<thead><tr><th>Handled by</th><th>Requests</th><th>Cost</th><th>Average per request</th></tr></thead>
-<tbody>
-<tr><td><strong>Company technicians</strong></td><td>31</td><td>710 JOD</td><td>22.90 JOD</td></tr>
-<tr><td><strong>Authorized agents (warranty)</strong></td><td>12</td><td>0 JOD</td><td>0.00 JOD</td></tr>
-<tr><td><strong>Independent network</strong></td><td>9</td><td>530 JOD</td><td>58.90 JOD</td></tr>
-</tbody>
-<tfoot><tr><td><strong>Total</strong></td><td><strong>52</strong></td><td><strong>1,240 JOD</strong></td><td></td></tr></tfoot>
-</table></div>
-</article>
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">REPAIR OR REPLACE?</p><h2>Repair cost compared with a new device</h2></div></div>
-<p class="stat-label">Simple rule: when repairs have cost more than 40% of a new device, replacing it is usually the better decision.</p>
-<div class="table-wrap"><table class="data-table">
-<thead><tr><th>Device</th><th>Repairs so far</th><th>New device</th><th>Repair / New</th><th>Advice</th></tr></thead>
-<tbody>
-<tr><td><strong>Chiller #2</strong></td><td>1,900 JOD</td><td>4,200 JOD</td><td>45%</td><td><span class="badge badge-urgent">Replace</span></td></tr>
-<tr><td><strong>Water Pump P-3</strong></td><td>260 JOD</td><td>480 JOD</td><td>54%</td><td><span class="badge badge-urgent">Replace</span></td></tr>
-<tr><td><strong>Forklift Charger</strong></td><td>180 JOD</td><td>520 JOD</td><td>35%</td><td><span class="badge badge-pending">Follow-up</span></td></tr>
-<tr><td><strong>Water Heater Boiler</strong></td><td>140 JOD</td><td>650 JOD</td><td>22%</td><td><span class="badge badge-paid">Keep repairing</span></td></tr>
-</tbody>
-</table></div>
-</article>
+<section class="stats-grid"><article class="stat-card"><p class="stat-caption">Requests</p><p class="stat-value">@Model.Count</p><p class="stat-label">All service requests</p></article><article class="stat-card"><p class="stat-caption">Repairs</p><p class="stat-value">@repairs.Count</p><p class="stat-label">Repair requests in last 6 months</p></article><article class="stat-card"><p class="stat-caption">Repeated</p><p class="stat-value">@repeated.Count</p><p class="stat-label">Devices with 3+ repair requests</p></article><article class="stat-card"><p class="stat-caption">Paid</p><p class="stat-value">@total.ToString("N2")</p><p class="stat-label">Total paid (JOD)</p></article></section>
+<article class="panel"><div class="panel-header"><h2>Repeated repair requests</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Site</th><th>Requests</th><th>Last request</th></tr></thead><tbody>@if (repeated.Count == 0) { <tr><td colspan="4">No repeated repair requests.</td></tr> }
+@foreach (var g in repeated) { var d = g.First().Device; <tr><td>@d.Name</td><td>@(d.CompanyLocation?.Name ?? "—")</td><td>@g.Count()</td><td>@g.Max(r => r.CreatedAt).ToString("dd MMM yyyy")</td></tr> }</tbody></table></div></article><article class="panel"><div class="panel-header"><h2>Paid costs by category</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Category</th><th>Paid (JOD)</th></tr></thead><tbody>@if (paid.Count == 0) { <tr><td colspan="2">No payments recorded.</td></tr> }
+@foreach (var g in paid.GroupBy(r => r.Device.Category.Name)) { <tr><td>@g.Key</td><td>@g.Sum(r => r.Payment!.Amount).ToString("N2")</td></tr> }</tbody></table></div></article><article class="panel"><div class="panel-header"><h2>Requests by site</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Site</th><th>Requests</th><th>Completed</th><th>Paid (JOD)</th></tr></thead><tbody>@foreach (var g in Model.GroupBy(r => r.Device.CompanyLocation?.Name ?? "Unassigned")) { <tr><td>@g.Key</td><td>@g.Count()</td><td>@g.Count(r => r.RequestStatus == "Completed")</td><td>@g.Where(r => r.Payment?.PaymentStatus == "Paid").Sum(r => r.Payment!.Amount).ToString("N2")</td></tr> }</tbody></table></div></article>
 </div>
-<partial name="~/Views/Shared/_SharedAdminFooter_e930edb519.cshtml" />
 </main>
 <!-- ================= FOOTER ================= -->
 <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />

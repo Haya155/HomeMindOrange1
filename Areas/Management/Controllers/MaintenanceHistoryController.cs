@@ -26,7 +26,7 @@ namespace HomeMindOrange1.Areas.Management.Controllers
                 .Include(r => r.Device)
                     .ThenInclude(d => d.Manufacturer)
                 .Include(r => r.Technician)
-                    .ThenInclude(t => t.User)
+                    .ThenInclude(t => t!.User)
                 .Include(r => r.ServiceCenter)
                 .Include(r => r.Invoice)
                 .Include(r => r.Payment)

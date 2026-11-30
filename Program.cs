@@ -29,9 +29,13 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add<HomeMindOrange1.Filters.ServiceCenterSubscriptionFilter>();
+});
 builder.Services.AddHttpClient<OllamaService>();
 builder.Services.AddScoped<AiPromptService>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(
         Path.Combine(
@@ -95,8 +99,60 @@ using (var scope = app.Services.CreateScope())
         });
     }
 
+    if (!await db.ProviderPlans.AnyAsync(p => p.ProviderType == "Company"))
+    {
+        db.ProviderPlans.Add(new ProviderPlan
+        {
+            Name = "Company Monthly",
+            ProviderType = "Company",
+            MonthlyPrice = 50m,
+            Currency = "JOD",
+            TrialDays = 14,
+            IsActive = true
+        });
+    }
+
     await db.SaveChangesAsync();
-    // Create the initial Admin account in Development only
+    // Create a default location only for companies without locations.
+    await using (var locationTransaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable))
+    {
+        var companiesWithoutLocations = await db.Companies
+            .Where(c => !db.CompanyLocations.Any(l => l.CompanyId == c.CompanyId))
+            .Select(c => c.CompanyId).ToListAsync();
+        foreach (var companyId in companiesWithoutLocations)
+        {
+            db.CompanyLocations.Add(new CompanyLocation { CompanyId = companyId, Name = "Main Branch" });
+        }
+        await db.SaveChangesAsync();
+        await locationTransaction.CommitAsync();
+    }
+
+    // Backfill subscriptions only for companies that never had one.
+    var companyPlan = await db.ProviderPlans.FirstOrDefaultAsync(p => p.ProviderType == "Company" && p.IsActive);
+    if (companyPlan != null)
+    {
+        await using var companyTrialTransaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+        var missingTrials = await db.Companies.Include(c => c.User)
+            .Where(c => !db.ProviderSubscriptions.Any(s => s.CompanyId == c.CompanyId))
+            .ToListAsync();
+        var now = DateTime.UtcNow;
+        foreach (var company in missingTrials)
+        {
+            var start = company.User.CreatedAt ?? now;
+            db.ProviderSubscriptions.Add(new ProviderSubscription
+            {
+                CompanyId = company.CompanyId,
+                ProviderPlanId = companyPlan.ProviderPlanId,
+                StartDate = start,
+                TrialEndDate = start.AddDays(companyPlan.TrialDays),
+                IsActive = true
+            });
+        }
+        await db.SaveChangesAsync();
+        await companyTrialTransaction.CommitAsync();
+    }
+
+
     if (app.Environment.IsDevelopment())
     {
         var adminEmail =

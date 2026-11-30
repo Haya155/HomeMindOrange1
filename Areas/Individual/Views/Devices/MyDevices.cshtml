@@ -54,7 +54,7 @@
 }
 
 <div class="dashboard-layout">
-    <partial name="~/Views/Shared/_SharedAppNavbar_39c2cdcc2f.cshtml" />
+    <partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
 
     <main class="main-content">
         <header class="page-header">
@@ -183,7 +183,7 @@
             <a class="more-item" href="~/management/warranty"><i class="bi bi-shield-check"></i><span>Warranty Center</span></a>
             <a class="more-item" href="~/management/repair-replace"><i class="bi bi-arrow-left-right"></i><span>Repair vs Replace</span></a>
             <a class="more-item" href="~/profile"><i class="bi bi-person"></i><span>My Profile</span></a>
-            <a class="more-item danger" href="~/home"><i class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+            <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
         </div>
     </div>
 </div>

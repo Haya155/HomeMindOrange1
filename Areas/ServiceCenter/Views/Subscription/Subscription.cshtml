@@ -1,0 +1,40 @@
+﻿@model List<HomeMindOrange1.Models.ProviderSubscription>
+@{
+    ViewData["Title"] = "Subscription | HOMEmind";
+    var now = DateTime.UtcNow;
+    var active = Model.FirstOrDefault(s => s.IsActive && s.Plan.IsActive && s.StartDate <= now && (s.TrialEndDate >= now || s.PaidUntil >= now));
+    var plan = ViewBag.Plan as HomeMindOrange1.Models.ProviderPlan;
+}
+@section Head {
+    <link href="~/css/workspace.css" rel="stylesheet" />
+    <link href="~/css/theme.css" rel="stylesheet" />
+}
+<main style="max-width:720px;margin:60px auto;padding:24px;color:#123B5D">
+    <h1>HOMEmind | Subscription</h1>
+    <article class="panel" style="padding:24px">
+        <h2>@ViewBag.CenterName</h2>
+        <h3>@(active != null ? "Active subscription" : "Subscription required")</h3>
+        @if (plan != null)
+        {
+            <p>Monthly price: @plan.MonthlyPrice.ToString("F2") @plan.Currency</p>
+            <p>Free trial: @plan.TrialDays days</p>
+        }
+        @if (active != null)
+        {
+            <p>Trial ends: @active.TrialEndDate.ToString("dd MMM yyyy") (UTC)</p>
+            @if (active.PaidUntil.HasValue)
+            {
+                <p>Paid until: @active.PaidUntil.Value.ToString("dd MMM yyyy") (UTC)</p>
+            }
+            <a href="~/service-center-dashboard">Back to dashboard</a>
+        }
+        else
+        {
+            <p>Your subscription is expired or unavailable. Contact the administrator. Online renewal is not available yet.</p>
+        }
+        <form method="post" action="@Url.Content("~/Account/Logout")">
+            @Html.AntiForgeryToken()
+            <button type="submit">Logout</button>
+        </form>
+    </article>
+</main>

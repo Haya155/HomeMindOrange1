@@ -1,84 +1,150 @@
+@model List<HomeMindOrange1.Models.CompanyLocation>
 @{
     ViewData["Title"] = "Locations | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
 }
 
 @section Head {
-<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
-<link href="~/css/workspace.css" rel="stylesheet"/>
-<link href="~/css/app-shell.css" rel="stylesheet"/>
-  <link rel="stylesheet" href="~/css/global-polish.css">
-<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
-<link href="~/css/theme.css" rel="stylesheet"/>
-<link href="~/css/logo.css" rel="stylesheet"/>
+    <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/workspace.css" rel="stylesheet" />
+    <link href="~/css/app-shell.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/global-polish.css">
+    <link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true" />
+    <link href="~/css/theme.css" rel="stylesheet" />
+    <link href="~/css/logo.css" rel="stylesheet" />
+    <style>
+    .hm-locations .loc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:24px}
+    .hm-locations .loc-stat,.hm-locations .site-card{background:#fff;border:1px solid #dce7ee;border-radius:16px;padding:24px;box-shadow:0 6px 20px rgba(18,59,93,.05)}
+    .hm-locations .loc-stat{display:flex;align-items:center;gap:16px}
+    .hm-locations .loc-icon{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#e4f4f1;color:#187e75;font-size:23px;flex-shrink:0}
+    .hm-locations .loc-stat strong{display:block;font-size:28px;color:#123b5d;line-height:1.2}
+    .hm-locations .loc-muted{color:#60768a;font-size:13px;margin:4px 0}
+    .hm-locations h3{font-size:18px;font-weight:700;color:#123b5d;margin:0 0 8px}
+    .hm-locations .form-label{font-size:13px;font-weight:600;color:#123b5d}
+    .hm-locations .form-control{border:1px solid #d6e2eb;border-radius:9px;min-height:44px}
+    .hm-locations .btn-primary{background:#123b5d;border-color:#123b5d;border-radius:9px;padding:10px 18px;font-size:14px;font-weight:600}
+    .hm-locations .btn-primary:hover{background:#187e75;border-color:#187e75}
+    .hm-locations .loc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px;align-items:start}
+    .hm-locations .loc-heading{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .hm-locations .loc-count{background:#f2f7fa;border-radius:10px;padding:14px;margin:18px 0;color:#123b5d;display:flex;align-items:center;gap:10px}
+    .hm-locations .loc-count strong{font-size:22px}
+    .hm-locations details summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;border:1px solid #cddde6;border-radius:8px;padding:8px 14px;color:#123b5d;font-weight:600;font-size:13px}
+    .hm-locations details summary::-webkit-details-marker{display:none}
+    .hm-locations details[open] summary{background:#e4f4f1}
+    .hm-locations .loc-delete summary{color:#a52c35;border-color:#efd3d6}
+    .hm-locations .loc-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+    .hm-locations .loc-actions details[open]{flex-basis:100%}
+    .hm-locations .loc-actions form{padding:14px;background:#f7fafc;border-radius:10px;margin-top:10px}
+    .hm-locations .loc-section-title{margin:24px 0 12px;font-size:19px;font-weight:700;color:#123b5d}
+    </style>
+<link href="~/css/company-workspace.css" rel="stylesheet" />
 }
 
 <div class="dashboard-layout">
-<!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_49f68c3bfe.cshtml" />
-<main class="main-content">
-<header class="topbar">
-<div class="topbar-title">
-<p class="eyebrow">COMPANY WORKSPACE</p>
-<h1>Locations</h1>
-</div>
-</header>
-<div class="page-stack">
-<div class="card-grid">
-<article class="site-card"><h3>Al-Shifa Medical Wing</h3><p>Hospital</p>
-<div class="mini-stats"><div><strong>42</strong>Devices</div><div><strong>3</strong>Open requests</div><div><strong>520</strong>JOD / month</div></div>
-<div class="bar-row" style="grid-template-columns:60px 1fr 40px"><span>Health</span><div class="bar-track"><div class="bar-fill" style="--w:88%"></div></div><span class="bar-value">88%</span></div>
-</article>
-<article class="site-card"><h3>Sweifieh Residential Complex</h3><p>Residential</p>
-<div class="mini-stats"><div><strong>51</strong>Devices</div><div><strong>2</strong>Open requests</div><div><strong>410</strong>JOD / month</div></div>
-<div class="bar-row" style="grid-template-columns:60px 1fr 40px"><span>Health</span><div class="bar-track"><div class="bar-fill" style="--w:92%"></div></div><span class="bar-value">92%</span></div>
-</article>
-<article class="site-card"><h3>Abdali Office Tower</h3><p>Offices</p>
-<div class="mini-stats"><div><strong>27</strong>Devices</div><div><strong>1</strong>Open requests</div><div><strong>230</strong>JOD / month</div></div>
-<div class="bar-row" style="grid-template-columns:60px 1fr 40px"><span>Health</span><div class="bar-track"><div class="bar-fill" style="--w:95%"></div></div><span class="bar-value">95%</span></div>
-</article>
-<article class="site-card"><h3>Sahab Warehouse</h3><p>Warehouse</p>
-<div class="mini-stats"><div><strong>8</strong>Devices</div><div><strong>1</strong>Open requests</div><div><strong>80</strong>JOD / month</div></div>
-<div class="bar-row" style="grid-template-columns:60px 1fr 40px"><span>Health</span><div class="bar-track"><div class="bar-fill fill-warn" style="--w:81%"></div></div><span class="bar-value">81%</span></div>
-</article>
-</div>
-</div>
-<partial name="~/Views/Shared/_SharedAdminFooter_e930edb519.cshtml" />
-</main>
-<!-- ================= FOOTER ================= -->
-<partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
-<!-- ================= MOBILE TAB BAR ================= -->
-<nav aria-label="Quick navigation" class="app-tabbar">
-<a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
-<a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
-<a class="tab tab-main" href="~/company-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
-<a class="tab" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
-<label class="tab active" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
-</nav>
-<input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
-<label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
-<div class="more-sheet">
-<div class="more-handle"></div>
-<p class="more-title">More</p>
-<div class="more-grid">
-<a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
-<a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
-<a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
-<a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
-<a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i><span>Company Profile</span></a>
-<a class="more-item" href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i><span>Company Overview</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
-</div>
-</div>
+    <!-- ================= NAVBAR ================= -->
+    <partial name="~/Views/Shared/_SharedAppNavbar_49f68c3bfe.cshtml" />
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-title">
+                <p class="eyebrow">COMPANY WORKSPACE</p>
+                <h1>Locations</h1>
+            </div>
+        </header>
+        <div class="page-stack hm-locations">
+            @if (TempData["LocationMessage"] is string message)
+            {
+                <div class="alert alert-info">@message</div>
+            }
+            <div class="loc-stats">
+                <div class="loc-stat"><span class="loc-icon"><i class="bi bi-buildings"></i></span><div><strong>@Model.Count</strong><span class="loc-muted">Registered locations</span></div></div>
+                <div class="loc-stat"><span class="loc-icon"><i class="bi bi-cpu"></i></span><div><strong>@(Model.Sum(l => l.Devices.Count))</strong><span class="loc-muted">Equipment across locations</span></div></div>
+            </div>
+            <article class="site-card">
+                <div class="loc-heading"><span class="loc-icon"><i class="bi bi-plus-lg"></i></span><div><h3>Add Location</h3><p class="loc-muted">Register an additional company site.</p></div></div>
+                <form method="post" action="@Url.Content("~/company-locations/add")" class="row g-3">
+                    @Html.AntiForgeryToken()
+                    <div class="col-md-4"><label class="form-label">Name</label><input class="form-control" name="name" required maxlength="150" /></div>
+                    <div class="col-md-4"><label class="form-label">City</label><input class="form-control" name="city" required maxlength="100" /></div>
+                    <div class="col-md-4"><label class="form-label">Address</label><input class="form-control" name="address" required maxlength="250" /></div>
+                    <div><button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg me-2"></i>Add Location</button></div>
+                </form>
+            </article>
+            <h2 class="loc-section-title">Your locations</h2>
+            <div class="loc-grid">
+                @foreach (var location in Model)
+                {
+                    <article class="site-card">
+                        <div class="loc-heading"><span class="loc-icon"><i class="bi bi-building"></i></span><div><h3>@location.Name</h3><p class="loc-muted"><i class="bi bi-geo-alt"></i> @(string.IsNullOrWhiteSpace(location.City) ? "City not specified" : location.City)</p></div></div>
+                        <p class="loc-muted">@(string.IsNullOrWhiteSpace(location.Address) ? "Address not specified" : location.Address)</p>
+                        <div class="loc-count"><i class="bi bi-cpu"></i><strong>@location.Devices.Count</strong><span>Devices</span></div>
+                        <div class="loc-actions">
+                        <details>
+                            <summary><i class="bi bi-pencil-square"></i> Edit</summary>
+                            <form method="post" action="@Url.Content("~/company-locations/edit")" class="mt-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@location.CompanyLocationId" />
+                                <label class="form-label">Name</label><input class="form-control mb-2" name="name" value="@location.Name" required maxlength="150" />
+                                <label class="form-label">City</label><input class="form-control mb-2" name="city" value="@location.City" required maxlength="100" />
+                                <label class="form-label">Address</label><input class="form-control mb-2" name="address" value="@location.Address" required maxlength="250" />
+                                <button class="btn btn-primary" type="submit">Save Changes</button>
+                            </form>
+                        </details>
+                        @if (location.Devices.Count == 0 && Model.Count > 1)
+                        {
+                            <details class="loc-delete">
+                                <summary><i class="bi bi-trash"></i> Delete</summary>
+                                <form method="post" action="@Url.Content("~/company-locations/delete")">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@location.CompanyLocationId" />
+                                    <p>Are you sure you want to delete this location?</p><button class="btn btn-outline-danger" type="submit">Confirm Delete</button>
+                                </form>
+                            </details>
+                        }
+                        </div>
+                    </article>
+                }
+            </div>
+            @if (Model.Count == 0)
+            {
+                <p>No locations yet.</p>
+            }
+        </div>
+        <partial name="~/Views/Shared/_SharedAdminFooter_e930edb519.cshtml" />
+    </main>
+    <!-- ================= FOOTER ================= -->
+    <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
+    <!-- ================= MOBILE TAB BAR ================= -->
+    <nav aria-label="Quick navigation" class="app-tabbar">
+        <a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+        <a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
+        <a class="tab tab-main" href="~/company-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
+        <a class="tab" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+        <label class="tab active" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
+    </nav>
+    <input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox" />
+    <label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
+    <div class="more-sheet">
+        <div class="more-handle"></div>
+        <p class="more-title">More</p>
+        <div class="more-grid">
+            <a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
+            <a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
+            <a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
+            <a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
+            <a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i><span>Company Profile</span></a>
+            <a class="more-item" href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i><span>Company Overview</span></a>
+            <a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+        </div>
+    </div>
 </div>
 
 @section Scripts {
-<script src="~/js/animations.js"></script>
-</script><script src="~/js/view-modal.js"></script>
-<script src="~/js/ai-floating-assistant.js"></script>
+    <script src="~/js/animations.js"></script>
+    <script src="~/js/view-modal.js"></script>
+    <script src="~/js/ai-floating-assistant.js"></script>
 }

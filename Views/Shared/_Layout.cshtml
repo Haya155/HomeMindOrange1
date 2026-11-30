@@ -6,7 +6,7 @@
     <title>@ViewData["Title"]</title>
     @await RenderSectionAsync("Head", required: false)
 </head>
-<body class="@ViewData["BodyClass"]">
+<body data-company-auth="@(User.Identity?.IsAuthenticated == true && User.IsInRole("CompanyAdmin") ? "true" : "false")" data-provider-role="@(User.Identity?.IsAuthenticated == true ? (User.IsInRole("Technician") ? "technician" : User.IsInRole("ServiceCenter") ? "service-center" : "") : "")" class="@ViewData["BodyClass"]" data-individual-auth="@(User.Identity?.IsAuthenticated == true && User.IsInRole("Individual") ? "true" : "false")">
     @RenderBody()
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -1,21 +1,76 @@
 using HomeMindOrange1.Data;
+using HomeMindOrange1.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
-using HomeMindOrange1.Models;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.Filters;
+
 namespace HomeMindOrange1.Areas.Technician.Controllers
 {
     [Area("Technician")]
     [Authorize(Roles = "Technician")]
     public class RequestsController : TechnicianControllerBase
     {
-        public RequestsController(ApplicationDbContext context, SignInManager<ApplicationUser> signInManager) : base(context, signInManager) { }
+        private readonly ApplicationDbContext _context;
+
+        public RequestsController(ApplicationDbContext context, SignInManager<ApplicationUser> signInManager)
+            : base(context, signInManager)
+        {
+            _context = context;
+        }
+
+        private IQueryable<ServiceRequest> MyPendingRequests()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return _context.ServiceRequests.Where(r => r.Technician != null &&
+                r.Technician.UserId == userId && r.Technician.IsApproved &&
+                !r.Technician.IsRejected && r.RequestStatus == "Pending");
+        }
 
         [HttpGet("technician-requests")]
-        public async Task<IActionResult> Requests() =>
-            await IsApprovedAsync() ? View() : View("PendingApproval");
+        public async Task<IActionResult> Requests()
+        {
+            var requests = await MyPendingRequests()
+                .Include(r => r.User).Include(r => r.Device)
+                .OrderByDescending(r => r.CreatedAt).ToListAsync();
+            return View(requests);
+        }
+
+        [HttpPost("technician-requests/accept")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Accept(int id)
+        {
+            return await ChangeStatus(id, "Assigned", "Technician accepted the request.");
+        }
+
+        [HttpPost("technician-requests/decline")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Decline(int id, string reason)
+        {
+            var reasons = new[] { "Too far from my area", "Not my specialty", "I am not available", "Other" };
+            if (!reasons.Contains(reason)) return BadRequest();
+            return await ChangeStatus(id, "Cancelled", "Technician declined: " + reason);
+        }
+
+        private async Task<IActionResult> ChangeStatus(int id, string status, string notes)
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            var changed = await MyPendingRequests().Where(r => r.ServiceRequestId == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.RequestStatus, status));
+            if (changed == 0) return NotFound();
+
+            _context.RequestStatusHistories.Add(new RequestStatusHistory
+            {
+                ServiceRequestId = id,
+                Status = status,
+                Notes = notes,
+                ChangedAt = DateTime.UtcNow
+            });
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            TempData["Success"] = status == "Assigned" ? "Request accepted." : "Request declined.";
+            return RedirectToAction(nameof(Requests));
+        }
     }
 }

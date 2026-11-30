@@ -33,17 +33,18 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             var userId = _userManager.GetUserId(User);
             var request = await _context.ServiceRequests
                 .AsNoTracking()
+                .Include(r => r.Payment)
                 .Include(r => r.Device)
                 .Include(r => r.Technician).ThenInclude(t => t!.User)
                 .FirstOrDefaultAsync(r => r.ServiceRequestId == serviceRequestId.Value && r.UserId == userId);
 
             if (request == null) return NotFound();
-            if (request.RequestStatus != "Completed" || request.TechnicianId == null)
-                return BadRequest("Only completed services with an assigned technician can be reviewed.");
+            if (request.RequestStatus != "Completed" || request.TechnicianId == null || request.Payment?.PaymentStatus != "Paid")
+                return BadRequest("Only completed and paid services with an assigned technician can be reviewed.");
 
             if (await _context.Reviews.AnyAsync(r => r.ServiceRequestId == request.ServiceRequestId))
             {
-                TempData["ReviewMessage"] = "This service has already been reviewed.";
+                TempData["Success"] = "This service has already been reviewed.";
                 return RedirectToAction("ServicesHistory", "ServicesHistory");
             }
 
@@ -56,11 +57,12 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
         {
             var userId = _userManager.GetUserId(User);
             var request = await _context.ServiceRequests
+                .Include(r => r.Payment)
                 .FirstOrDefaultAsync(r => r.ServiceRequestId == serviceRequestId && r.UserId == userId);
 
             if (request == null) return NotFound();
-            if (request.RequestStatus != "Completed" || request.TechnicianId == null)
-                return BadRequest("Only completed services with an assigned technician can be reviewed.");
+            if (request.RequestStatus != "Completed" || request.TechnicianId == null || request.Payment?.PaymentStatus != "Paid")
+                return BadRequest("Only completed and paid services with an assigned technician can be reviewed.");
 
             if (rating < 1 || rating > 5)
             {
@@ -72,12 +74,13 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             }
             if (!ModelState.IsValid)
             {
+                TempData["Error"] = "Choose a rating from 1 to 5 and a comment of at most 600 characters.";
                 return RedirectToAction(nameof(RateTechnician), new { serviceRequestId });
             }
 
             if (await _context.Reviews.AnyAsync(r => r.ServiceRequestId == serviceRequestId))
             {
-                TempData["ReviewMessage"] = "This service has already been reviewed.";
+                TempData["Success"] = "This service has already been reviewed.";
                 return RedirectToAction("ServicesHistory", "ServicesHistory");
             }
 
@@ -88,8 +91,26 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                 Comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(),
                 CreatedAt = DateTime.UtcNow
             });
-            await _context.SaveChangesAsync();
-            TempData["ReviewMessage"] = "Thank you! Your review has been submitted.";
+            var notificationUserId = await _context.Technicians.Where(t => t.TechnicianId == request.TechnicianId).Select(t => t.UserId).FirstOrDefaultAsync();
+            if (!string.IsNullOrEmpty(notificationUserId))
+            {
+                _context.Notifications.Add(new Notification
+                {
+                    UserId = notificationUserId,
+                    Title = "Customer feedback received",
+                    Message = "You received a " + rating + "/5 rating for HM-" + serviceRequestId + ".",
+                    TargetUrl = "/technician-history",
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+            try { await _context.SaveChangesAsync(); }
+            catch (DbUpdateException)
+            {
+                if (!await _context.Reviews.AsNoTracking().AnyAsync(r => r.ServiceRequestId == serviceRequestId)) throw;
+                TempData["Error"] = "This service has already been reviewed.";
+                return RedirectToAction("ServicesHistory", "ServicesHistory");
+            }
+            TempData["Success"] = "Thank you! Your review has been submitted.";
             return RedirectToAction("ServicesHistory", "ServicesHistory");
         }
     }

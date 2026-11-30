@@ -1,3 +1,4 @@
+@model List<HomeMindOrange1.Models.ServiceRequest>
 @{
     ViewData["Title"] = "Active Services | HOMEmind";
     ViewData["BodyClass"] = "app-page role-technician";
@@ -22,7 +23,7 @@
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_a46ca4d659.cshtml" />
+<partial name="~/Views/Shared/_SharedAppNavbar_1586b6dc3b.cshtml" />
 <main class="main-content">
 <header class="topbar">
 <div class="topbar-title">
@@ -32,64 +33,53 @@
 </header>
 <section aria-label="Who sends requests to independent technicians" class="center-note"><i aria-hidden="true" class="bi bi-info-circle"></i><div><strong>Your assigned service requests</strong> · Jobs sent to you as an independent technician.</div></section>
 <section aria-label="Active services by status" class="active-summary">
-<span class="badge badge-progress">In progress · 3</span>
-<span class="badge badge-new">Accepted · 1</span>
-<span class="badge badge-warning">Waiting for payment · 1</span>
-<strong>5 active services</strong>
+    <span class="badge badge-progress">In progress · @Model.Count(r => r.RequestStatus == "InProgress")</span>
+    <span class="badge badge-new">Accepted · @Model.Count(r => r.RequestStatus == "Assigned")</span>
+    <span class="badge badge-warning">Waiting approval · @Model.Count(r => r.RequestStatus == "WaitingApproval")</span>
+    <strong>@Model.Count active services</strong>
 </section>
-<div class="center-note location-note" id="service-location-note" role="note"><i aria-hidden="true" class="bi bi-geo-alt"></i><div>Choose <strong>View location</strong> on a job to open its location in Google Maps.</div></div>
-<div class="page-stack" id="accepted-request-preview">
-<article class="job-card company-independent-job" hidden="">
-<div><h3>Water Pump P-3 <span class="badge badge-new">Accepted company request</span></h3>
-<p>Low water pressure. Warranty expired. Complete the repair and record the work when finished.</p>
-<small><i class="bi bi-building"></i> Sweifieh Residential · Company request</small></div>
-<div class="job-actions"><a class="btn-outline-custom" href="https://www.google.com/maps/search/?api=1&amp;query=Sweifieh%20Residential%2C%20Amman%2C%20Jordan" rel="noopener noreferrer" target="_blank">View location</a><a class="btn-primary-custom" href="~/service-estimate?request=HM-318&amp;device=Water%20Pump">Send estimate</a></div>
-</article>
-<article class="job-card center-warranty-job" hidden="" id="center-warranty-job">
-<div><h3>LG Washing Machine <span class="badge badge-progress">Warranty service</span></h3>
-<p>Assigned by LG Agent 1. Check the reported spinning noise, complete the warranty service, and record the work.</p>
-<small><i class="bi bi-geo-alt"></i> Al-Shifa Medical Wing, Amman</small></div>
-<div class="job-actions"><a class="btn-outline-custom" href="https://www.google.com/maps/search/?api=1&amp;query=Al-Shifa%20Medical%20Wing%2C%20Amman%2C%20Jordan" rel="noopener noreferrer" target="_blank">View location</a><a class="btn-primary-custom" href="~/service-center-completion">Complete service</a></div>
-</article>
-<article class="job-card">
-<div>
-<h3>Air Conditioner <span class="badge badge-progress">In progress</span></h3>
-<p>The repair is underway. Record the completed work when the service is finished.</p>
-<small>Haya Khalil</small>
-</div>
-</article>
-<article class="job-card">
-<div>
-<h3>Oven <span class="badge badge-pending">Waiting for payment</span></h3>
-<p>Repair completed. The customer reported paying you. Confirm only after you received the money.</p>
-<small>Rama Hijazi · Invoice sent to customer · Reported paid by cash</small>
-</div>
-<div class="job-actions"><button class="btn-primary-custom" type="button" data-api="POST /api/requests/{id}/payment/confirm" data-set-badge="Payment confirmed|badge badge-done" data-toast="Payment confirmed. The request is now closed." data-disable>Confirm payment received</button></div>
-</article>
-<article class="job-card individual-direct-job">
-<div>
-<h3>Washing Machine <span class="badge badge-progress">In Progress</span></h3>
-<p>Does not drain after the cycle. Warranty expired. This request was sent directly to you.</p>
-<small><i aria-hidden="true" class="bi bi-person"></i> Nour Awad   <i aria-hidden="true" class="bi bi-geo-alt"></i> Dabouq, Amman</small>
-</div>
-<div class="job-actions"><a class="btn-outline-custom" href="https://www.google.com/maps/search/?api=1&amp;query=Dabouq%2C%20Amman%2C%20Jordan" rel="noopener noreferrer" target="_blank">View location</a><a class="btn-primary-custom" href="~/service-completion">Complete service</a></div>
-</article>
-<article class="job-card">
-<div>
-<h3>Refrigerator <span class="badge badge-progress">In Progress</span></h3>
-<p>Compressor not starting. Replacing the start relay (warranty expired).</p>
-<small><i aria-hidden="true" class="bi bi-person"></i> Lina Saleh   <i aria-hidden="true" class="bi bi-geo-alt"></i> Jabal Amman</small>
-</div>
-<div class="job-actions"><a class="btn-outline-custom" href="https://www.google.com/maps/search/?api=1&amp;query=Jabal%20Amman%2C%20Amman%2C%20Jordan" rel="noopener noreferrer" target="_blank">View location</a><a class="btn-primary-custom" href="~/service-completion">Complete service</a></div>
-</article>
-<article class="job-card">
-<div>
-<h3>Water Heater <span class="badge badge-new">Accepted</span></h3>
-<p>No hot water. Accepted. Inspect the heating element, then send an estimate. The work starts after the customer approves it (warranty expired).</p>
-<small><i aria-hidden="true" class="bi bi-person"></i> Khaled Mansour   <i aria-hidden="true" class="bi bi-geo-alt"></i> Tla Al-Ali</small>
-</div>
-<div class="job-actions"><a class="btn-outline-custom" href="https://www.google.com/maps/search/?api=1&amp;query=Tla%20Al-Ali%2C%20Amman%2C%20Jordan" rel="noopener noreferrer" target="_blank">View location</a><a class="btn-primary-custom" href="~/service-estimate?request=HM-207&amp;device=Water%20Heater">Send estimate</a></div>
-</article>
+<div class="page-stack">
+    @if (Model.Count == 0)
+    {
+        <article class="panel" style="text-align:center;padding:40px;">
+            <i class="bi bi-tools" style="font-size:32px;color:#2A9D8F;"></i>
+            <h3>No active services</h3>
+            <p>Accepted requests will appear here.</p>
+            <a class="btn-primary-custom" href="~/technician-requests">View requests</a>
+        </article>
+    }
+    @foreach (var request in Model)
+    {
+        var status = request.RequestStatus == "Assigned" ? "Accepted" : request.RequestStatus == "WaitingApproval" ? "Waiting for approval" : "In progress";
+        var badgeClass = request.RequestStatus == "Assigned" ? "badge-new" : request.RequestStatus == "WaitingApproval" ? "badge-warning" : "badge-progress";
+        <article class="job-card">
+            <div>
+                <small>HM-@request.ServiceRequestId</small>
+                <h3>@request.Device.Name <span class="badge @badgeClass">@status</span></h3>
+                <p>@request.ProblemTitle</p>
+                <p>@request.ProblemDescription</p>
+                <small><i class="bi bi-person"></i> @request.User.FullName · <i class="bi bi-geo-alt"></i> @request.ServiceLocation</small>
+            </div>
+            <div class="job-actions">
+                @if (!string.IsNullOrWhiteSpace(request.ServiceLocation))
+                {
+                    <a class="btn-outline-custom" href="@("https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(request.ServiceLocation))" target="_blank" rel="noopener noreferrer">View location</a>
+                }
+                @if (request.RequestStatus == "Assigned")
+                {
+                    <a class="btn-primary-custom" href="@Url.Action("ServiceEstimate", "ServiceEstimate", new { area = "Technician", id = request.ServiceRequestId })">Send estimate</a>
+                }
+                else if (request.RequestStatus == "InProgress")
+                {
+                    <a class="btn-primary-custom" href="@Url.Action("ServiceCompletion", "ServiceCompletion", new { area = "Technician", id = request.ServiceRequestId })">Complete service</a>
+                }
+                else
+                {
+                    <span class="badge badge-warning">Awaiting customer approval</span>
+                }
+            </div>
+        </article>
+    }
 </div>
 <partial name="~/Views/Shared/_SharedAdminFooter_7d6b92fb91.cshtml" />
 </main>
@@ -111,16 +101,12 @@
 <a class="more-item" href="~/technician-history"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Service History</span></a>
 <a class="more-item" href="~/technician-notifications"><i aria-hidden="true" class="bi bi-bell"></i><span>Notifications</span></a>
 <a class="more-item" href="~/technician-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>
 
 @section Scripts {
-<script src="~/js/animations.js"></script><script src="~/js/technician-work-mode.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/animations.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
-<script src="~/js/demo-actions.js"></script>
-<script src="~/js/request-status.js"></script>
-<script src="~/js/estimate-flow.js"></script>
 }

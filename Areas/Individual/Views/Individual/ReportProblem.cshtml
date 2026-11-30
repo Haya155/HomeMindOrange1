@@ -35,7 +35,7 @@
 
     <!-- ================= NAVBAR ================= -->
 
-    <partial name="~/Views/Shared/_SharedAppNavbar_c6c2cdcc97.cshtml" />
+    <partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
 
     <!-- ================= MAIN CONTENT ================= -->
 
@@ -319,10 +319,10 @@
                 <span>My Profile</span>
             </a>
 
-            <a class="more-item danger" href="~/home">
+            <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;">
                 <i aria-hidden="true" class="bi bi-box-arrow-left"></i>
                 <span>Log out</span>
-            </a>
+            </button></form>
 
         </div>
 

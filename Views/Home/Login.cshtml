@@ -186,7 +186,7 @@
                 </div>
                 <div class="login-options">
                     <label class="remember-me">
-                       <input id="remember" name="rememberMe" type="checkbox" value="true" />
+                        <input id="remember" name="rememberMe" type="checkbox" value="true" />
                         <span class="custom-checkbox"></span>
                         Remember me
                     </label>
@@ -219,6 +219,9 @@
                 </div>
                 <input id="accountType" name="accountType" type="hidden" value="individual" />
 
+                <div class="technician-fields" hidden="" id="companyFields">
+                    <div class="form-group"><label for="companyNameSignup">Company Name</label><div class="input-wrapper"><i class="bi bi-buildings"></i><input id="companyNameSignup" maxlength="200" name="companyName" placeholder="Enter company name" type="text" /></div></div>
+                </div>
                 <!-- Full Name -->
                 <div class="form-group">
                     <label for="fullName">Full name</label>
@@ -286,11 +289,9 @@
                     <div class="form-group"><label for="centerBrandSignup">Authorized Brand</label><div class="input-wrapper"><i class="bi bi-patch-check"></i><input id="centerBrandSignup" name="authorizedBrand" placeholder="Example: LG" type="text" /></div></div>
                     <div class="form-group"><label for="centerAreaSignup">Service Area</label><div class="input-wrapper"><i class="bi bi-geo-alt"></i><input id="centerAreaSignup" name="agentServiceArea" placeholder="Example: Amman" type="text" /></div></div>
                 </div>
-                <div class="technician-fields" hidden="" id="companyFields">
-                    <div class="form-group"><label for="companyNameSignup">Company Name</label><div class="input-wrapper"><i class="bi bi-buildings"></i><input id="companyNameSignup" name="companyName" placeholder="Enter company name" type="text" /></div></div>
-                </div>
+
                 <!-- Commercial terms shown before account creation -->
-                <div class="signup-commercial-note"><p><strong>Technicians: </strong>30 days free, then 20 JOD / month.</p><p><strong>Brand agents: </strong>30 days free, then 30 JOD / month.</p><p><strong>Individuals and companies: </strong>free to use.</p></div>
+                <div class="signup-commercial-note"><p><strong>Technicians: </strong>30 days free, then 20 JOD / month.</p><p><strong>Brand agents: </strong>30 days free, then 30 JOD / month.</p><p><strong>Individuals: </strong>free to use.</p><p><strong>Companies: </strong>14 days free, then 50 JOD / month.</p></div>
                 <!-- Terms -->
                 <div class="terms-container">
                     <label class="terms-label">
@@ -324,15 +325,15 @@
     <!-- Login JS -->
     <script>
         window.homemindInitialSignup =
-                        @(ViewData["ShowSignup"] is true ? "true" : "false");
+                                @(ViewData["ShowSignup"] is true ? "true" : "false");
         window.homemindAccountType =
-                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                                    ViewData["AccountType"]?.ToString() ?? "individual"));
+                            @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                                                            ViewData["AccountType"]?.ToString() ?? "individual"));
         window.homemindLoginRole =
-                    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                                    ViewData["LoginRole"]?.ToString()));
+                            @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                                                            ViewData["LoginRole"]?.ToString()));
     </script>
-    <script src="~/js/login.js"></script>
+    <script src="~/js/login.js" asp-append-version="true"></script>
     <script src="~/js/auth-scenes.js"></script>
     <script src="~/js/view-modal.js"></script>
 }

@@ -1,4 +1,9 @@
+@model List<HomeMindOrange1.Models.Device>
 @{
+    var today = DateTime.UtcNow.AddHours(3).Date;
+    var active = Model.Count(d => d.WarrantyEndDate.HasValue && d.WarrantyEndDate.Value.Date >= today);
+    var soon = Model.Count(d => d.WarrantyEndDate.HasValue && d.WarrantyEndDate.Value.Date >= today && d.WarrantyEndDate.Value.Date <= today.AddDays(30));
+    var expired = Model.Count(d => d.WarrantyEndDate.HasValue && d.WarrantyEndDate.Value.Date < today);
     ViewData["Title"] = "Warranty & Schedule | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
 }
@@ -16,6 +21,7 @@
 <link rel="stylesheet" href="~/css/ai-floating-assistant.css">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
+<link href="~/css/company-workspace.css" rel="stylesheet" />
 }
 
 <div class="dashboard-layout">
@@ -29,49 +35,18 @@
 </div>
 </header>
 <div class="page-stack">
-<section class="stats-grid">
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-shield-check"></i></span><span class="stat-caption">Active</span></div><p class="stat-value" data-count="4">4</p><p class="stat-label">Warranties still valid</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-hourglass-split"></i></span><span class="stat-caption">Ending soon</span></div><p class="stat-value" data-count="1">1</p><p class="stat-label">Ends within 90 days</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i aria-hidden="true" class="bi bi-shield-x"></i></span><span class="stat-caption">Expired</span></div><p class="stat-value" data-count="4">4</p><p class="stat-label">Warranties expired</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-calendar-event"></i></span><span class="stat-caption">Due soon</span></div><p class="stat-value" data-count="2">2</p><p class="stat-label">Maintenance due in 14 days</p></article>
-</section>
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">ALERTS</p><h2>Reminders we sent you</h2></div></div>
-<div class="notif-item unread"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-shield-exclamation"></i></span><div><h3>Warranty ending soon</h3><p>The warranty of Split AC (Floor 5) ends on 15 Dec 2026.</p></div></div>
-<div class="notif-item unread"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-calendar-event"></i></span><div><h3>Maintenance due</h3><p>Chiller #2 quarterly inspection is due on 15 Oct 2026.</p></div></div>
-<div class="notif-item"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-calendar-event"></i></span><div><h3>Maintenance due</h3><p>Backup Generator load test is due on 20 Oct 2026.</p></div></div>
-</article>
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">WARRANTIES</p><h2>Warranty end dates</h2></div></div>
-<div class="table-wrap"><table class="data-table">
-<thead><tr><th>Device</th><th>Brand</th><th>Site</th><th>Warranty ends</th><th>Status</th><th>Service route</th></tr></thead>
-<tbody>
-<tr><td><strong>Split AC (Floor 5)</strong></td><td>Samsung</td><td>Abdali Office Tower</td><td>15 Dec 2026</td><td><span class="badge badge-pending">Ends in 66 days</span></td><td>Authorized Samsung center</td></tr>
-<tr><td><strong>Elevator Motor</strong></td><td>Otis</td><td>Abdali Office Tower</td><td>20 Jan 2027</td><td><span class="badge badge-paid">Valid</span></td><td>Authorized Otis center</td></tr>
-<tr><td><strong>Backup Generator</strong></td><td>Cummins</td><td>Al-Shifa Medical Wing</td><td>10 Mar 2027</td><td><span class="badge badge-paid">Valid</span></td><td>Authorized Cummins center</td></tr>
-<tr><td><strong>Medical Fridge</strong></td><td>LG</td><td>Al-Shifa Medical Wing</td><td>5 May 2027</td><td><span class="badge badge-paid">Valid</span></td><td>Authorized LG center</td></tr>
-<tr><td><strong>Chiller #2</strong></td><td>Carrier</td><td>Al-Shifa Medical Wing</td><td>30 Aug 2026</td><td><span class="badge badge-urgent">Expired</span></td><td>Company or independent technician</td></tr>
-<tr><td><strong>Water Pump P-3</strong></td><td>Grundfos</td><td>Sweifieh Residential</td><td>12 Mar 2026</td><td><span class="badge badge-urgent">Expired</span></td><td>Company or independent technician</td></tr>
-<tr><td><strong>Forklift Charger</strong></td><td>Toyota</td><td>Sahab Warehouse</td><td>1 Feb 2026</td><td><span class="badge badge-urgent">Expired</span></td><td>Company or independent technician</td></tr>
-<tr><td><strong>Water Heater Boiler</strong></td><td>Ariston</td><td>Sweifieh Residential</td><td>4 Jan 2026</td><td><span class="badge badge-urgent">Expired</span></td><td>Company or independent technician</td></tr>
-</tbody>
-</table></div>
-</article>
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">PERIODIC MAINTENANCE</p><h2>Next scheduled maintenance</h2></div></div>
-<div class="table-wrap"><table class="data-table">
-<thead><tr><th>Device</th><th>Task</th><th>Repeats</th><th>Next due</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td><strong>Chiller #2</strong></td><td>Quarterly inspection</td><td>Every 3 months</td><td>15 Oct 2026</td><td><span class="badge badge-pending">Due in 5 days</span></td></tr>
-<tr><td><strong>Backup Generator</strong></td><td>Load test</td><td>Every month</td><td>20 Oct 2026</td><td><span class="badge badge-pending">Due in 10 days</span></td></tr>
-<tr><td><strong>Elevator Motor</strong></td><td>Safety check</td><td>Every 3 months</td><td>2 Dec 2026</td><td><span class="badge badge-paid">On track</span></td></tr>
-<tr><td><strong>Medical Fridge</strong></td><td>Calibration</td><td>Every 3 months</td><td>25 Dec 2026</td><td><span class="badge badge-paid">On track</span></td></tr>
-<tr><td><strong>Split AC (Floor 5)</strong></td><td>Filter and gas check</td><td>Every 6 months</td><td>20 Jan 2027</td><td><span class="badge badge-paid">On track</span></td></tr>
-</tbody>
-</table></div>
-</article>
+<section class="stats-grid"><article class="stat-card"><p class="stat-caption">Active</p><p class="stat-value">@active</p><p class="stat-label">Valid warranties</p></article><article class="stat-card"><p class="stat-caption">Expiring</p><p class="stat-value">@soon</p><p class="stat-label">Within 30 days</p></article><article class="stat-card"><p class="stat-caption">Expired</p><p class="stat-value">@expired</p><p class="stat-label">Expired warranties</p></article></section>
+<article class="panel"><div class="panel-header"><h2>Warranty end dates</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Brand</th><th>Site</th><th>Warranty ends</th><th>Status</th><th>Service route</th></tr></thead><tbody>@if (Model.Count == 0) { <tr><td colspan="6">No equipment yet.</td></tr> }
+@foreach (var d in Model) {
+var valid = d.WarrantyEndDate.HasValue && d.WarrantyEndDate.Value.Date >= today;
+var status = !d.WarrantyEndDate.HasValue ? "Not recorded" : !valid ? "Expired" : d.WarrantyEndDate.Value.Date <= today.AddDays(30) ? "Expiring soon" : "Valid";
+<tr><td>@d.Name</td><td>@d.Manufacturer.Name</td><td>@(d.CompanyLocation?.Name ?? "—")</td><td>@(d.WarrantyEndDate?.ToString("dd MMM yyyy") ?? "—")</td><td>@status</td><td>@(valid ? "Authorized service center" : "Check warranty / technician")</td></tr>
+}</tbody></table></div></article><article class="panel"><div class="panel-header"><h2>Periodic maintenance</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Interval</th><th>Next due</th></tr></thead><tbody>@foreach (var d in Model) {
+var months = d.MaintenanceInterval switch { "Every month" => 1, "Every 3 months" => 3, "Every 6 months" => 6, "Every year" => 12, _ => 0 };
+var last = d.ServiceRequests.Where(r => r.RequestStatus == "Completed" && r.CompletedAt.HasValue).Select(r => r.CompletedAt).Max() ?? d.LastServiceDate ?? d.PurchaseDate;
+if (months > 0) { <tr><td>@d.Name</td><td>@d.MaintenanceInterval</td><td>@(last?.AddMonths(months).ToString("dd MMM yyyy") ?? "Not recorded")</td></tr> }
+}</tbody></table></div></article>
 </div>
-<partial name="~/Views/Shared/_SharedAdminFooter_e930edb519.cshtml" />
 </main>
 <!-- ================= FOOTER ================= -->
 <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />

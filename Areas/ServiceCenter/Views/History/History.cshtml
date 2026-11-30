@@ -1,3 +1,4 @@
+@model List<HomeMindOrange1.Models.ServiceRequest>
 @{
     ViewData["Title"] = "History | HOMEmind";
     ViewData["BodyClass"] = "app-page role-service-center";
@@ -23,8 +24,32 @@
 <div class="dashboard-layout">
 <partial name="~/Views/Shared/_SharedAppNavbar_a4d7441346.cshtml" />
 <main class="main-content">
-<header class="topbar"><div class="topbar-title"><p class="eyebrow">LG AUTHORIZED AGENT</p><h1>Service History</h1></div></header>
-<section class="panel"><div class="panel-header"><div><p class="panel-eyebrow">WARRANTY JOBS</p><h2>Completed services</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Request</th><th>Device</th><th>Problem</th><th>Technician</th><th>Date</th><th>Status</th></tr></thead><tbody><tr><td><strong>#HM-198</strong></td><td>LG Air Conditioner</td><td>Gas leak</td><td>Ahmed Salem</td><td>Oct 28, 2026</td><td><span class="badge badge-paid">Completed</span></td></tr><tr><td><strong>#HM-195</strong></td><td>LG Refrigerator</td><td>Compressor noise</td><td>Omar Qudah</td><td>Oct 24, 2026</td><td><span class="badge badge-paid">Completed</span></td></tr><tr><td><strong>#HM-190</strong></td><td>LG Washing Machine</td><td>Drain pump</td><td>Ahmed Salem</td><td>Oct 19, 2026</td><td><span class="badge badge-paid">Completed</span></td></tr><tr><td><strong>#HM-187</strong></td><td>LG Television</td><td>No signal</td><td>Sami Rabadi</td><td>Oct 15, 2026</td><td><span class="badge badge-paid">Completed</span></td></tr></tbody></table></div></section>
+<header class="topbar"><div class="topbar-title"><p class="eyebrow">@ViewBag.CenterName</p><h1>Service History</h1></div></header>
+<section class="panel">
+<div class="panel-header"><div><p class="panel-eyebrow">WARRANTY JOBS</p><h2>Completed services (@Model.Count)</h2></div></div>
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th>Request</th><th>Customer</th><th>Device</th><th>Problem</th><th>Technician</th><th>Date</th><th>Status</th></tr></thead>
+<tbody>
+@if (Model.Count == 0)
+{
+    <tr><td colspan="7">No completed services yet.</td></tr>
+}
+@foreach (var request in Model)
+{
+    var report = request.StatusHistory.Where(h => h.Status == "Completed").OrderByDescending(h => h.ChangedAt).FirstOrDefault();
+    <tr>
+        <td><strong>#HM-@request.ServiceRequestId</strong></td>
+        <td>@request.User.FullName</td>
+        <td>@request.Device.Name<br /><small>@request.Device.Manufacturer.Name</small></td>
+        <td>@request.ProblemTitle
+            <details><summary>Service details</summary><p>@request.ProblemDescription</p><p>@(report?.Notes ?? "No service report recorded.")</p></details>
+        </td>
+        <td>@(request.Technician?.StaffName ?? request.Technician?.User?.FullName ?? "Not assigned")</td>
+        <td>@(request.CompletedAt?.ToString("MMM dd, yyyy") ?? "—")</td>
+        <td><span class="badge badge-paid">Completed</span></td>
+    </tr>
+}
+</tbody></table></div></section>
 <partial name="~/Views/Shared/_SharedAdminFooter_519a2a9992.cshtml" />
 </main>
 <partial name="~/Views/Shared/_SharedAppFooter_1234b78853.cshtml" />
@@ -38,7 +63,7 @@
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+
 <script src="~/js/ai-floating-assistant.js"></script>
-<script src="~/js/demo-actions.js"></script>
+
 }

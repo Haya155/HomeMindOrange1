@@ -1,13 +1,9 @@
-
-using HomeMindOrange1.Models;
 using HomeMindOrange1.Data;
+using HomeMindOrange1.Models;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using HomeMindOrange1.ViewModels;
 using Microsoft.EntityFrameworkCore;
-
+using System.Security.Claims;
 
 namespace HomeMindOrange1.Areas.Individual.Controllers
 {
@@ -15,7 +11,79 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
     [Authorize(Roles = "Individual")]
     public class EstimateApprovalController : Controller
     {
+        private readonly ApplicationDbContext _context;
+        public EstimateApprovalController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        private IQueryable<ServiceEstimate> PendingEstimates()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return _context.ServiceEstimates.Where(e => e.ServiceRequest.UserId == userId &&
+                e.ServiceRequest.RequestStatus == "WaitingApproval" && e.Status == "Pending");
+        }
+
         [HttpGet("estimate-approval")]
-        public IActionResult EstimateApproval() => View();
+        public async Task<IActionResult> EstimateApproval(int id)
+        {
+            var estimate = await PendingEstimates()
+                .Include(e => e.ServiceRequest).ThenInclude(r => r.Device)
+                .Include(e => e.Technician).ThenInclude(t => t!.User)
+                .Where(e => e.ServiceRequestId == id)
+                .OrderByDescending(e => e.ServiceEstimateId).FirstOrDefaultAsync();
+            if (estimate == null) return NotFound();
+            return View(estimate);
+        }
+
+        [HttpPost("estimate-approval")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EstimateApproval(int id, string decision, string? reason)
+        {
+            if (decision != "Approve" && decision != "Reject") return BadRequest();
+            if (decision == "Reject" && (string.IsNullOrWhiteSpace(reason) || reason.Length > 200))
+            {
+                TempData["Error"] = "Please select a rejection reason.";
+                return RedirectToAction(nameof(EstimateApproval), new { id });
+            }
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            var estimate = await PendingEstimates().AsNoTracking()
+                .Where(e => e.ServiceRequestId == id)
+                .OrderByDescending(e => e.ServiceEstimateId).FirstOrDefaultAsync();
+            if (estimate == null) return NotFound();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var status = decision == "Approve" ? "InProgress" : "Cancelled";
+            var changed = await _context.ServiceRequests.Where(r => r.ServiceRequestId == id &&
+                r.UserId == userId && r.RequestStatus == "WaitingApproval")
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.RequestStatus, status));
+            if (changed == 0) return Conflict();
+            var estimateStatus = decision == "Approve" ? "Approved" : "Rejected";
+            var now = DateTime.UtcNow;
+            var updated = await _context.ServiceEstimates.Where(e => e.ServiceEstimateId == estimate.ServiceEstimateId && e.Status == "Pending")
+                .ExecuteUpdateAsync(s => s.SetProperty(e => e.Status, estimateStatus).SetProperty(e => e.RespondedAt, (DateTime?)now));
+            if (updated == 0) return Conflict();
+            _context.RequestStatusHistories.Add(new RequestStatusHistory
+            {
+                ServiceRequestId = id,
+                Status = status,
+                ChangedAt = now,
+                Notes = decision == "Approve" ? "Customer approved the estimate." : "Customer rejected the estimate: " + reason
+            });
+            var notificationUserId = await _context.Technicians.Where(t => t.TechnicianId == estimate.TechnicianId).Select(t => t.UserId).FirstOrDefaultAsync();
+            if (!string.IsNullOrEmpty(notificationUserId))
+            {
+                _context.Notifications.Add(new Notification
+                {
+                    UserId = notificationUserId,
+                    Title = decision == "Approve" ? "Estimate approved" : "Estimate rejected",
+                    Message = "Customer responded to estimate HM-" + id + ".",
+                    TargetUrl = decision == "Approve" ? "/technician-active-services" : "/technician-notifications",
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return RedirectToAction("ServicesHistory", "ServicesHistory", new { area = "Individual" });
+        }
     }
 }

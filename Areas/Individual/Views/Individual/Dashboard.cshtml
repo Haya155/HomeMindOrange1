@@ -37,7 +37,7 @@
     <div class="dashboard-layout">
 
         <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_9edaff1861.cshtml" />
+<partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
 
 <!-- ================= MAIN AREA ================= -->
 
@@ -288,7 +288,7 @@
         <a class="more-item" href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Warranty Center</span></a>
         <a class="more-item" href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Repair vs Replace</span></a>
         <a class="more-item" href="~/profile"><i class="bi bi-person" aria-hidden="true"></i><span>My Profile</span></a>
-        <a class="more-item danger" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Log out</span></a>
+        <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Log out</span></button></form>
     </div>
 </div>
 

@@ -1,4 +1,6 @@
+@model List<HomeMindOrange1.Models.ServiceRequest>
 @{
+    var paid = Model.Where(r => r.Payment?.PaymentStatus == "Paid").Sum(r => r.Payment!.Amount);
     ViewData["Title"] = "Maintenance Log | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
 }
@@ -17,6 +19,7 @@
 <link rel="stylesheet" href="~/css/ai-floating-assistant.css">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
+<link href="~/css/company-workspace.css" rel="stylesheet" />
 }
 
 <div class="dashboard-layout">
@@ -30,28 +33,12 @@
 </div>
 </header>
 <div class="page-stack">
-<section class="stats-grid">
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-journal-check"></i></span><span class="stat-caption">Jobs</span></div><p class="stat-value" data-count="6">6</p><p class="stat-label">Jobs in this log</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-cash-coin"></i></span><span class="stat-caption">Cost</span></div><p class="stat-value" data-count="880">880</p><p class="stat-label">Total cost (JOD)</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-clock-history"></i></span><span class="stat-caption">Average</span></div><p class="stat-value" data-count="3.1" data-decimals="1">3.1</p><p class="stat-label">Average repair time (hours)</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i aria-hidden="true" class="bi bi-gear"></i></span><span class="stat-caption">Parts</span></div><p class="stat-value" data-count="5">5</p><p class="stat-label">Parts replaced</p></article>
-</section>
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">HISTORY</p><h2>Every repair, with who did it and what it cost</h2></div></div>
-<div class="table-wrap"><table class="data-table">
-<thead><tr><th>Date</th><th>Device</th><th>Fault</th><th>Technician</th><th>Parts replaced</th><th>Cost</th><th>Started</th><th>Finished</th></tr></thead>
-<tbody>
-<tr><td>30 Sep 2026</td><td><strong>Chiller #2</strong></td><td>Compressor fault</td><td>Lina Qasem<span class="route-tag">Company technician</span></td><td>Compressor relay, gas refill</td><td>420 JOD</td><td>09:00</td><td>15:30</td></tr>
-<tr><td>25 Sep 2026</td><td><strong>Medical Fridge</strong></td><td>Thermostat failure</td><td>LG Agent 1<span class="route-tag">Authorized by LG</span></td><td>Thermostat</td><td>85 JOD</td><td>10:15</td><td>12:00</td></tr>
-<tr><td>18 Sep 2026</td><td><strong>Water Pump P-3</strong></td><td>Seal leaking</td><td>Fadi Nassar<span class="route-tag">Company technician</span></td><td>Mechanical seal</td><td>60 JOD</td><td>08:30</td><td>10:45</td></tr>
-<tr><td>2 Sep 2026</td><td><strong>Elevator Motor</strong></td><td>Overheating</td><td>Otis Agent 1<span class="route-tag">Authorized by Otis</span></td><td>Cooling fan</td><td>150 JOD</td><td>13:00</td><td>17:20</td></tr>
-<tr><td>20 Jul 2026</td><td><strong>Split AC (Floor 5)</strong></td><td>Routine service</td><td>Lina Qasem<span class="route-tag">Company technician</span></td><td>—</td><td>25 JOD</td><td>09:00</td><td>10:00</td></tr>
-<tr><td>11 Jun 2026</td><td><strong>Water Heater Boiler</strong></td><td>No hot water</td><td>Fadi Nassar<span class="route-tag">Company technician</span></td><td>Heating element</td><td>140 JOD</td><td>11:00</td><td>13:30</td></tr>
-</tbody>
-</table></div>
-</article>
+<section class="stats-grid"><article class="stat-card"><p class="stat-caption">Jobs</p><p class="stat-value">@Model.Count</p><p class="stat-label">Completed jobs</p></article><article class="stat-card"><p class="stat-caption">Paid</p><p class="stat-value">@paid.ToString("N2")</p><p class="stat-label">Total paid (JOD)</p></article></section>
+<article class="panel"><div class="panel-header"><h2>Completed maintenance</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Site</th><th>Service</th><th>Provider</th><th>Completed</th><th>Invoice (JOD)</th><th>Paid (JOD)</th></tr></thead><tbody>@if (Model.Count == 0) { <tr><td colspan="7">No completed maintenance yet.</td></tr> }
+@foreach (var r in Model) {
+<tr><td>@r.Device.Name</td><td>@(r.Device.CompanyLocation?.Name ?? "—")</td><td>@r.ProblemTitle</td><td>@(r.Technician?.User?.FullName ?? r.Technician?.StaffName ?? r.ServiceCenter?.Name ?? "—")</td><td>@(r.CompletedAt?.ToString("dd MMM yyyy") ?? "—")</td><td>@(r.Invoice?.TotalAmount.ToString("N2") ?? "—")</td><td>@(r.Payment?.PaymentStatus == "Paid" ? r.Payment.Amount.ToString("N2") : "—")</td></tr>
+}</tbody></table></div></article>
 </div>
-<partial name="~/Views/Shared/_SharedAdminFooter_e930edb519.cshtml" />
 </main>
 <!-- ================= FOOTER ================= -->
 <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />

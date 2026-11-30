@@ -1,3 +1,4 @@
+@model List<HomeMindOrange1.Models.ServiceRequest>
 @{
     ViewData["Title"] = "Service Requests | HOMEmind";
     ViewData["BodyClass"] = "app-page role-technician";
@@ -22,7 +23,7 @@
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_79034d797c.cshtml" />
+<partial name="~/Views/Shared/_SharedAppNavbar_1586b6dc3b.cshtml" />
 <main class="main-content">
 <header class="topbar">
 <div class="topbar-title">
@@ -34,80 +35,73 @@
 <div class="requests-intro-icon"><i aria-hidden="true" class="bi bi-clipboard2-check"></i></div>
 <div>
 <h2>Review your incoming jobs</h2>
-<p>Check the problem and location before accepting. You have 10 minutes to answer. If you decline or do not answer, the request goes to the next technician.</p>
+<p>Check the problem and location before accepting. Accept the request if you can complete the job, or decline it with a reason.</p>
 </div>
-<span class="requests-total"><strong>3</strong><small>Open requests</small></span>
+<span class="requests-total"><strong>@Model.Count</strong><small>Open requests</small></span>
 </section>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
 <div class="request-list page-stack">
-<article class="job-card request-card">
-<div class="request-main">
-<div class="request-title-row">
-<span class="request-device-icon request-icon-orange"><i aria-hidden="true" class="bi bi-droplet-half"></i></span>
-<div>
-<p class="request-id">SERVICE REQUEST · HM-201</p>
-<h3>Water Pump <span class="badge badge-urgent">Urgent</span></h3>
-</div>
-</div>
-<p class="request-description">Pump runs but no water reaches the tank.</p>
-<div class="ai-hint"><i aria-hidden="true" class="bi bi-stars"></i><span><strong>AI troubleshooting suggestion</strong>Possible blocked intake. Confirm the intake and filter before replacing parts.</span></div>
-<span class="response-window"><i aria-hidden="true" class="bi bi-clock"></i> Respond within 10 minutes</span>
-<div class="request-meta">
-<span><i aria-hidden="true" class="bi bi-person"></i> Ahmad Al-Khatib</span>
-<span><i aria-hidden="true" class="bi bi-geo-alt"></i> Abdoun, Amman</span>
-</div>
-</div>
-<div class="request-actions"><a class="btn-outline-custom view-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Abdoun%2C%20Amman%2C%20Jordan" rel="noopener noreferrer" target="_blank">View location</a>
-<button class="btn-outline-custom" type="button" data-reveal=".decline-box">Decline</button>
-<a class="btn-primary-custom" href="~/technician-active-services#accepted-request-preview"><i aria-hidden="true" class="bi bi-check2-circle"></i> Accept request</a>
-</div>
-<div class="decline-box"><label>Reason for declining</label><select aria-label="Reason for declining"><option>Too far from my area</option><option>Not my specialty</option><option>I am not available</option><option>Other</option></select><div class="wf-actions"><button class="wf-btn danger" type="button" data-action="confirm-decline" data-api="POST /api/requests/{id}/decline" data-toast="Declined. HOMEmind sends the request to the next technician.">Confirm decline</button></div></div>
-</article>
-<article class="job-card request-card">
-<div class="request-main">
-<div class="request-title-row">
-<span class="request-device-icon request-icon-blue"><i aria-hidden="true" class="bi bi-snow"></i></span>
-<div>
-<p class="request-id">SERVICE REQUEST · HM-202</p>
-<h3>Air Conditioner <span class="badge badge-new">New</span></h3>
-</div>
-</div>
-<p class="request-description">AC is not cooling and makes a buzzing sound.</p>
-<div class="ai-hint"><i aria-hidden="true" class="bi bi-stars"></i><span><strong>AI troubleshooting suggestion</strong>Possible low refrigerant or capacitor fault. Inspect the unit to confirm the cause.</span></div>
-<span class="response-window"><i aria-hidden="true" class="bi bi-clock"></i> Respond within 10 minutes</span>
-<div class="request-meta">
-<span><i aria-hidden="true" class="bi bi-person"></i> Rana Haddad</span>
-<span><i aria-hidden="true" class="bi bi-geo-alt"></i> Sweifieh, Amman</span>
-</div>
-</div>
-<div class="request-actions"><a class="btn-outline-custom view-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Sweifieh%2C%20Amman%2C%20Jordan" rel="noopener noreferrer" target="_blank">View location</a>
-<button class="btn-outline-custom" type="button" data-reveal=".decline-box">Decline</button>
-<a class="btn-primary-custom" href="~/technician-active-services#accepted-request-preview"><i aria-hidden="true" class="bi bi-check2-circle"></i> Accept request</a>
-</div>
-<div class="decline-box"><label>Reason for declining</label><select aria-label="Reason for declining"><option>Too far from my area</option><option>Not my specialty</option><option>I am not available</option><option>Other</option></select><div class="wf-actions"><button class="wf-btn danger" type="button" data-action="confirm-decline" data-api="POST /api/requests/{id}/decline" data-toast="Declined. HOMEmind sends the request to the next technician.">Confirm decline</button></div></div>
-</article>
-<article class="job-card request-card">
-<div class="request-main">
-<div class="request-title-row">
-<span class="request-device-icon request-icon-teal"><i aria-hidden="true" class="bi bi-water"></i></span>
-<div>
-<p class="request-id">SERVICE REQUEST · HM-203</p>
-<h3>Washing Machine <span class="badge badge-new">New</span></h3>
-</div>
-</div>
-<p class="request-description">The washing machine does not drain after the cycle.</p>
-<div class="ai-hint"><i aria-hidden="true" class="bi bi-stars"></i><span><strong>AI troubleshooting suggestion</strong>Possible clogged drain filter or faulty drain pump. Check the filter first.</span></div>
-<span class="response-window"><i aria-hidden="true" class="bi bi-clock"></i> Respond within 10 minutes</span>
-<div class="request-meta">
-<span><i aria-hidden="true" class="bi bi-person"></i> Omar Nasser</span>
-<span><i aria-hidden="true" class="bi bi-geo-alt"></i> Khalda, Amman</span>
-</div>
-</div>
-<div class="request-actions"><a class="btn-outline-custom view-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Khalda%2C%20Amman%2C%20Jordan" rel="noopener noreferrer" target="_blank">View location</a>
-<button class="btn-outline-custom" type="button" data-reveal=".decline-box">Decline</button>
-<a class="btn-primary-custom" href="~/technician-active-services#accepted-request-preview"><i aria-hidden="true" class="bi bi-check2-circle"></i> Accept request</a>
-</div>
-<div class="decline-box"><label>Reason for declining</label><select aria-label="Reason for declining"><option>Too far from my area</option><option>Not my specialty</option><option>I am not available</option><option>Other</option></select><div class="wf-actions"><button class="wf-btn danger" type="button" data-action="confirm-decline" data-api="POST /api/requests/{id}/decline" data-toast="Declined. HOMEmind sends the request to the next technician.">Confirm decline</button></div></div>
-</article>
+    @if (Model.Count == 0)
+    {
+        <article class="panel text-center p-5">
+            <i class="bi bi-inbox fs-1"></i>
+            <h3>No new service requests</h3>
+            <p>New requests will appear here.</p>
+        </article>
+    }
+    @foreach (var request in Model)
+    {
+        <article class="job-card request-card">
+            <div class="request-main">
+                <div class="request-title-row">
+                    <span class="request-device-icon request-icon-teal"><i class="bi bi-tools"></i></span>
+                    <div>
+                        <p class="request-id">SERVICE REQUEST · HM-@request.ServiceRequestId</p>
+                        <h3>@request.Device.Name <span class="badge badge-new">New</span></h3>
+                    </div>
+                </div>
+                <p class="request-description">@request.ProblemDescription</p>
+                <div class="request-meta">
+                    <span><i class="bi bi-person"></i> @request.User.FullName</span>
+                    <span><i class="bi bi-geo-alt"></i> @request.ServiceLocation</span>
+                    <span><i class="bi bi-calendar"></i> @(request.PreferredDate?.ToString("dd MMM yyyy")) @request.PreferredTime</span>
+                    <span><i class="bi bi-wrench"></i> @request.ServiceType</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(request.ProblemPhotoPath))
+                {
+                    <a href="@Url.Content(request.ProblemPhotoPath)" target="_blank" rel="noopener noreferrer">
+                        <img src="@Url.Content(request.ProblemPhotoPath)" alt="Problem photo" style="max-width:160px; max-height:120px; object-fit:cover; border-radius:10px; margin-top:12px;" />
+                    </a>
+                }
+            </div>
+            <div class="request-actions">
+                @if (!string.IsNullOrWhiteSpace(request.ServiceLocation))
+                {
+                    <a class="btn-outline-custom view-map-link" href="@("https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(request.ServiceLocation))" target="_blank" rel="noopener noreferrer">View location</a>
+                }
+                <form action="/technician-requests/accept" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@request.ServiceRequestId" />
+                    <button class="btn-primary-custom" type="submit"><i class="bi bi-check2-circle"></i> Accept request</button>
+                </form>
+                <details>
+                    <summary class="btn-outline-custom">Decline</summary>
+                    <form action="/technician-requests/decline" method="post" class="page-stack mt-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@request.ServiceRequestId" />
+                        <label for="reason-@request.ServiceRequestId">Reason for declining</label>
+                        <select class="form-select" id="reason-@request.ServiceRequestId" name="reason" required>
+                            <option>Too far from my area</option><option>Not my specialty</option><option>I am not available</option><option>Other</option>
+                        </select>
+                        <button type="submit" class="btn btn-outline-danger">Confirm decline</button>
+                    </form>
+                </details>
+            </div>
+        </article>
+    }
 </div>
 <partial name="~/Views/Shared/_SharedAdminFooter_7d6b92fb91.cshtml" />
 </main>
@@ -129,14 +123,14 @@
 <a class="more-item" href="~/technician-history"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Service History</span></a>
 <a class="more-item" href="~/technician-notifications"><i aria-hidden="true" class="bi bi-bell"></i><span>Notifications</span></a>
 <a class="more-item" href="~/technician-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/technician-request-source.js"></script><script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+
 <script src="~/js/ai-floating-assistant.js"></script>
-<script src="~/js/demo-actions.js"></script>
+
 }

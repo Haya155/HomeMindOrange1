@@ -1,0 +1,27 @@
+/* Company workspace: shared visual layer, loaded after existing page styles. */
+body.role-company { --co-navy:#123B5D; --co-teal:#2A9D8F; --co-border:#DCE7EF; --co-muted:#64748B; background:#F2F6F9; font-family:Inter, sans-serif; }
+body.role-company .main-content { color:#172F45; }
+body.role-company .main-content :is(.panel,.stat-card,.site-card,.tech-card,.wf-card,.device-form-card,.request-card,.summary-card,.chat-card,.provider-card) { border:1px solid var(--co-border); border-radius:18px; background:#fff; box-shadow:0 8px 28px rgba(15,41,66,.045); }
+body.role-company .main-content :is(.panel,.wf-card,.request-card,.device-form-card) { padding:24px; }
+body.role-company .main-content :is(.panel-header h2,.card-heading h2,.wf-card h2,.form-card-header h2) { font-size:19px; font-weight:700; color:var(--co-navy); }
+body.role-company .main-content :is(.form-control,.form-select,input:not([type=radio]):not([type=checkbox]):not([type=hidden]):not([type=file]):not([type=range]),select,textarea) { border:1px solid var(--co-border); border-radius:10px; font:inherit; font-size:14px; color:#172F45; }
+body.role-company .main-content :is(.form-control,.form-select,input,select,textarea):focus-visible { outline:2px solid var(--co-teal); outline-offset:2px; }
+body.role-company .main-content :is(.btn-primary,.btn-primary-custom,.request-button,.save-button,.wf-btn.primary) { background:var(--co-navy); border:1px solid var(--co-navy); color:#fff; border-radius:10px; font-size:14px; font-weight:600; padding:10px 16px; }
+body.role-company .main-content :is(.btn-primary,.btn-primary-custom,.request-button,.save-button,.wf-btn.primary):hover { background:#176779; border-color:#176779; color:#fff; }
+body.role-company .main-content :is(.btn-outline-primary,.btn-outline-secondary,.btn-outline-custom,.clear-chat) { border:1px solid var(--co-border); border-radius:10px; color:var(--co-navy); background:#fff; font-size:14px; font-weight:600; padding:10px 16px; }
+body.role-company .main-content :is(.btn-outline-primary,.btn-outline-secondary,.btn-outline-custom,.clear-chat):hover { background:#E5F5F1; color:var(--co-navy); }
+body.role-company .main-content .table-wrap { overflow-x:auto; border:1px solid var(--co-border); border-radius:12px; }
+body.role-company .main-content .data-table { width:100%; border-collapse:collapse; }
+body.role-company .main-content .data-table th { background:#F0F6F9; color:var(--co-navy); font-weight:700; text-align:left; padding:13px 15px; }
+body.role-company .main-content .data-table td { padding:14px 15px; border-bottom:1px solid #E8EFF4; }
+body.role-company .main-content .data-table tbody tr:last-child td { border-bottom:0; }
+body.role-company .main-content .data-table tbody tr:hover { background:#F8FBFC; }
+body.role-company .company-request-card { border:1px solid var(--co-border); border-radius:14px; padding:20px; margin:0 0 14px; background:#fff; }
+body.role-company .company-request-card h3 { color:var(--co-navy); font-weight:700; font-size:16px; margin:0; }
+body.role-company .company-request-card p { margin:8px 0; overflow-wrap:anywhere; }
+body.role-company .company-request-card .badge { background:#E5F5F1!important; color:#176779!important; padding:7px 11px; border-radius:20px; white-space:normal; }
+body.role-company .company-request-card summary { color:var(--co-navy); font-weight:600; cursor:pointer; padding:10px 0; }
+html:not(.hm-ai-embedded) body.role-company .chat-card { max-width:none; margin:0 0 24px; }
+html:not(.hm-ai-embedded) body.role-company .chat-page-heading { max-width:none; margin:0 0 18px; }
+body.role-company .main-content .page-description { max-width:760px; }
+@media(max-width:650px) { body.role-company .main-content :is(.panel,.wf-card,.request-card,.device-form-card,.company-request-card) { padding:16px; } body.role-company .company-request-card > .d-flex { flex-wrap:wrap; gap:10px; } }

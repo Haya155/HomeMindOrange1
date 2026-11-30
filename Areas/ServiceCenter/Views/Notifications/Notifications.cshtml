@@ -1,3 +1,4 @@
+@model IEnumerable<HomeMindOrange1.Models.Notification>
 @{
     ViewData["Title"] = "Notifications | HOMEmind";
     ViewData["BodyClass"] = "app-page role-service-center";
@@ -23,8 +24,31 @@
 <div class="dashboard-layout">
 <partial name="~/Views/Shared/_SharedAppNavbar_bd2d021e37.cshtml" />
 <main class="main-content">
-<header class="topbar"><div class="topbar-title"><p class="eyebrow">LG AUTHORIZED AGENT</p><h1>Notifications</h1></div></header>
-<div class="page-stack"><article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">New</p><h2>New warranty request</h2></div></div><p class="stat-label">LG Washing Machine from Haya Ahmad needs a coverage decision.</p></article><article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">Update</p><h2>Job completed</h2></div></div><p class="stat-label">Ahmed Salem completed request #HM-198.</p></article><article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">Subscription</p><h2>Free trial</h2></div></div><p class="stat-label">Your free trial ends in 24 days. Then 30 JOD per month.</p></article></div>
+<header class="topbar"><div class="topbar-title"><p class="eyebrow">AUTHORIZED SERVICE CENTER</p><h1>Notifications</h1></div></header>
+<div class="page-stack">
+<article class="panel">
+<div class="panel-header"><div><p class="panel-eyebrow">Inbox</p><h2>@Model.Count(n => !n.IsRead) unread notifications</h2></div>
+@if (Model.Any(n => !n.IsRead)) {
+<form method="post" action="@Url.Content("~/service-center-notifications/read-all")">
+@Html.AntiForgeryToken()
+<button class="btn btn-outline-secondary" type="submit">Mark all as read</button>
+</form>
+}
+</div></article>
+@if (!Model.Any()) { <article class="panel"><p>No notifications yet.</p></article> }
+@foreach (var item in Model) {
+<article class="panel">
+<div class="panel-header"><div><p class="panel-eyebrow">@(item.IsRead ? "Read" : "New")</p><h2>@item.Title</h2></div><small>@item.CreatedAt.ToString("dd MMM yyyy HH:mm") UTC</small></div>
+<p class="stat-label">@item.Message</p>
+<form method="post" action="@Url.Content("~/service-center-notifications/read")" class="d-flex gap-2 flex-wrap">
+@Html.AntiForgeryToken()
+<input type="hidden" name="id" value="@item.NotificationId" />
+@if (!item.IsRead) { <button type="submit" class="btn btn-outline-secondary">Mark as read</button> }
+@if (Url.IsLocalUrl(item.TargetUrl)) { <button type="submit" name="open" value="true" class="btn btn-outline-secondary">View details</button> }
+</form>
+</article>
+}
+</div>
 <partial name="~/Views/Shared/_SharedAdminFooter_519a2a9992.cshtml" />
 </main>
 <partial name="~/Views/Shared/_SharedAppFooter_1234b78853.cshtml" />
@@ -38,7 +62,7 @@
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+
 <script src="~/js/ai-floating-assistant.js"></script>
-<script src="~/js/demo-actions.js"></script>
+
 }

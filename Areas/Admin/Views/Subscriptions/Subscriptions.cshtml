@@ -1,3 +1,4 @@
+@model List<HomeMindOrange1.Models.ProviderSubscription>
 @{
     ViewData["Title"] = "Subscriptions | HOMEmind";
 }
@@ -58,8 +59,25 @@
 </div>
 </header>
 <div class="page-stack">
-<section class="stats-grid"><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-check-circle"></i></span><span class="stat-caption">Active</span></div><p class="stat-value" data-count="2">2</p><p class="stat-label">Paying subscribers</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-hourglass-split"></i></span><span class="stat-caption">Trial</span></div><p class="stat-value" data-count="2">2</p><p class="stat-label">On free trial</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-x-circle"></i></span><span class="stat-caption">Expired</span></div><p class="stat-value" data-count="2">2</p><p class="stat-label">Need to renew</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i aria-hidden="true" class="bi bi-cash-coin"></i></span><span class="stat-caption">Revenue</span></div><p class="stat-value" data-count="100">100</p><p class="stat-label">JOD this month</p></article></section>
-<article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">PLANS</p><h2>Provider subscriptions</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Provider</th><th>Type</th><th>Price / month</th><th>Status</th><th>Ends / renews</th></tr></thead><tbody><tr><td><strong>Yousef Al-Rawashdeh</strong></td><td>Technician</td><td>20 JOD</td><td><span class="badge badge-new">Free trial · 12 days left</span></td><td>Dec 1, 2026</td></tr><tr><td><strong>Tareq Daoud</strong></td><td>Technician</td><td>20 JOD</td><td><span class="badge badge-urgent">Expired · payment due</span></td><td>Oct 30, 2026</td></tr><tr><td><strong>Hala Mansour</strong></td><td>Technician</td><td>20 JOD</td><td><span class="badge badge-paid">Active</span></td><td>Nov 22, 2026</td></tr><tr><td><strong>LG Amman Service</strong></td><td>Agent</td><td>30 JOD</td><td><span class="badge badge-new">Free trial · 24 days left</span></td><td>Nov 29, 2026</td></tr><tr><td><strong>Samsung Jordan Service</strong></td><td>Agent</td><td>30 JOD</td><td><span class="badge badge-paid">Active</span></td><td>Nov 28, 2026</td></tr><tr><td><strong>Carrier Zarqa Agent</strong></td><td>Agent</td><td>30 JOD</td><td><span class="badge badge-urgent">Expired · payment due</span></td><td>Oct 25, 2026</td></tr></tbody></table></div></article>
+<article class="panel" style="padding:24px"><h2>Subscription prices</h2>
+@foreach (var plan in (List<HomeMindOrange1.Models.ProviderPlan>)ViewBag.Plans) {
+<form method="post" action="@Url.Content("~/admin-subscriptions/price")" style="margin:16px 0">
+@Html.AntiForgeryToken()
+<input type="hidden" name="id" value="@plan.ProviderPlanId" />
+<label for="price-@plan.ProviderPlanId">@plan.Name (@plan.Currency)</label>
+<input id="price-@plan.ProviderPlanId" type="number" name="price" min="0.01" max="100000" step="0.01" required value="@plan.MonthlyPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+<button type="submit">Save price</button>
+</form>
+}
+</article>
+<article class="panel"><div class="panel-header"><h2>Provider subscriptions</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Provider</th><th>Plan</th><th>Monthly price</th><th>Status</th><th>Ends / renews (UTC)</th></tr></thead><tbody>
+@foreach (var sub in Model) {
+    var now = DateTime.UtcNow;
+    var status = !sub.IsActive || !sub.Plan.IsActive ? "Inactive" : sub.PaidUntil >= now ? "Active" : sub.TrialEndDate >= now ? "Trial" : "Expired";
+    var end = sub.PaidUntil.HasValue && sub.PaidUntil.Value > sub.TrialEndDate ? sub.PaidUntil.Value : sub.TrialEndDate;
+    <tr><td>@(sub.Technician?.User?.FullName ?? (sub.ServiceCenterId.HasValue ? "Service center #" + sub.ServiceCenterId : "Company #" + sub.CompanyId))</td><td>@sub.Plan.Name</td><td>@sub.Plan.MonthlyPrice.ToString("F2") @sub.Plan.Currency</td><td>@status</td><td>@end.ToString("dd MMM yyyy")</td></tr>
+}
+</tbody></table></div></article>
 </div>
 <partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
 </main>
@@ -67,7 +85,7 @@
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
-<script src="~/js/demo-actions.js"></script>
+
 }

@@ -1,3 +1,4 @@
+@model IEnumerable<HomeMindOrange1.Models.Notification>
 @{
     ViewData["Title"] = "Notifications | HOMEmind";
     ViewData["BodyClass"] = "app-page role-technician";
@@ -21,13 +22,45 @@
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_575ca779f2.cshtml" />
+<partial name="~/Views/Shared/_SharedAppNavbar_1586b6dc3b.cshtml" />
 <main class="main-content"><header class="topbar">
 <div class="topbar-title">
 <p class="eyebrow">TECHNICIAN WORKSPACE</p>
 <h1>Notifications</h1>
 </div>
-</header><div class="page-stack"><article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">New</p><h2>New service request</h2></div></div><p class="stat-label">A water pump in Abdoun needs inspection. Review the problem and decide whether to accept the job.</p></article><article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">Assigned</p><h2>Service assigned</h2></div></div><p class="stat-label">An LG washing machine request was assigned to your agent team.</p></article><article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">Payment</p><h2>Confirm a payment</h2></div></div><p class="stat-label">A customer reported paying you for the oven repair. Confirm it in <a href="~/technician-active-services">Active Services</a> once you have received the money.</p></article><article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">Feedback</p><h2>Customer feedback received</h2></div></div><p class="stat-label">A customer rated your recent repair. Keep up the good work.</p></article></div><partial name="~/Views/Shared/_SharedAdminFooter_7d6b92fb91.cshtml" /></main>
+</header><div class="page-stack">
+<form method="post" action="@Url.Content("~/technician-notifications/read-all")">
+    @Html.AntiForgeryToken()
+    <button class="btn btn-outline-secondary" type="submit">Mark all as read</button>
+</form>
+@if (!Model.Any())
+{
+    <article class="panel"><h2>No notifications yet</h2></article>
+}
+@foreach (var notification in Model)
+{
+    <article class="panel" style="@(notification.IsRead ? "" : "border-left:4px solid #2A9D8F")">
+        <div class="panel-header"><div>
+            <p class="panel-eyebrow">@(notification.IsRead ? "Read" : "New")</p>
+            <h2>@notification.Title</h2>
+        </div></div>
+        <p class="stat-label">@notification.Message</p>
+        <small>@notification.CreatedAt.AddHours(3).ToString("dd MMM yyyy, hh:mm tt")</small>
+        <form method="post" action="@Url.Content("~/technician-notifications/read")" class="mt-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@notification.NotificationId" />
+            @if (!notification.IsRead)
+            {
+                <button class="btn btn-outline-secondary" type="submit">Mark as read</button>
+            }
+            @if (Url.IsLocalUrl(notification.TargetUrl))
+            {
+                <button class="btn btn-outline-secondary" type="submit" name="open" value="true">View details</button>
+            }
+        </form>
+    </article>
+}
+</div><partial name="~/Views/Shared/_SharedAdminFooter_7d6b92fb91.cshtml" /></main>
 <!-- ================= FOOTER ================= -->
 <partial name="~/Views/Shared/_SharedAppFooter_c72404f3d3.cshtml" />
 <!-- ================= MOBILE TAB BAR ================= -->
@@ -46,14 +79,14 @@
 <a class="more-item" href="~/technician-history"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Service History</span></a>
 <a class="more-item" href="~/technician-notifications"><i aria-hidden="true" class="bi bi-bell"></i><span>Notifications</span></a>
 <a class="more-item" href="~/technician-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+
 <script src="~/js/ai-floating-assistant.js"></script>
-<script src="~/js/demo-actions.js"></script>
+
 }

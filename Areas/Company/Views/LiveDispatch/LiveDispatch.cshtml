@@ -1,0 +1,346 @@
+@model HomeMindOrange1.ViewModels.ServiceRequestFormViewModel
+@using HomeMindOrange1.Models
+@{
+    ViewData["Title"] = "Live Service | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-company";
+}
+
+@section Head {
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="~/css/live-dispatch.css" rel="stylesheet"/>
+<link href="~/css/auto-dispatch.css" rel="stylesheet"/>
+<link href="~/css/service-flow.css" rel="stylesheet"/>
+<link href="~/css/provider-cards.css" rel="stylesheet"/>
+<link href="~/css/independent-technician-picker.css" rel="stylesheet"/>
+
+<link href="~/css/animations.css" rel="stylesheet"/>
+<link href="~/css/app-shell.css" rel="stylesheet"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="~/css/global-polish.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link rel="stylesheet" href="~/css/workflow.css">
+<link href="~/css/theme.css" rel="stylesheet"/>
+<link href="~/css/logo.css" rel="stylesheet"/>
+<style> [hidden] { display: none !important; } </style>
+<link href="~/css/company-workspace.css" rel="stylesheet" />
+}
+
+<div class="dashboard-layout">
+<!-- ================= NAVBAR ================= -->
+<partial name="~/Views/Shared/_SharedAppNavbar_7081a6fd39.cshtml" />
+<!-- ================= MAIN CONTENT ================= -->
+<main class="main-content dispatch-page">
+<!-- PAGE HEADER -->
+<div class="page-header">
+<div>
+<p class="page-label">
+                    TECHNICIAN SERVICES
+                </p>
+<h1>Live Service</h1>
+<p class="page-description">
+                    Request a qualified technician and track your service request
+                    from submission to completion.
+                </p>
+</div>
+<div class="live-status">
+<span class="status-dot"></span>
+                Service Network Online
+            </div>
+</div>
+<!-- ================= DISPATCH HERO ================= -->
+<section class="dispatch-hero">
+<div class="dispatch-hero-icon">
+<i aria-hidden="true" class="bi bi-broadcast-pin"></i>
+</div>
+<div>
+<span class="dispatch-badge">
+                    LIVE SERVICE
+                </span>
+<h2>Request service for your device.</h2>
+<p>
+                    Describe the problem. Your device’s warranty determines the service route.
+                </p>
+</div>
+</section>
+@if (!ViewData.ModelState.IsValid) { <div class="alert alert-danger" asp-validation-summary="All"></div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+<form method="post" action="/company-live-dispatch" enctype="multipart/form-data" id="serviceRequestForm">
+<input type="hidden" name="RejectedRequestId" value="@Model.RejectedRequestId" />
+@if (Model.RejectedRequestId.HasValue) { <p class="alert alert-info">Warranty coverage was rejected for this request. Independent repair is paid by you.</p> }
+<input type="hidden" name="ConversationId" value="@Model.ConversationId" />
+@Html.AntiForgeryToken()
+<!-- ================= REQUEST AREA ================= -->
+<div class="dispatch-layout">
+<!-- REQUEST FORM -->
+<section class="request-card">
+<div class="card-heading">
+<div>
+<p class="card-label">
+                            SERVICE REQUEST
+                        </p>
+<h2>Request a Technician</h2>
+</div>
+<span class="step-badge">
+                        Step 1 of 2
+                    </span>
+</div>
+<!-- DEVICE -->
+<div class="form-group">
+<label for="device">
+                        Device
+                    </label>
+<select id="device" name="DeviceId" required>
+<option value="">Select your device</option>
+@foreach (Device d in (IEnumerable<Device>)ViewBag.MyServiceDevices) {
+<option value="@d.DeviceId" data-brand="@d.Manufacturer.Name" data-category="@d.CategoryId" data-manufacturer="@d.ManufacturerId" data-warranty="@((ViewBag.RejectedDeviceId == null || (int?)ViewBag.RejectedDeviceId != d.DeviceId) && d.WarrantyEndDate.HasValue && d.WarrantyEndDate.GetValueOrDefault().Date >= DateTime.UtcNow.Date ? "active" : "expired")" selected="@(Model.DeviceId == d.DeviceId)">@d.Name — @d.Manufacturer.Name (@(d.Location ?? "Other"))</option>
+}
+</select>
+<div class="warranty-state state-active" id="activeWarrantyMessage" hidden><i class="bi bi-shield-check"></i><p><strong>Warranty active.</strong> Choose an authorized service center for your device brand. The center verifies coverage.</p></div>
+<div class="warranty-state state-expired" id="expiredWarrantyMessage" hidden><i class="bi bi-shield-x"></i><p><strong>@(Model.RejectedRequestId.HasValue ? "Warranty coverage rejected for this repair." : "Warranty expired or not recorded.")</strong> Choose an available independent technician below.</p></div>
+</div>
+<!-- SERVICE TYPE -->
+<div class="form-group">
+<label>
+                        Service Type
+                    </label>
+<div class="service-options">
+<label class="service-option">
+<input checked="" name="ServiceType" value="Repair" type="radio"/>
+<span class="option-icon">
+<i aria-hidden="true" class="bi bi-wrench-adjustable"></i>
+</span>
+<span class="option-content">
+<strong>Repair</strong>
+<small>Fix an existing problem</small>
+</span>
+</label>
+<label class="service-option">
+<input name="ServiceType" value="Maintenance" type="radio"/>
+<span class="option-icon">
+<i aria-hidden="true" class="bi bi-tools"></i>
+</span>
+<span class="option-content">
+<strong>Maintenance</strong>
+<small>Routine service</small>
+</span>
+</label>
+</div>
+</div>
+<!-- PROBLEM -->
+<div class="form-group">
+<label for="problem">
+                        Describe the Problem
+                    </label>
+<textarea id="problem" name="Problem" required maxlength="2000" placeholder="Describe what is happening with your device.." rows="5">@Model.Problem</textarea>
+<p class="field-hint">
+<i aria-hidden="true" class="bi bi-info-circle"></i>
+                        Include any sounds, errors, leaks, or unusual behavior.
+                    </p>
+</div>
+<!-- LOCATION -->
+<div class="form-group">
+<label for="location">
+                        Service Location
+                    </label>
+<div class="location-input">
+<i aria-hidden="true" class="bi bi-geo-alt"></i>
+<input id="location" name="Location" placeholder="Enter service location" type="text" required maxlength="250" value="@Model.Location"/>
+</div>
+</div>
+<!-- PREFERRED TIME -->
+<div class="form-row">
+<div class="form-group">
+<label for="date">
+                            Preferred Date
+                        </label>
+<input id="date" name="PreferredDate" type="date" required min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" value="@(Model.PreferredDate?.ToString("yyyy-MM-dd"))"/>
+</div>
+<div class="form-group">
+<label for="time">
+                            Preferred Time
+                        </label>
+<select id="time" name="PreferredTime" required>
+<option selected="">
+                                10:00 AM – 12:00 PM
+                            </option>
+<option>
+                                12:00 PM – 02:00 PM
+                            </option>
+<option>
+                                02:00 PM – 04:00 PM
+                            </option>
+<option>
+                                04:00 PM – 06:00 PM
+                            </option>
+<option>
+                                06:00 PM – 08:00 PM
+                            </option>
+</select>
+</div>
+</div>
+<!-- PHOTO -->
+<div class="photo-upload">
+<div class="photo-icon">
+<i aria-hidden="true" class="bi bi-camera"></i>
+</div>
+<div class="photo-content">
+<strong>Add Photos</strong>
+<p>
+                            Optional — help the technician understand the problem.
+                        </p>
+</div>
+<label class="upload-button" for="servicePhoto">
+<i aria-hidden="true" class="bi bi-upload"></i>
+                        Upload
+                    </label>
+<input accept="image/png, image/jpeg, image/webp" id="servicePhoto" name="ServicePhoto" type="file"/>
+</div>
+<!-- Payment is selected after the independent technician completes the job, on the invoice page. -->
+<!-- ACTION -->
+<div class="request-action">
+<a class="back-button" href="~/company-equipment">
+<i aria-hidden="true" class="bi bi-arrow-left"></i>
+                        Back
+                    </a>
+<a class="request-button" href="#providers">
+<i aria-hidden="true" class="bi bi-broadcast"></i>
+                        Continue
+                    </a>
+</div>
+</section>
+<!-- ================= SIDE SUMMARY ================= -->
+<aside class="dispatch-summary">
+<!-- MATCHING -->
+<div class="summary-card matching-card">
+<div class="summary-icon">
+<i aria-hidden="true" class="bi bi-person-check"></i>
+</div>
+<h3 id="summaryRoutingTitle">Authorized agent assignment</h3>
+<p id="summaryRoutingDescription">The authorized agent verifies coverage and assigns a technician from its own team.</p>
+</div>
+<div class="summary-card">
+<div class="summary-icon"><i aria-hidden="true" class="bi bi-list-check"></i></div>
+<h3>How it works</h3>
+<ul class="rule-list">
+<li><span class="rule-num">1</span><span>Brand and warranty decide the route. An active warranty goes to the brand's authorized agent, and covered repairs are free.</span></li>
+<li><span class="rule-num">2</span><span>Otherwise you choose an available independent technician and see the specialty, rating and availability.</span></li>
+<li><span class="rule-num">3</span><span>The technician has 10 minutes to accept. If there is no answer, you can choose another technician.</span></li>
+<li><span class="rule-num">4</span><span>You can cancel for free until the provider is on the way.</span></li>
+<li><span class="rule-num">5</span><span>For warranty requests the center may ask for the serial number or the purchase invoice saved on your device page.</span></li>
+</ul>
+</div>
+</aside>
+</div>
+<!-- ================= AUTOMATIC SERVICE ROUTING ================= -->
+<section class="provider-section auto-route-section" id="providers">
+  <div class="section-heading">
+    <p class="page-label">STEP 2 OF 2</p>
+    <h2 id="providerSectionTitle">Service provider</h2>
+  </div>
+  <article class="auto-route-card" aria-live="polite">
+    <div class="auto-route-icon"><i class="bi bi-diagram-3-fill" aria-hidden="true"></i></div>
+    <div class="auto-route-copy">
+      <span class="auto-route-kicker" id="routeKicker">AUTHORIZED SERVICE</span>
+      <h3 id="routeTitle">Authorized agent</h3>
+      <p id="routeDescription">Your request will go to the authorized agent for your device brand. The center checks warranty coverage and assigns one of its technicians.</p>
+      <ol class="auto-route-steps" id="routeSteps">
+        <li><span>1</span> Request sent to the right provider</li>
+        <li><span>2</span> Provider reviews the request</li>
+        <li><span>3</span> Technician is assigned</li>
+      </ol>
+    </div>
+  </article>
+  <section id="authorizedCenterPicker" class="independent-technician-picker" hidden>
+<h3>Choose an authorized service center</h3>
+<div class="provider-grid technician-provider-grid">
+@foreach (ServiceCenter center in (IEnumerable<ServiceCenter>)ViewBag.LiveCenters) {
+<article class="provider-card" data-brand-ids="@string.Join(",", center.Brands.Select(b => b.ManufacturerId))">
+<input class="provider-radio" type="radio" name="ServiceCenterId" value="@center.ServiceCenterId" id="center-@center.ServiceCenterId" />
+<div class="provider-head"><span class="provider-icon"><i class="bi bi-building"></i></span><div><h4>@center.Name</h4><span class="provider-tag">Authorized service center</span></div></div>
+<ul class="provider-facts"><li><span>Address</span><strong>@(center.Address ?? "Not specified")</strong></li></ul>
+<label class="provider-select" for="center-@center.ServiceCenterId">Choose this center</label>
+</article>
+}
+</div>
+<p id="noMatchingCenters" class="alert alert-info" hidden>No subscribed authorized center found for this brand.</p>
+</section>
+  <section class="independent-technician-picker" id="technicianPicker" hidden aria-labelledby="technicianPickerTitle">
+    <div class="technician-picker-heading">
+      <div>
+        <p class="page-label">INDEPENDENT TECHNICIAN</p>
+        <h3 id="technicianPickerTitle">Choose an available technician</h3>
+        <p>Review the available technicians and choose who you would like to handle the repair.</p>
+      </div>
+    </div>
+    <ol class="technician-picker-steps" aria-label="Request steps">
+      <li class="active"><span>1</span><strong>Choose a technician</strong></li>
+      <li><span>2</span><strong>Send your request</strong></li>
+      <li><span>3</span><strong>Follow the service status</strong></li>
+    </ol>
+    <div class="provider-grid technician-provider-grid">
+@foreach (Technician tech in (IEnumerable<Technician>)ViewBag.LiveTechnicians) {
+<article class="provider-card" data-category-ids="@string.Join(",", tech.Categories.Select(c => c.CategoryId))">
+<input class="provider-radio" type="radio" name="TechnicianId" id="tech-@tech.TechnicianId" value="@tech.TechnicianId" />
+<div class="provider-head"><span class="provider-icon independent"><i class="bi bi-person-fill"></i></span><div><h4>@(tech.User?.FullName ?? tech.StaffName ?? "Technician")</h4><span class="provider-tag independent">Independent technician</span></div></div>
+<ul class="provider-facts"><li><span>Specialty</span><strong>@(tech.Specialization ?? "General")</strong></li><li><span>Experience</span><strong>@tech.YearsOfExperience years</strong></li><li><span>Rating</span><strong>@(((Dictionary<int, double>)ViewBag.TechnicianRatings).TryGetValue(tech.TechnicianId, out double average) ? average.ToString("F1") + " / 5" : "Not rated yet")</strong></li><li><span>Location</span><strong>@(tech.ServiceArea ?? "Not specified")</strong></li><li><span>Status</span><strong class="provider-available">Available</strong></li></ul>
+<label class="provider-select" for="tech-@tech.TechnicianId">Choose this technician</label>
+</article>
+}
+</div>
+<p id="noMatchingTechnicians" class="alert alert-info" hidden>No available subscribed technicians for this device category.</p>
+    <p class="technician-picker-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> Only available technicians can be selected.</p>
+  </section>
+  <div class="auto-route-actions">
+    <a href="~/company-equipment" class="back-button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</a>
+    <button type="submit" class="request-button" id="sendServiceRequest"><i class="bi bi-send-fill" aria-hidden="true"></i> Send Service Request</button>
+  </div>
+  <p class="auto-route-note" id="autoRouteNote"><i class="bi bi-info-circle" aria-hidden="true"></i> The authorized agent chooses a technician from its own team.</p>
+</section>
+</form>
+<!-- ================= NOTE ================= -->
+<div class="service-note">
+<i aria-hidden="true" class="bi bi-info-circle"></i>
+<p>
+                The provider will review your request and send you an update.
+            </p>
+</div>
+</main>
+<!-- ================= FOOTER ================= -->
+<partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav aria-label="Quick navigation" class="app-tabbar">
+<a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Devices</span></a>
+<a class="tab tab-main" href="~/company-ai-assistant"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-stars"></i></span><span>AI</span></a>
+<a class="tab" href="~/company-requests"><i aria-hidden="true" class="bi bi-tools"></i><span>Services</span></a>
+<label class="tab active" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
+</nav>
+<input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
+<label aria-label="Close menu" class="more-overlay" for="more-toggle"></label>
+<div class="more-sheet">
+<div class="more-handle"></div>
+<p class="more-title">More</p>
+<div class="more-grid">
+<a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-person-badge"></i><span>Technicians</span></a>
+<a class="more-item" href="~/company-live-dispatch"><i aria-hidden="true" class="bi bi-broadcast"></i><span>Request Service</span></a>
+
+<a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Maintenance History</span></a>
+<a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
+
+<a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
+<form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
+</div>
+</div>
+</div>
+
+@section Scripts {
+<script src="~/js/animations.js"></script>
+<script src="~/js/request-status.js"></script>
+<script src="~/js/live-dispatch-routing.js"></script>
+<script src="~/js/view-modal.js"></script>
+<script src="~/js/ai-floating-assistant.js"></script>
+}

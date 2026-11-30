@@ -1,4 +1,13 @@
+@model HomeMindOrange1.Models.ServiceCenter
+@using HomeMindOrange1.Models
 @{
+    bool edit = Context.Request.Query["edit"] == "true";
+    var initials = new string(Model.Name.Where(char.IsLetterOrDigit).Take(2).ToArray()).ToUpperInvariant();
+    var plan = ViewBag.Plan as ProviderPlan;
+    var subscription = ViewBag.Subscription as ProviderSubscription;
+    var now = DateTime.UtcNow;
+    bool paid = subscription != null && subscription.IsActive && subscription.PaidUntil >= now;
+    bool trial = subscription != null && subscription.IsActive && subscription.TrialEndDate >= now;
     ViewData["Title"] = "Agent Profile | HOMEmind";
     ViewData["BodyClass"] = "app-page role-service-center";
 }
@@ -23,14 +32,36 @@
 <div class="dashboard-layout">
 <partial name="~/Views/Shared/_SharedAppNavbar_67619b0b71.cshtml" />
 <main class="main-content">
-<header class="topbar"><div class="topbar-title"><p class="eyebrow">LG AUTHORIZED AGENT</p><h1>Agent Profile</h1></div></header>
-<div class="profile-layout"><aside class="profile-side">
-<article class="panel profile-identity"><span aria-hidden="true" class="profile-avatar-lg">LG</span><h2>LG Amman Service</h2><p class="profile-role">Authorized agent</p><span class="badge badge-paid verified-pill"><i aria-hidden="true" class="bi bi-patch-check-fill"></i> Verified by HOMEmind</span>
-<ul class="profile-meta"><li><i aria-hidden="true" class="bi bi-patch-check"></i> Brand: LG</li><li><i aria-hidden="true" class="bi bi-geo-alt"></i> Amman, Jordan</li><li><i aria-hidden="true" class="bi bi-people"></i> 3 staff technicians</li><li><i aria-hidden="true" class="bi bi-telephone"></i> +962 6 000 0000</li></ul></article>
+<header class="topbar"><div class="topbar-title"><p class="eyebrow">AUTHORIZED SERVICE CENTER</p><h1>Agent Profile</h1></div></header>
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+<div class="profile-layout" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start">
+<aside class="profile-side">
+<article class="panel profile-identity">
+@if (!string.IsNullOrWhiteSpace(Model.User.ProfilePicturePath)) {
+<img class="profile-avatar-lg" src="@Url.Content(Model.User.ProfilePicturePath)" alt="Center picture" style="object-fit:cover;padding:0" />
+} else { <span class="profile-avatar-lg">@initials</span> }
+<h2>@Model.Name</h2><p class="profile-role">Authorized agent</p>
+<ul class="profile-meta"><li><i class="bi bi-geo-alt"></i> @(Model.User.City ?? "Not provided")</li><li><i class="bi bi-people"></i> @ViewBag.Staff staff technicians</li><li><i class="bi bi-telephone"></i> @(Model.PhoneNumber ?? Model.User.PhoneNumber ?? "Not provided")</li></ul></article>
 <article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">SUBSCRIPTION</p><h2>Agent plan</h2></div></div>
-<div class="agent-plan"><strong>30 <small>JOD / month</small></strong><span class="badge badge-paid">Free trial</span></div><p class="stat-label">24 days left, then 30 JOD per month.</p><a class="btn-outline-custom" href="~/provider-plans?type=service-center">Manage subscription</a></article>
-<article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">BRANDS</p><h2>Authorized brands</h2></div></div><ul class="chip-list"><li>LG</li></ul></article>
-</aside></div>
+<div class="agent-plan"><strong>@(plan?.MonthlyPrice.ToString("F2") ?? "—") <small>@(plan?.Currency ?? "JOD") / month</small></strong><span class="badge badge-paid">@(paid ? "Active" : trial ? "Free trial" : "Inactive")</span></div>
+@if (trial && !paid && subscription != null) { <p class="stat-label">@Math.Ceiling((subscription.TrialEndDate - now).TotalDays) days left in your free trial.</p> }
+<a class="btn-outline-custom" href="~/provider-plans?type=service-center">Manage subscription</a></article>
+<article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">BRANDS</p><h2>Authorized brands</h2></div></div><ul class="chip-list">@foreach (var brand in Model.Brands) { <li>@brand.Manufacturer.Name</li> }</ul>@if (!Model.Brands.Any()) { <p>No brands registered.</p> }</article>
+</aside>
+<article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">ACCOUNT INFORMATION</p><h2>Center details</h2></div></div>
+<form method="post" action="@Url.Content("~/service-center-profile")" enctype="multipart/form-data">
+@Html.AntiForgeryToken()
+<div class="mb-3"><label class="form-label" for="name">Center name</label><input class="form-control" id="name" name="name" value="@Model.Name" readonly="@(!edit)" required maxlength="200" /></div>
+<div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" id="email" value="@Model.User.Email" readonly /></div>
+<div class="mb-3"><label class="form-label" for="phoneNumber">Phone number</label><input class="form-control" id="phoneNumber" name="phoneNumber" value="@(Model.PhoneNumber ?? Model.User.PhoneNumber)" readonly="@(!edit)" maxlength="50" /></div>
+<div class="mb-3"><label class="form-label" for="city">City</label><input class="form-control" id="city" name="city" value="@Model.User.City" readonly="@(!edit)" maxlength="100" /></div>
+<div class="mb-3"><label class="form-label" for="address">Address</label><input class="form-control" id="address" name="address" value="@Model.Address" readonly="@(!edit)" maxlength="500" /></div>
+@if (edit) {
+<div class="mb-3"><label class="form-label" for="profilePicture">Profile picture (optional)</label><input class="form-control" type="file" id="profilePicture" name="profilePicture" accept="image/jpeg,image/png" /><small>JPG or PNG, up to 5 MB.</small></div>
+<div class="d-flex gap-2"><button class="btn btn-primary" style="background:#2A9D8F;border-color:#2A9D8F" type="submit">Save Changes</button><a class="btn-outline-custom" href="~/service-center-profile">Cancel</a></div>
+} else { <a class="btn-outline-custom" href="~/service-center-profile?edit=true">Edit Profile</a> }
+</form></article></div>
 <partial name="~/Views/Shared/_SharedAdminFooter_519a2a9992.cshtml" />
 </main>
 <partial name="~/Views/Shared/_SharedAppFooter_1234b78853.cshtml" />
@@ -44,7 +75,7 @@
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+
 <script src="~/js/ai-floating-assistant.js"></script>
-<script src="~/js/demo-actions.js"></script>
+
 }

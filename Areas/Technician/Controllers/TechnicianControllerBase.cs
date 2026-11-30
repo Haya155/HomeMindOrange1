@@ -15,7 +15,7 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
 
         private readonly ApplicationDbContext _context;
 
-        protected TechnicianControllerBase( ApplicationDbContext context,SignInManager<ApplicationUser> signInManager)
+        protected TechnicianControllerBase(ApplicationDbContext context, SignInManager<ApplicationUser> signInManager)
         {
             _context = context;
             _signInManager = signInManager;
@@ -26,7 +26,7 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             return await _context.Technicians
-                .AnyAsync(t => t.UserId == userId && t.IsApproved);
+                .AnyAsync(t => t.UserId == userId && t.IsApproved && !t.IsRejected);
         }
 
         public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -40,6 +40,19 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
                 context.Result = RedirectToAction(
                     "Login", "Account", new { area = "" });
 
+                return;
+            }
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var now = DateTime.UtcNow;
+            var active = await _context.ProviderSubscriptions.AnyAsync(s =>
+                s.Technician != null && s.Technician.UserId == userId &&
+                s.IsActive && s.Plan.IsActive &&
+                (s.TrialEndDate >= now || s.PaidUntil >= now));
+
+            if (!active && context.Controller is not SubscriptionController)
+            {
+                context.Result = RedirectToAction("Subscription", "Subscription", new { area = "Technician" });
                 return;
             }
 
