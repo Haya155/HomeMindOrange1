@@ -1,4 +1,4 @@
-﻿@model HomeMindOrange1.Models.AIConversation
+@model HomeMindOrange1.Models.AIConversation
 @{
     Layout = null;
 }
@@ -125,6 +125,13 @@
 <body>
     <main class="chat-main">
         <section class="chat-card" aria-label="AI assistant conversation">
+  <div id="aiSubscriptionStatus" data-url="@Url.Content("~/provider-ai-assistant/subscription")" style="padding:10px 16px;border-bottom:1px solid #dce8e8;flex-shrink:0;font-size:12px;color:#123B5D;background:#f5faf9;" aria-live="polite">
+    <strong data-plan>Loading AI plan...</strong>
+    <div data-count></div>
+    <progress aria-label="Daily AI messages used" max="1" style="width:100%;height:8px;accent-color:#2A9D8F;"></progress>
+    <div data-expiry></div><div data-notice role="status"></div>
+    <a href="@Url.Content("~/ai-plans")" target="_top" style="display:inline-block;margin-top:6px;color:#176e65;font-weight:700;">View AI plans / Upgrade</a>
+  </div>
             <div class="chat-device-row">
                 <form method="post" action="@Url.Content("~/provider-ai-assistant/new")">
                     @Html.AntiForgeryToken()
@@ -160,16 +167,18 @@
                 <p class="chat-error" role="alert">@error</p>
             }
             <p class="typing-dots" id="chatWaiting" role="status">HOMEmind AI is thinking...</p>
-            <form id="chatForm" class="chat-composer" method="post" action="@Url.Content("~/provider-ai-assistant/ask")">
+            <form id="chatForm" class="chat-composer" method="post" enctype="multipart/form-data" action="@Url.Content("~/provider-ai-assistant/ask")">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="id" value="@Model?.AIConversationId" />
-                <textarea id="chatInput" name="question" rows="2" maxlength="1200" placeholder="Write your message..." aria-label="Your message" dir="auto" required></textarea>
+                <select id="aiFeature" name="featureName" aria-label="AI feature" style="max-width:180px"><option value="GeneralQuestions">General questions</option><option value="MaintenanceAdvice">Maintenance advice</option><option value="BasicDiagnosis" selected>Basic diagnosis</option><option value="AdvancedDiagnosis">Advanced diagnosis (Premium)</option><option value="DeviceSpecificDiagnosis">Model-specific diagnosis (Premium)</option><option value="ImageAnalysis">Image analysis (Premium)</option></select><div id="aiImagePanel" hidden><label for="aiImage">Fault photo (max 4 MB)</label><input id="aiImage" name="image" type="file" accept="image/jpeg,image/png" disabled /></div><textarea id="chatInput" name="question" rows="2" maxlength="1200" placeholder="Write your message..." aria-label="Your message" dir="auto" required></textarea>
                 <button type="submit" aria-label="Send message"><i class="bi bi-send-fill"></i></button>
             </form>
             <p class="chat-hint"><i class="bi bi-shield-check"></i> AI suggests safe checks. A technician confirms the actual fault.</p>
         </section>
     </main>
     <script>
+            const feature = document.getElementById('aiFeature'), photo = document.getElementById('aiImage'), panel = document.getElementById('aiImagePanel');
+            feature.addEventListener('change',()=>{panel.hidden=feature.value!=='ImageAnalysis';photo.disabled=panel.hidden;photo.required=!panel.hidden;if(panel.hidden)photo.value='';});
             const messages = document.getElementById('chatMessages');
             messages.scrollTop = messages.scrollHeight;
             document.getElementById('chatForm').addEventListener('submit', function () {
@@ -177,5 +186,6 @@
                 this.querySelector('button').disabled = true;
             });
     </script>
+<script src="~/js/ai-subscription-status.js" asp-append-version="true"></script>
 </body>
 </html>

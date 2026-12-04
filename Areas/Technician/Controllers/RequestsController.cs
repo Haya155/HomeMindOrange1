@@ -67,6 +67,18 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
                 Notes = notes,
                 ChangedAt = DateTime.UtcNow
             });
+            if (status == "Cancelled")
+            {
+                var owner = await _context.ServiceRequests.Where(r => r.ServiceRequestId == id)
+                    .Select(r => new { r.UserId, r.DeviceId, r.Device.CompanyId }).SingleAsync();
+                _context.Notifications.Add(new Notification
+                {
+                    UserId = owner.UserId,
+                    Title = "الفني اعتذر عن الطلب",
+                    Message = "اختر فني آخر لجهازك",
+                    TargetUrl = $"{(owner.CompanyId.HasValue ? "/company-live-dispatch" : "/live-dispatch")}?deviceId={owner.DeviceId}"
+                });
+            }
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
             TempData["Success"] = status == "Assigned" ? "Request accepted." : "Request declined.";

@@ -17,6 +17,9 @@ public class ServiceRequest
     public string ProblemDescription { get; set; } = string.Empty;
     public string ServiceType { get; set; } = "Repair";
     public string? ServiceLocation { get; set; }
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+    public string DirectionsUrl => "https://www.google.com/maps/dir/?api=1&destination=" + Uri.EscapeDataString(Latitude.HasValue && Longitude.HasValue ? FormattableString.Invariant($"{Latitude},{Longitude}") : ServiceLocation ?? "");
     public DateTime? PreferredDate { get; set; }
     public string? PreferredTime { get; set; }
     public string? ProblemPhotoPath { get; set; }

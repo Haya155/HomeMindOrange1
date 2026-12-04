@@ -22,6 +22,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<AIConversation> AIConversations => Set<AIConversation>();
     public DbSet<AIMessage> AIMessages => Set<AIMessage>();
+    public DbSet<AIPlan> AIPlans => Set<AIPlan>();
+    public DbSet<AISubscription> AISubscriptions => Set<AISubscription>();
+    public DbSet<AIUsageLog> AIUsageLogs => Set<AIUsageLog>();
 
     public DbSet<ServiceRequest> ServiceRequests => Set<ServiceRequest>();
     public DbSet<RequestStatusHistory> RequestStatusHistories => Set<RequestStatusHistory>();
@@ -46,9 +49,18 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<ServiceProblemReport> ServiceProblemReports
         => Set<ServiceProblemReport>();
 
+    public DbSet<SubscriptionTransaction> SubscriptionTransactions => Set<SubscriptionTransaction>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.Entity<SubscriptionTransaction>().Property(x => x.Amount).HasPrecision(18, 3);
+        builder.Entity<SubscriptionTransaction>().HasIndex(x => new { x.UserId, x.CreatedAt });
+
+        builder.Entity<AIPlan>().Property(x => x.MonthlyPrice).HasPrecision(18, 2);
+        builder.Entity<AIPlan>().HasIndex(x => x.IsPremium).IsUnique();
+        builder.Entity<AISubscription>().HasIndex(x => x.UserId).IsUnique();
+        builder.Entity<AIUsageLog>().HasIndex(x => new { x.UserId, x.CreatedAt });
 
         // ================= COMPOSITE KEYS =================
 
@@ -193,6 +205,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 "[WarrantyStatus] IN ('UnderWarranty','Expired')"));
 
         // ================= INDEXES =================
+        builder.Entity<Company>().HasIndex(x => x.UserId).IsUnique();
+        builder.Entity<ServiceCenter>().HasIndex(x => x.UserId).IsUnique();
+        builder.Entity<Technician>().HasIndex(x => x.UserId).IsUnique().HasFilter("[UserId] IS NOT NULL");
 
         builder.Entity<ProviderPlan>()
             .HasIndex(x => x.ProviderType);

@@ -1,4 +1,4 @@
-﻿using HomeMindOrange1.Data;
+using HomeMindOrange1.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +26,6 @@ public class SubscriptionController : Controller
         var subscriptions = await _db.ProviderSubscriptions.Include(s => s.Plan)
             .Where(s => s.ServiceCenterId == center.ServiceCenterId && s.Plan.ProviderType == "ServiceCenter")
             .OrderByDescending(s => s.StartDate).ToListAsync();
-        return View(subscriptions);
+        return LocalRedirect("/provider-plans");
     }
 }

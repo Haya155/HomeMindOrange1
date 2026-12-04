@@ -22,6 +22,9 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
             _context = context;
         }
 
+        [HttpGet("/technician-pending-approval")]
+        public IActionResult PendingApproval() => View("PendingApproval");
+
         [HttpGet("/technician-dashboard")]
         public async Task<IActionResult> Dashboard()
         {

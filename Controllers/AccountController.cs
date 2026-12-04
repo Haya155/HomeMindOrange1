@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using HomeMindOrange1.Data;
 using HomeMindOrange1.Models;
 using HomeMindOrange1.ViewModels;
@@ -110,11 +111,13 @@ namespace HomeMindOrange1.Controllers
                     return LoginError(
                         "Your technician registration was rejected by the admin.");
 
-                if (!technician.IsApproved)
-                    return LoginError(
-                        "Your account is waiting for admin approval.");
+
             }
 
+            if (selectedRole == "ServiceCenter" && !await _context.ServiceCenters.AnyAsync(c => c.UserId == user.Id && !c.IsRejected))
+                return LoginError("Service center account is unavailable or rejected.");
+
+            HttpContext.Session.Remove("HOMEmind.AIChatSession");
             await _signInManager.SignInAsync(user, model.RememberMe);
 
             string dashboardUrl = GetDashboardUrl(selectedRole);
@@ -151,7 +154,7 @@ namespace HomeMindOrange1.Controllers
             RegisterViewModel model,
             string? accountType,
             bool acceptTerms,
-            string? specialty,
+            int[]? categoryIds,
             string? serviceArea,
             int? yearsOfExperience,
             string? centerName,
@@ -161,6 +164,9 @@ namespace HomeMindOrange1.Controllers
         {
             ViewData["ShowSignup"] = true;
             ViewData["AccountType"] = accountType;
+            var selectedIds = (categoryIds ?? Array.Empty<int>()).Distinct().ToArray();
+            ViewData["SelectedCategoryIds"] = selectedIds;
+            var specialties = await _context.Categories.Where(c => selectedIds.Contains(c.CategoryId)).OrderBy(c => c.Name).ToListAsync();
 
             IActionResult ShowError(string message)
             {
@@ -199,13 +205,15 @@ namespace HomeMindOrange1.Controllers
 
             if (registrationRole == "Technician")
             {
+                if (selectedIds.Length == 0 || specialties.Count != selectedIds.Length)
+                    return ShowError("Choose at least one valid specialty.");
                 var technicianModel = new TechnicianRegisterViewModel
                 {
                     FullName = model.FullName,
                     Email = model.Email,
                     Password = model.Password,
                     ConfirmPassword = model.ConfirmPassword,
-                    Specialty = specialty ?? "",
+                    Specialty = string.Join(", ", specialties.Select(c => c.Name)),
                     ServiceArea = serviceArea ?? "",
                     YearsOfExperience = yearsOfExperience
                 };
@@ -290,7 +298,8 @@ namespace HomeMindOrange1.Controllers
                     {
                         UserId = user.Id,
                         TechnicianType = "Independent",
-                        Specialization = specialty!.Trim(),
+                        Specialization = string.Join(", ", specialties.Select(c => c.Name)),
+                        Categories = selectedIds.Select(id => new TechnicianCategory { CategoryId = id }).ToList(),
                         ServiceArea = serviceArea!.Trim(),
                         YearsOfExperience = yearsOfExperience!.Value,
                         IsAvailable = true,
@@ -336,14 +345,7 @@ namespace HomeMindOrange1.Controllers
                 return ShowError("Registration failed. Please try again.");
             }
 
-            // Technicians wait for admin approval, so we do not sign them in
-            if (registrationRole == "Technician")
-            {
-                ViewData["ShowSignup"] = false;
-                ViewData["LoginError"] = "Account created. You can sign in after the admin approves it.";
-                return View("~/Views/Home/Login.cshtml");
-            }
-
+            HttpContext.Session.Remove("HOMEmind.AIChatSession");
             await _signInManager.SignInAsync(user, isPersistent: false);
 
             return LocalRedirect(GetDashboardUrl(registrationRole));
@@ -358,6 +360,7 @@ namespace HomeMindOrange1.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            HttpContext.Session.Remove("HOMEmind.AIChatSession");
             await _signInManager.SignOutAsync();
             return Redirect("/");
         }

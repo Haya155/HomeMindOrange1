@@ -20,6 +20,8 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
+
 // Send users to our own login page instead of the default Identity UI
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -34,7 +36,14 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add<HomeMindOrange1.Filters.ServiceCenterSubscriptionFilter>();
 });
 builder.Services.AddHttpClient<OllamaService>();
+builder.Services.AddHttpClient<JoPaccPaymentService>(client => {
+    client.BaseAddress = new Uri("https://jpcjofsdev.apigw-az-eu.webmethods.io");
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Configuration["JoPacc:InitiationPath"] = "/gateway/RFC%20-%20Payment%20Initiation%20Services%20%28PIS%29/v0.4.3/PIS/initiation";
+builder.Configuration["JoPacc:ConfirmationPath"] = "/gateway/RFC%20-%20Payment%20Initiation%20Services%20%28PIS%29/v0.4.3/PIS/instruction/confirmation";
 builder.Services.AddScoped<AiPromptService>();
+builder.Services.AddScoped<AISubscriptionService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(
@@ -43,6 +52,13 @@ builder.Services.AddDataProtection()
                 Environment.SpecialFolder.LocalApplicationData),
             "HOMEmind", "Keys")))
     .SetApplicationName("HOMEmind");
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromDays(14);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -79,9 +95,9 @@ using (var scope = app.Services.CreateScope())
         {
             Name = "Technician Monthly",
             ProviderType = "Technician",
-            MonthlyPrice = 20m,
+            MonthlyPrice = 30m,
             Currency = "JOD",
-            TrialDays = 30,
+            TrialDays = 15,
             IsActive = true
         });
     }
@@ -92,9 +108,9 @@ using (var scope = app.Services.CreateScope())
         {
             Name = "Agent Monthly",
             ProviderType = "ServiceCenter",
-            MonthlyPrice = 30m,
+            MonthlyPrice = 40m,
             Currency = "JOD",
-            TrialDays = 30,
+            TrialDays = 15,
             IsActive = true
         });
     }
@@ -107,12 +123,19 @@ using (var scope = app.Services.CreateScope())
             ProviderType = "Company",
             MonthlyPrice = 50m,
             Currency = "JOD",
-            TrialDays = 14,
+            TrialDays = 15,
             IsActive = true
         });
     }
 
     await db.SaveChangesAsync();
+    // Seed AI plans once; preserve future admin changes.
+    if (!await db.AIPlans.AnyAsync(p => !p.IsPremium))
+        db.AIPlans.Add(new AIPlan { Name = "Free", MonthlyPrice = 0m, DailyMessageLimit = 5 });
+    if (!await db.AIPlans.AnyAsync(p => p.IsPremium))
+        db.AIPlans.Add(new AIPlan { Name = "Premium", MonthlyPrice = 5m, DailyMessageLimit = 50, TrialDays = 2, IsPremium = true });
+    await db.SaveChangesAsync();
+
     // Create a default location only for companies without locations.
     await using (var locationTransaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable))
     {
@@ -156,10 +179,10 @@ using (var scope = app.Services.CreateScope())
     if (app.Environment.IsDevelopment())
     {
         var adminEmail =
-            Environment.GetEnvironmentVariable("HOMEMIND_ADMIN_EMAIL");
+            app.Configuration["HOMEMIND_ADMIN_EMAIL"];
 
         var adminPassword =
-            Environment.GetEnvironmentVariable("HOMEMIND_ADMIN_PASSWORD");
+            app.Configuration["HOMEMIND_ADMIN_PASSWORD"];
 
         if (!string.IsNullOrWhiteSpace(adminEmail) &&
             !string.IsNullOrWhiteSpace(adminPassword))
@@ -224,6 +247,7 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 

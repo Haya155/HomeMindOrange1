@@ -1,4 +1,4 @@
-﻿using HomeMindOrange1.Data;
+using HomeMindOrange1.Data;
 using HomeMindOrange1.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,10 +9,10 @@ namespace HomeMindOrange1.Areas.Company.Controllers
 {
     [Area("Company")]
     [Authorize(Roles = "CompanyAdmin")]
-    public class EstimateApprovalController : Controller
+    public class EstimateApprovalController : CompanyControllerBase
     {
         private readonly ApplicationDbContext _context;
-        public EstimateApprovalController(ApplicationDbContext context)
+        public EstimateApprovalController(ApplicationDbContext context) : base(context)
         {
             _context = context;
         }
@@ -52,7 +52,7 @@ namespace HomeMindOrange1.Areas.Company.Controllers
                 .OrderByDescending(e => e.ServiceEstimateId).FirstOrDefaultAsync();
             if (estimate == null) return NotFound();
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var status = decision == "Approve" ? "InProgress" : "Cancelled";
+            var status = decision == "Approve" ? "InProgress" : "Assigned";
             var changed = await _context.ServiceRequests.Where(r => r.ServiceRequestId == id &&
                 r.UserId == userId && r.Device.Company != null && r.Device.Company.UserId == userId && r.RequestStatus == "WaitingApproval")
                 .ExecuteUpdateAsync(s => s.SetProperty(r => r.RequestStatus, status));
@@ -76,8 +76,8 @@ namespace HomeMindOrange1.Areas.Company.Controllers
                 {
                     UserId = notificationUserId,
                     Title = decision == "Approve" ? "Estimate approved" : "Estimate rejected",
-                    Message = "Customer responded to estimate HM-" + id + ".",
-                    TargetUrl = decision == "Approve" ? "/technician-active-services" : "/technician-notifications",
+                    Message = decision == "Approve" ? "Customer approved estimate HM-" + id + "." : "Customer rejected estimate HM-" + id + ": " + reason,
+                    TargetUrl = "/technician-active-services",
                     CreatedAt = DateTime.UtcNow
                 });
             }

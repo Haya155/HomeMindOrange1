@@ -17,6 +17,9 @@ namespace HomeMindOrange1.Areas.ServiceCenter.Controllers
             _context = context;
         }
 
+        [HttpGet("service-center-pending")]
+        public IActionResult PendingApproval() => View();
+
         [HttpGet("service-center-dashboard")]
         public async Task<IActionResult> Dashboard()
         {

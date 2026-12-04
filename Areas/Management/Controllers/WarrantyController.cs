@@ -7,7 +7,7 @@ using System.Security.Claims;
 namespace HomeMindOrange1.Areas.Management.Controllers
 {
     [Area("Management")]
-    [Authorize(Roles = "Individual,CompanyAdmin,Admin")]
+    [Authorize(Roles = "Individual,CompanyAdmin")]
     public class WarrantyController : Controller
     {
         private readonly ApplicationDbContext _context;

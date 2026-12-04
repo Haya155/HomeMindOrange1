@@ -80,7 +80,7 @@
             <div class="request-actions">
                 @if (!string.IsNullOrWhiteSpace(request.ServiceLocation))
                 {
-                    <a class="btn-outline-custom view-map-link" href="@("https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(request.ServiceLocation))" target="_blank" rel="noopener noreferrer">View location</a>
+                    <a class="btn-outline-custom view-map-link" href="@request.DirectionsUrl" target="_blank" rel="noopener noreferrer">Get Directions</a>
                 }
                 <form action="/technician-requests/accept" method="post">
                     @Html.AntiForgeryToken()

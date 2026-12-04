@@ -9,6 +9,8 @@
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="~/css/service-location.css" asp-append-version="true" />
 <link href="~/css/live-dispatch.css" rel="stylesheet"/>
 <link href="~/css/auto-dispatch.css" rel="stylesheet"/>
 <link href="~/css/service-flow.css" rel="stylesheet"/>
@@ -74,7 +76,7 @@
 <input type="hidden" name="ConversationId" value="@Model.ConversationId" />
 @Html.AntiForgeryToken()
 <!-- ================= REQUEST AREA ================= -->
-<div class="dispatch-layout">
+<div class="dispatch-layout" id="dispatchStepOne">
 <!-- REQUEST FORM -->
 <section class="request-card">
 <div class="card-heading">
@@ -96,7 +98,7 @@
 <select id="device" name="DeviceId" required>
 <option value="">Select your device</option>
 @foreach (Device d in (IEnumerable<Device>)ViewBag.MyServiceDevices) {
-<option value="@d.DeviceId" data-brand="@d.Manufacturer.Name" data-category="@d.CategoryId" data-manufacturer="@d.ManufacturerId" data-warranty="@((ViewBag.RejectedDeviceId == null || (int?)ViewBag.RejectedDeviceId != d.DeviceId) && d.WarrantyEndDate.HasValue && d.WarrantyEndDate.GetValueOrDefault().Date >= DateTime.UtcNow.Date ? "active" : "expired")" selected="@(Model.DeviceId == d.DeviceId)">@d.Name — @d.Manufacturer.Name (@(d.Location ?? "Other"))</option>
+<option value="@d.DeviceId" data-brand="@d.Manufacturer.Name" data-category="@d.CategoryId" data-manufacturer="@d.ManufacturerId" data-warranty="@((ViewBag.RejectedDeviceId == null || (int?)ViewBag.RejectedDeviceId != d.DeviceId) && d.WarrantyEndDate.HasValue && d.WarrantyEndDate.GetValueOrDefault().Date >= HomeMindOrange1.Services.JordanTime.Today ? "active" : "expired")" selected="@(Model.DeviceId == d.DeviceId)">@d.Name — @d.Manufacturer.Name (@(d.Location ?? "Other"))</option>
 }
 </select>
 <div class="warranty-state state-active" id="activeWarrantyMessage" hidden><i class="bi bi-shield-check"></i><p><strong>Warranty active.</strong> Choose an authorized service center for your device brand. The center verifies coverage.</p></div>
@@ -150,6 +152,10 @@
 <i aria-hidden="true" class="bi bi-geo-alt"></i>
 <input id="location" name="Location" placeholder="Enter service location" type="text" required maxlength="250" value="@Model.Location"/>
 </div>
+<input type="hidden" name="Latitude" id="serviceLatitude" value="@(Model.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+<input type="hidden" name="Longitude" id="serviceLongitude" value="@(Model.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+<div class="location-actions"><button type="button" id="useGps"><i class="bi bi-crosshair"></i> Use my location</button><button type="button" id="pickMap"><i class="bi bi-map"></i> Select on map</button><button type="button" id="clearPin">Clear pin</button></div>
+<div id="serviceMap" hidden></div><p id="locationStatus" role="status">Enter your address or choose a pin.</p>
 </div>
 <!-- PREFERRED TIME -->
 <div class="form-row">
@@ -157,7 +163,7 @@
 <label for="date">
                             Preferred Date
                         </label>
-<input id="date" name="PreferredDate" type="date" required min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" value="@(Model.PreferredDate?.ToString("yyyy-MM-dd"))"/>
+<input id="date" name="PreferredDate" type="date" required min="@HomeMindOrange1.Services.JordanTime.Today.ToString("yyyy-MM-dd")" value="@(Model.PreferredDate?.ToString("yyyy-MM-dd"))"/>
 </div>
 <div class="form-group">
 <label for="time">
@@ -206,10 +212,10 @@
 <i aria-hidden="true" class="bi bi-arrow-left"></i>
                         Back
                     </a>
-<a class="request-button" href="#providers">
+<button type="button" class="request-button" id="continueDispatch">
 <i aria-hidden="true" class="bi bi-broadcast"></i>
                         Continue
-                    </a>
+                    </button>
 </div>
 </section>
 <!-- ================= SIDE SUMMARY ================= -->
@@ -236,7 +242,7 @@
 </aside>
 </div>
 <!-- ================= AUTOMATIC SERVICE ROUTING ================= -->
-<section class="provider-section auto-route-section" id="providers">
+<section class="provider-section auto-route-section" id="providers" hidden>
   <div class="section-heading">
     <p class="page-label">STEP 2 OF 2</p>
     <h2 id="providerSectionTitle">Service provider</h2>
@@ -295,8 +301,8 @@
     <p class="technician-picker-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> Only available technicians can be selected.</p>
   </section>
   <div class="auto-route-actions">
-    <a href="~/company-equipment" class="back-button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</a>
-    <button type="submit" class="request-button" id="sendServiceRequest"><i class="bi bi-send-fill" aria-hidden="true"></i> Send Service Request</button>
+    <button type="button" id="backDispatch" class="back-button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back</button>
+    <button type="submit" class="request-button" id="sendServiceRequest" disabled><i class="bi bi-send-fill" aria-hidden="true"></i> Send Service Request</button>
   </div>
   <p class="auto-route-note" id="autoRouteNote"><i class="bi bi-info-circle" aria-hidden="true"></i> The authorized agent chooses a technician from its own team.</p>
 </section>
@@ -340,7 +346,9 @@
 @section Scripts {
 <script src="~/js/animations.js"></script>
 <script src="~/js/request-status.js"></script>
-<script src="~/js/live-dispatch-routing.js"></script>
+<script src="https://unpkg.com/leaflet@@1.9.4/dist/leaflet.js"></script>
+<script src="~/js/service-location.js" asp-append-version="true"></script>
+<script src="~/js/live-dispatch-routing.js" asp-append-version="true"></script>
 <script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
 }

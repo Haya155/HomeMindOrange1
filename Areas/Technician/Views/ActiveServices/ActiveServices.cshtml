@@ -63,7 +63,7 @@
             <div class="job-actions">
                 @if (!string.IsNullOrWhiteSpace(request.ServiceLocation))
                 {
-                    <a class="btn-outline-custom" href="@("https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(request.ServiceLocation))" target="_blank" rel="noopener noreferrer">View location</a>
+                    <a class="btn-outline-custom" href="@request.DirectionsUrl" target="_blank" rel="noopener noreferrer">Get Directions</a>
                 }
                 @if (request.RequestStatus == "Assigned")
                 {

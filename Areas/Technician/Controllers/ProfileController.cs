@@ -27,7 +27,7 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
         public async Task<IActionResult> Profile()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var technician = await _context.Technicians.Include(t => t.User)
+            var technician = await _context.Technicians.Include(t => t.User).Include(t => t.Categories)
                 .FirstOrDefaultAsync(t => t.UserId == userId);
             if (technician == null || technician.User == null) return NotFound();
 
@@ -39,15 +39,22 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
         [HttpPost("technician-profile")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Profile(string fullName, string? phoneNumber,
-            string? city, string? specialization, int yearsOfExperience,
+            string? city, int[]? categoryIds, int yearsOfExperience,
             string? serviceArea, bool isAvailable, IFormFile? profilePicture)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var technician = await _context.Technicians.Include(t => t.User)
+            var technician = await _context.Technicians.Include(t => t.User).Include(t => t.Categories)
                 .FirstOrDefaultAsync(t => t.UserId == userId);
             if (technician == null || technician.User == null) return NotFound();
 
-            if (string.IsNullOrWhiteSpace(fullName) || yearsOfExperience < 0 || !ModelState.IsValid)
+            var ids = (categoryIds ?? Array.Empty<int>()).Distinct().ToArray();
+            var categories = await _context.Categories.Where(c => ids.Contains(c.CategoryId)).OrderBy(c => c.Name).ToListAsync();
+            if (ids.Length == 0 || categories.Count != ids.Length)
+            {
+                TempData["Error"] = "Choose at least one valid specialty.";
+                return RedirectToAction(nameof(Profile), new { edit = true });
+            }
+            if (string.IsNullOrWhiteSpace(fullName) || yearsOfExperience < 0 || yearsOfExperience > 60 || !ModelState.IsValid)
             {
                 TempData["Error"] = "Please enter valid profile information.";
                 return RedirectToAction(nameof(Profile), new { edit = true });
@@ -96,7 +103,11 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
             technician.User.FullName = fullName.Trim();
             technician.User.PhoneNumber = phoneNumber;
             technician.User.City = city;
-            technician.Specialization = specialization;
+            technician.Specialization = string.Join(", ", categories.Select(c => c.Name));
+            foreach (var old in technician.Categories.Where(c => !ids.Contains(c.CategoryId)).ToList())
+                _context.TechnicianCategorys.Remove(old);
+            foreach (var id in ids.Where(id => !technician.Categories.Any(c => c.CategoryId == id)))
+                technician.Categories.Add(new TechnicianCategory { CategoryId = id });
             technician.YearsOfExperience = yearsOfExperience;
             technician.ServiceArea = serviceArea;
             technician.IsAvailable = isAvailable;

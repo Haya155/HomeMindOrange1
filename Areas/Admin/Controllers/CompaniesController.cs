@@ -12,6 +12,6 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
     public class CompaniesController : Controller
     {
         [HttpGet("admin-companies")]
-        public IActionResult Companies() => View();
+        public IActionResult Companies() => RedirectToAction("Users", "Users", new { area = "Admin", type = "CompanyAdmin" });
     }
 }

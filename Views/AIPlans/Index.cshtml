@@ -1,0 +1,35 @@
+@model HomeMindOrange1.ViewModels.AIPlansViewModel
+@{
+    ViewData["Title"] = "AI Plans | HOMEmind";
+    var status = Model.Status;
+    var chatUrl = User.IsInRole("Individual") ? "~/ai-assistant" : User.IsInRole("CompanyAdmin") ? "~/company-ai-assistant" : "~/provider-ai-assistant";
+}
+@section Head {
+    <link rel="stylesheet" href="~/css/ai-plans.css" />
+}
+<main class="ai-plans">
+    <header class="plans-header"><a href="@Url.Content(chatUrl)">← Back to AI Assistant</a><span>HOMEmind</span></header>
+    <p class="eyebrow">SMART ASSISTANCE</p>
+    <h1>Choose your AI plan</h1>
+    <p>Get the right level of assistance for your home and equipment.</p>
+    <section class="plan-status">
+        <strong>Current plan: @(status.IsPremium ? "Premium" : "Free")</strong>
+        <p>@status.Remaining of @status.DailyLimit messages remaining today</p>
+        <progress max="@Math.Max(1, status.DailyLimit)" value="@Math.Min(status.UsedToday, status.DailyLimit)" aria-label="Daily messages used"></progress>
+        @if (status.TrialAvailable) { <p>All AI features are free for the first @Model.Premium.TrialDays days from your first AI message.</p> }
+        else if (status.IsTrial && status.TrialEndDate.HasValue) { <p>Free full access ends: @status.TrialEndDate.Value.AddHours(3).ToString("dd MMM yyyy HH:mm") (Jordan)</p> }
+        else if (status.IsPremium && status.PaidUntil.HasValue) { <p>Paid until: @status.PaidUntil.Value.AddHours(3).ToString("dd MMM yyyy HH:mm") (Jordan)</p> }
+    </section>
+    <div class="plan-grid">
+        <section class="plan-card"><h2>Free</h2><div class="price">@Model.Free.MonthlyPrice.ToString("0.##") JOD <small>/ month</small></div><p>Everyday device assistance. All advanced features are unlocked for the first @Model.Premium.TrialDays days.</p>
+            <ul><li>@Model.Free.DailyMessageLimit messages per day</li><li>General device questions</li><li>Preventive maintenance advice</li><li>Basic diagnosis</li><li>Request a technician</li></ul>
+            <a class="plan-button secondary" href="@Url.Content(chatUrl)">@(status.IsPremium ? "Back to assistant" : "Continue with Free")</a>
+        </section>
+        <section class="plan-card premium"><h2>Premium</h2><div class="price">@Model.Premium.MonthlyPrice.ToString("0.##") JOD <small>/ month</small></div><p>Keep advanced features after your free full-access period ends.</p>
+            <ul><li>@Model.Premium.DailyMessageLimit messages per day</li><li>All Free features</li><li>Advanced diagnosis</li><li>Fault image analysis</li><li>Device model-specific diagnosis</li><li>Maintenance history analysis (supported device accounts)</li><li>Repair or replace recommendations</li></ul>
+            <a class="plan-button" href="/subscription-checkout">Subscribe with CliQ (Sandbox)</a>
+            <small>Payment is not connected yet. No payment will be collected here.</small>
+        </section>
+    </div>
+    <p class="footnote">After the initial free full-access period, advanced features require Premium. When a paid subscription ends, you return to Free automatically. Safety guidance and technician requests remain available.</p>
+</main>

@@ -1,3 +1,4 @@
+@inject HomeMindOrange1.Data.ApplicationDbContext Db
 @{
     ViewData["Title"] = "Login | HOMEmind";
     var showSignup = ViewData["ShowSignup"] as bool? == true;
@@ -257,17 +258,8 @@
                 <!-- Technician details (shown only when account type is Technician) -->
                 <div class="technician-fields" hidden="" id="technicianFields">
                     <div class="form-group">
-                        <label for="techSpecialty">Specialty</label>
-                        <div class="input-wrapper select-wrapper">
-                            <i aria-hidden="true" class="bi bi-tools"></i>
-                            <select id="techSpecialty" name="specialty">
-                                <option disabled="" selected="" value="">Select your specialty</option>
-                                <option>Electrical</option>
-                                <option>Water &amp; Plumbing</option>
-                                <option>Air Conditioning</option>
-                                <option>Smart Electronics</option>
-                            </select>
-                        </div>
+                        <label>Specialty</label>
+                        @await Html.PartialAsync("~/Views/Shared/_SpecialtyPicker.cshtml", ViewData["SelectedCategoryIds"] as int[] ?? Array.Empty<int>())
                     </div>
                     <div class="form-group">
                         <label for="techArea">Service Area</label>
@@ -291,7 +283,13 @@
                 </div>
 
                 <!-- Commercial terms shown before account creation -->
-                <div class="signup-commercial-note"><p><strong>Technicians: </strong>30 days free, then 20 JOD / month.</p><p><strong>Brand agents: </strong>30 days free, then 30 JOD / month.</p><p><strong>Individuals: </strong>free to use.</p><p><strong>Companies: </strong>14 days free, then 50 JOD / month.</p></div>
+                <div class="signup-commercial-note">
+                    @foreach (var plan in Db.ProviderPlans.Where(p => p.IsActive).OrderBy(p => p.ProviderType).ToList())
+                    {
+                        <p><strong>@plan.Name:</strong> @plan.TrialDays days free, then @plan.MonthlyPrice.ToString("0.##") @plan.Currency / month.</p>
+                    }
+                    <p><strong>Individuals:</strong> free to use.</p>
+                </div>
                 <!-- Terms -->
                 <div class="terms-container">
                     <label class="terms-label">

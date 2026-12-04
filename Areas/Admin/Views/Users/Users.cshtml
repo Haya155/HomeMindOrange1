@@ -1,3 +1,4 @@
+@model List<HomeMindOrange1.ViewModels.AdminUserViewModel>
 @{
     ViewData["Title"] = "Users | HOMEmind";
 }
@@ -15,6 +16,20 @@
 <link rel="stylesheet" href="~/css/ai-floating-assistant.css">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
+<style>
+.user-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.user-actions form { margin:0; }
+.user-dialog { width:min(560px, 92vw); max-height:85vh; overflow:auto; border:1px solid #dbe5eb; border-radius:18px; padding:24px; color:#123B5D; background:#fff; box-shadow:0 20px 60px #0d293b33; }
+.user-dialog::backdrop { background:#0d293b80; }
+.user-dialog-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+.user-dialog h3 { font-size:18px; margin:0; }
+.user-dialog h4 { font-size:14px; margin:18px 0 10px; }
+.user-dialog p { margin:8px 0; overflow-wrap:anywhere; }
+.user-stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0; }
+.user-stats div { flex:1; padding:12px; background:#f2f7f8; border-radius:10px; }
+.user-stats strong { display:block; font-size:22px; color:#2A9D8F; }
+.user-dialog section { border-top:1px solid #e0e9ee; padding-top:8px; margin-top:14px; }
+</style>
 }
 
 <div class="dashboard-layout">
@@ -35,13 +50,11 @@
 <a class="nav-link" href="~/admin-subscriptions"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i><span>Subscriptions</span></a>
 <p class="nav-group">People</p>
 <a aria-current="page" class="nav-link active" href="~/admin-users"><i aria-hidden="true" class="bi bi-people"></i><span>Users</span></a>
-<a class="nav-link" href="~/admin-companies"><i aria-hidden="true" class="bi bi-buildings"></i><span>Companies</span></a>
-<a class="nav-link" href="~/admin-technicians"><i aria-hidden="true" class="bi bi-person-vcard"></i><span>Technicians</span><span class="nav-count">3</span></a>
+<a class="nav-link" href="~/admin-technicians"><i aria-hidden="true" class="bi bi-person-vcard"></i><span>Technicians</span></a>
 <a class="nav-link" href="~/admin-agents"><i aria-hidden="true" class="bi bi-patch-check"></i><span>Agents</span></a>
 <p class="nav-group">Platform</p>
 <a class="nav-link" href="~/admin-categories"><i aria-hidden="true" class="bi bi-tags"></i><span>Categories</span></a>
 <a class="nav-link" href="~/admin-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
-<a class="nav-link" href="~/admin-settings"><i aria-hidden="true" class="bi bi-gear"></i><span>Settings</span></a>
 <p class="nav-group">Account</p>
 <a class="nav-link" href="~/admin-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
 </nav>
@@ -59,22 +72,105 @@
 <div class="page-stack">
 <article class="panel">
 <div class="panel-header"><div><p class="panel-eyebrow">ALL ACCOUNTS</p><h2>Individuals and companies</h2></div></div>
-<form action="~/admin-users" class="filter-bar"><input aria-label="Search" placeholder="Search by name or email" type="search"/><select><option>All types</option><option>Individual</option><option>Company</option></select><select><option>All statuses</option><option>Active</option><option>Suspended</option></select><button class="btn-outline-custom" type="submit"><i aria-hidden="true" class="bi bi-funnel"></i> Filter</button></form><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Type</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead><tbody>
-<tr><td>Lina Saleh</td><td>Individual</td><td>12 Sep 2026</td><td><span class="badge badge-paid">Active</span></td><td><a class="btn-outline-custom" href="~/admin-users">Suspend</a></td></tr>
-<tr><td>Omar Khaled</td><td>Individual</td><td>20 Sep 2026</td><td><span class="badge badge-paid">Active</span></td><td><a class="btn-outline-custom" href="~/admin-users">Suspend</a></td></tr>
-<tr><td>Amman Towers Group</td><td>Company</td><td>02 Sep 2026</td><td><span class="badge badge-paid">Active</span></td><td><a class="btn-outline-custom" href="~/admin-users">Suspend</a></td></tr>
-<tr><td>Sara Nasser</td><td>Individual</td><td>01 Oct 2026</td><td><span class="badge badge-urgent">Suspended</span></td><td><a class="btn-primary-custom" href="~/admin-users">Activate</a></td></tr>
-<tr><td>Omar Nasser</td><td>Individual</td><td>15 Sep 2026</td><td><span class="badge badge-paid">Active</span></td><td><a class="btn-outline-custom" href="~/admin-users">Suspend</a></td></tr>
-<tr><td>Haya Khalil</td><td>Individual</td><td>08 Sep 2026</td><td><span class="badge badge-paid">Active</span></td><td><a class="btn-outline-custom" href="~/admin-users">Suspend</a></td></tr>
-</tbody></table></div><div class="pager"><a class="active" href="#">1</a><a href="#">2</a><a href="#">3</a><a href="#">Next</a></div>
+<form action="~/admin-users" method="get" class="filter-bar">
+<input name="search" value="@ViewBag.Search" aria-label="Search" placeholder="Search by name, company or email" type="search" />
+<select name="type">
+<option value="">All types</option>
+<option value="Individual" selected="@(ViewBag.Type == "Individual")">Individual</option>
+<option value="CompanyAdmin" selected="@(ViewBag.Type == "CompanyAdmin")">Company</option>
+</select>
+<select name="status">
+<option value="">All statuses</option>
+<option value="Active" selected="@(ViewBag.Status == "Active")">Active</option>
+<option value="Suspended" selected="@(ViewBag.Status == "Suspended")">Suspended</option>
+</select><button class="btn-outline-custom" type="submit">Filter</button></form>
+@if (TempData["UserError"] != null) { <p role="alert">@TempData["UserError"]</p> }
+<div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Type</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead><tbody>
+@foreach (var row in Model)
+{
+<tr><td>@(row.Company?.Name ?? row.User.FullName)</td><td>@row.User.Email</td><td>@(row.Role == "CompanyAdmin" ? "Company" : row.Role)</td><td>@(row.User.CreatedAt?.ToString("dd MMM yyyy") ?? "—")</td><td><span class="badge @(row.Suspended ? "badge-urgent" : "badge-paid")">@(row.Suspended ? "Suspended" : "Active")</span></td><td>
+<div class="user-actions">
+<form action="~/admin-users/status" method="post">
+@Html.AntiForgeryToken()
+<input type="hidden" name="id" value="@row.User.Id" />
+<input type="hidden" name="suspend" value="@(row.Suspended ? "false" : "true")" />
+<button type="submit" class="btn-outline-custom">@(row.Suspended ? "Activate" : "Suspend")</button>
+</form>
+<button type="button" class="btn-outline-custom" onclick="document.getElementById('user-@row.User.Id').showModal()">View Details</button>
+</div></td></tr>
+}
+@if (Model.Count == 0) { <tr><td colspan="6">No users found.</td></tr> }
+</tbody></table></div>
 </article>
 </div>
 <partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
 </main>
 </div>
 
+@foreach (var row in Model)
+{
+    <dialog class="user-dialog" id="user-@row.User.Id" aria-labelledby="title-@row.User.Id">
+        <div class="user-dialog-header">
+            <h3 id="title-@row.User.Id">@(row.Role == "CompanyAdmin" ? "Company Details" : "User Details")</h3>
+            <form method="dialog"><button class="btn-outline-custom" aria-label="Close details">Close</button></form>
+        </div>
+        <h3>@(row.Company?.Name ?? row.User.FullName)</h3>
+        <p><span class="badge @(row.Suspended ? "badge-urgent" : "badge-paid")">@(row.Suspended ? "Suspended" : "Active")</span></p>
+        <section>
+            <h4>Account Information</h4>
+            <p>Account: @row.User.FullName</p>
+            <p>Email: @row.User.Email</p>
+            <p>Phone: @(row.User.PhoneNumber ?? "—")</p>
+        </section>
+        <div class="user-stats">
+            <div><strong>@row.DeviceCount</strong>Devices</div>
+            <div><strong>@row.RequestCount</strong>Service requests</div>
+            @if (row.Company != null)
+            {
+                <div><strong>@row.Company.Locations.Count</strong>Branches</div>
+            }
+        </div>
+        @if (row.Company != null)
+        {
+            <section>
+                <h4>Company Information</h4>
+                <p>Email: @(row.Company.ContactEmail ?? "—")</p>
+                <p>Phone: @(row.Company.PhoneNumber ?? "—")</p>
+                <h4>Company Branches</h4>
+                @foreach (var location in row.Company.Locations)
+                {
+                    <p>@location.Name — @location.City — @location.Address</p>
+                }
+            </section>
+            <section>
+                <h4>Subscription Information</h4>
+                @if (row.Subscription != null)
+                {
+                    <p>Plan: @row.Subscription.Plan.Name</p>
+                    @if (row.Subscription.IsActive && (row.Subscription.TrialEndDate > DateTime.UtcNow || row.Subscription.PaidUntil > DateTime.UtcNow))
+                    {
+                        <p>Subscription: Active</p>
+                    }
+                    else
+                    {
+                        <p>Subscription: Inactive</p>
+                    }
+                }
+                else
+                {
+                    <p>No subscription</p>
+                }
+            </section>
+        }
+        else if (row.Role == "CompanyAdmin")
+        {
+            <p>Company profile not found.</p>
+        }
+    </dialog>
+}
+
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
 }

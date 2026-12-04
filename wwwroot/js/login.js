@@ -41,7 +41,7 @@
     const accountType = document.getElementById('accountType');
     const technicianFields = document.getElementById('technicianFields');
     const serviceCenterFields = document.getElementById('serviceCenterFields');
-    const techInputs = technicianFields ? technicianFields.querySelectorAll('select, input') : [];
+    const techInputs = technicianFields ? technicianFields.querySelectorAll('input[name=serviceArea], input[name=yearsOfExperience]') : [];
     const centerInputs = serviceCenterFields ? serviceCenterFields.querySelectorAll('input') : [];
     const companyFields = document.getElementById('companyFields');
     const companyInputs = companyFields ? companyFields.querySelectorAll('input') : [];

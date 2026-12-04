@@ -8,10 +8,10 @@ namespace HomeMindOrange1.Areas.Company.Controllers
 {
     [Area("Company")]
     [Authorize(Roles = "CompanyAdmin")]
-    public class DashboardController : Controller
+    public class DashboardController : CompanyControllerBase
     {
         private readonly ApplicationDbContext _context;
-        public DashboardController(ApplicationDbContext context) { _context = context; }
+        public DashboardController(ApplicationDbContext context) : base(context) { _context = context; }
 
         [HttpGet("company-dashboard")]
         public async Task<IActionResult> Dashboard()

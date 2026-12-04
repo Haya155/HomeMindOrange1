@@ -1,4 +1,16 @@
+@using HomeMindOrange1.Models
 @{
+    var plan = ViewBag.Plan as ProviderPlan;
+    var active = ViewBag.Active as ProviderSubscription;
+    var current = ViewBag.Current as ProviderSubscription;
+    bool technician = ViewBag.Technician == true;
+    var now = DateTime.UtcNow;
+    var paid = active?.PaidUntil >= now;
+    var end = paid ? active?.PaidUntil : active?.TrialEndDate;
+    var days = end.HasValue ? Math.Max(0, (int)Math.Ceiling((end.Value - now).TotalDays)) : 0;
+    var price = plan == null ? "Unavailable" : $"{plan.MonthlyPrice:0.##} {plan.Currency}";
+    var home = technician ? "~/technician-dashboard" : "~/service-center-dashboard";
+
     ViewData["Title"] = "Subscription | HOMEmind";
     ViewData["BodyClass"] = "provider-access-page";
 }
@@ -15,52 +27,47 @@
 
 <header class="pp-nav">
   <a class="pp-brand" href="~/home"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg> HOME<span>mind</span></a>
-  <a class="pp-signout" href="~/home" id="providerSignOut"><i class="bi bi-box-arrow-left"></i> Sign out</a>
+  <form method="post" action="@Url.Content("~/Account/Logout")">
+    @Html.AntiForgeryToken()
+    <button class="pp-signout" type="submit"><i class="bi bi-box-arrow-left"></i> Sign out</button>
+  </form>
 </header>
 
 <main class="pp-main">
   <div class="pp-heading">
-    <span class="pp-eyebrow" id="ppRole">Subscription</span>
-    <h1 id="ppTitle">Activate your account</h1>
+    <span class="pp-eyebrow">@(technician ? "Technician" : "Authorized agent")</span>
+    <h1>@(active != null ? "Your subscription is active" : "Subscription required")</h1>
   </div>
-
-  <section class="pp-card" id="ppCard">
+  <section class="pp-card">
     <div class="pp-card-top">
-      <span class="pp-icon"><i class="bi" id="ppIcon"></i></span>
-      <span class="pp-badge" id="ppBadge">30 days free</span>
+      <span class="pp-icon"><i class="bi @(technician ? "bi-person-gear" : "bi-patch-check")"></i></span>
+      <span class="pp-badge @(active == null ? "warn" : "")">@(paid ? "Active" : active != null ? "Free trial" : "Subscription required")</span>
     </div>
-
     <div class="pp-price">
-      <strong><span id="ppPrice">20</span> <small>JOD / month</small></strong>
-      <span id="ppPriceNote">after 30 free days</span>
+      <strong>@price <small>/ month</small></strong>
+      @if (plan != null) { <span>after @plan.TrialDays free days</span> }
     </div>
-
-    <ol class="pp-timeline">
-      <li><b>Today</b><span>Free</span></li>
-      <li><b>Day 31</b><span id="ppFirstPay">20 JOD</span></li>
-      <li><b>Every month</b><span id="ppMonthly">20 JOD</span></li>
-    </ol>
-
-    <ul class="pp-features" id="ppFeatures"></ul>
-
-    <div class="pp-status" id="ppStatus" role="status" hidden></div>
-
-    <div class="pp-pay" id="ppPay" hidden>
-      <label>Cardholder name<input type="text" placeholder="Name on card" autocomplete="cc-name"></label>
-      <label>Card number<input type="text" inputmode="numeric" placeholder="0000 0000 0000 0000" autocomplete="cc-number"></label>
-      <div class="pp-pay-row">
-        <label>Expiry<input type="text" placeholder="MM / YY" autocomplete="cc-exp"></label>
-        <label>CVC<input type="text" inputmode="numeric" placeholder="123" autocomplete="cc-csc"></label>
-      </div>
-    </div>
-
-    <button class="pp-button" id="ppButton" type="button">Start 30-day free trial</button>
+    @if (plan != null) {
+      <ol class="pp-timeline">
+        <li><b>Day 1</b><span>Free trial</span></li>
+        <li><b>Day @(plan.TrialDays + 1)</b><span>@price</span></li>
+        <li><b>Every month</b><span>@price</span></li>
+      </ol>
+    }
+    <ul class="pp-features">
+      @foreach (var feature in technician ? new[] { "Receive new service requests", "Manage active jobs and history", "Customers pay you directly" } : new[] { "Receive warranty requests for your brands", "Assign jobs to your own technicians", "Record every service report" }) {
+        <li><i class="bi bi-check-circle-fill"></i>@feature</li>
+      }
+    </ul>
+    @if (active != null && end.HasValue) {
+      <div class="pp-status success" role="status">@(paid ? "Paid until" : "Free trial ends on") @end.Value.ToString("dd MMM yyyy") (UTC) (@days days left).</div>
+      <a class="pp-button" style="display:block;text-align:center;text-decoration:none" href="@Url.Content(home)">Open workspace</a>
+    } else {
+      <div class="pp-status warning" role="status">Subscription expired or unavailable. Contact the administrator for renewal. Online provider renewal is not available yet.</div>
+      @if (current != null) { <p>Trial ended: @current.TrialEndDate.ToString("dd MMM yyyy") (UTC)</p> }
+    }
   </section>
 </main>
 
 <partial name="~/Views/Shared/_SharedPlansFooter_f50955d15e.cshtml" />
 
-@section Scripts {
-<script src="~/js/provider-plans.js"></script>
-<script src="~/js/demo-auth.js"></script>
-}

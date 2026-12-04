@@ -1,0 +1,14 @@
+@model List<HomeMindOrange1.Models.SubscriptionTransaction>
+@{ ViewData["Title"] = "CliQ Sandbox"; }
+<h2>CliQ Sandbox</h2>
+<p>Test payments only. No subscription is activated until settlement can be verified.</p>
+<p>@TempData["PaymentNotice"]</p>
+<form method="post" action="/subscription-checkout/start">
+ @Html.AntiForgeryToken()
+ <input type="hidden" name="key" value="@ViewBag.Key" />
+ <input type="hidden" name="kind" value="AI" />
+ <button type="submit">Start AI Premium test payment</button>
+</form>
+<table class="table"><thead><tr><th>Reference</th><th>JOD</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach(var item in Model){<tr><td>@item.Id</td><td>@item.Amount</td><td>@item.State</td><td>@if(item.MessageId != null){<form method="post" action="/subscription-checkout/status">@Html.AntiForgeryToken()<input type="hidden" name="key" value="@item.Id"/><button type="submit">Check status</button></form>}</td></tr>}
+</tbody></table>

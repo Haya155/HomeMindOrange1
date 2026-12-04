@@ -298,6 +298,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                 return RedirectToAction(nameof(Profile));
             }
 
+            await HttpContext.RequestServices.GetRequiredService<SignInManager<ApplicationUser>>().RefreshSignInAsync(user);
             TempData["PasswordSuccess"] = "Password changed successfully.";
 
             return RedirectToAction(nameof(Profile));

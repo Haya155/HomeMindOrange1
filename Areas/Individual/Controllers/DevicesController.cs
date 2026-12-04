@@ -36,7 +36,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                 .Include(d => d.Category).Include(d => d.Manufacturer)
                 .Include(d => d.ServiceRequests)
                 .Where(d => d.UserId == userId).OrderBy(d => d.Location).ThenBy(d => d.Name).ToListAsync();
-            var today = DateTime.UtcNow.Date;
+            var today = HomeMindOrange1.Services.JordanTime.Today;
             ViewBag.Total = all.Count;
             ViewBag.Active = all.Count(d => d.WarrantyEndDate >= today);
             ViewBag.Expired = all.Count(d => d.WarrantyEndDate < today);
@@ -188,7 +188,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
         {
             if (!await _context.Categories.AnyAsync(c => c.CategoryId == form.CategoryId)) ModelState.AddModelError(nameof(form.CategoryId), "Choose a valid category.");
             if (!await _context.Manufacturers.AnyAsync(m => m.ManufacturerId == form.ManufacturerId)) ModelState.AddModelError(nameof(form.ManufacturerId), "Choose a valid manufacturer.");
-            if (form.PurchaseDate > DateTime.UtcNow.Date) ModelState.AddModelError(nameof(form.PurchaseDate), "Purchase date cannot be in the future.");
+            if (form.PurchaseDate > HomeMindOrange1.Services.JordanTime.Today) ModelState.AddModelError(nameof(form.PurchaseDate), "Purchase date cannot be in the future.");
             if (form.PurchaseDate.HasValue && form.WarrantyEndDate.HasValue && form.WarrantyEndDate < form.PurchaseDate)
                 ModelState.AddModelError(nameof(form.WarrantyEndDate), "Warranty expiry must be after purchase date.");
             ValidateUpload(form.DeviceImage, false, nameof(form.DeviceImage));

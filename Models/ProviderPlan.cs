@@ -1,4 +1,4 @@
-﻿
+
 namespace HomeMindOrange1.Models;
 
 public class ProviderPlan
@@ -13,7 +13,7 @@ public class ProviderPlan
 
     public string Currency { get; set; } = "JOD";
 
-    public int TrialDays { get; set; } = 30;
+    public int TrialDays { get; set; } = 15;
 
     public bool IsActive { get; set; } = true;
 

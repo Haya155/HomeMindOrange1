@@ -2,6 +2,15 @@
  const form = document.getElementById('chatForm'), input = document.getElementById('chatInput');
  const device = document.getElementById('chatDevice'), messages = document.getElementById('chatMessages');
  const send = form.querySelector('button[type="submit"]'), clear = document.getElementById('clearChat');
+ const featureSelect=document.getElementById('aiFeature'), photo=document.getElementById('aiImage'), panel=document.getElementById('aiImagePanel');
+ const photoButton=document.getElementById('aiPhotoButton'), preview=document.getElementById('aiPhotoPreview'), thumb=document.getElementById('aiPhotoThumb'), hint=document.getElementById('aiPhotoHint');
+ let previewUrl=null;
+ function clearPhoto(){photo.value='';preview.hidden=true;thumb.removeAttribute('src');if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;}
+ featureSelect.addEventListener('change',()=>{panel.hidden=featureSelect.value!=='ImageAnalysis';if(panel.hidden)clearPhoto();});
+ photoButton.addEventListener('click',()=>{if(send.disabled)return;featureSelect.value='ImageAnalysis';featureSelect.dispatchEvent(new Event('change'));photo.click();});
+ photo.addEventListener('change',()=>{const file=photo.files[0];if(!file){clearPhoto();return;}if(file.size>4*1024*1024||!['image/jpeg','image/png'].includes(file.type)){clearPhoto();hint.textContent='Choose a JPG or PNG image up to 4 MB.';return;}if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);thumb.src=previewUrl;document.getElementById('aiPhotoName').textContent=file.name;preview.hidden=false;});
+ document.getElementById('aiPhotoRemove').addEventListener('click',()=>{clearPhoto();featureSelect.value='BasicDiagnosis';featureSelect.dispatchEvent(new Event('change'));});
+ function readPhoto(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);});}
  const welcome = messages.innerHTML;
  let conversationId = null;
  function add(role, text) {
@@ -14,10 +23,10 @@
    bubble.append(name,p); row.append(avatar,bubble); messages.append(row); messages.scrollTop = messages.scrollHeight;
    return {p,bubble};
  }
- function reset() { conversationId = null; messages.innerHTML = welcome; input.value = ''; }
+ function reset() { conversationId = null; messages.innerHTML = welcome; input.value = ''; clearPhoto(); featureSelect.value='BasicDiagnosis'; featureSelect.dispatchEvent(new Event('change')); }
  function busy(value) { send.disabled=device.disabled=clear.disabled=value; }
- function serviceLink(bubble, deviceId) {
-   const a=document.createElement('a');a.className='chat-service-action';a.textContent='Request a technician';a.href='/company-live-dispatch?deviceId='+deviceId+'&conversationId='+conversationId;a.target='_top';bubble.append(a);
+ function serviceLink(bubble, deviceId, label) {
+   const a=document.createElement('a');a.className='chat-service-action';a.textContent=label || 'Request a technician';a.href='/company-live-dispatch?deviceId='+deviceId+'&conversationId='+conversationId;a.target='_top';bubble.append(a);
  }
  async function restore(deviceId) {
    busy(true); reset();
@@ -27,7 +36,7 @@
      const result=await response.json();
      if(result.conversationId){conversationId=result.conversationId;device.value=String(result.deviceId);let last;
        for(const m of result.messages) last=add(m.sender==='User'?'user':'assistant',m.content);
-       if(result.offerService && last) serviceLink(last.bubble,result.deviceId);
+       if(result.offerService && last) serviceLink(last.bubble,result.deviceId, /Your warranty is active|الضمان ساري/.test(last.p.textContent) ? 'Request Authorized Service Center' : 'Request a technician');
      }
    } catch {add('assistant','Unable to restore your conversation. Reload to try again.');return;}
    finally {busy(false);}
@@ -42,16 +51,18 @@
  restore();
  document.querySelectorAll('#chatSuggestions button').forEach(b => b.addEventListener('click',()=>{input.value=b.textContent;input.focus();}));
  form.addEventListener('submit',async e => {
-   e.preventDefault(); const question=input.value.trim(); if (!question || send.disabled) return;
+   e.preventDefault(); const question=input.value.trim() || (photo.files[0] ? 'Analyze the visible problem in this photo.' : ''); if (!question || send.disabled) return;
    if (!device.value) { add('assistant','Please select your device first.'); return; }
+   const selectedFeature=featureSelect.value, file=photo.files[0];
+   if(selectedFeature==='ImageAnalysis' && (!file || file.size>4*1024*1024 || !['image/jpeg','image/png'].includes(file.type))){add('assistant','Choose a JPG or PNG image up to 4 MB.');return;}
    add('user',question); input.value=''; send.disabled=device.disabled=clear.disabled=true;
    const loading=add('assistant','HOMEmind AI is thinking...');
    try {
-     const response=await fetch('/company-ai-assistant/ask',{method:'POST',headers:{'Content-Type':'application/json','RequestVerificationToken':form.querySelector('input[name="__RequestVerificationToken"]').value},body:JSON.stringify({question,deviceId:Number(device.value),conversationId})});
-     if (!response.ok) throw Error(); const result=await response.json();
-     conversationId=result.conversationId; loading.p.textContent=result.answer;
-     if(result.offerService) serviceLink(loading.bubble,result.deviceId);
+     const response=await fetch('/company-ai-assistant/ask',{method:'POST',headers:{'Content-Type':'application/json','RequestVerificationToken':form.querySelector('input[name="__RequestVerificationToken"]').value},body:JSON.stringify({question,deviceId:Number(device.value),conversationId,feature:selectedFeature,image:selectedFeature==='ImageAnalysis'?await readPhoto(file):null})});
+     const result=await response.json(); if (!response.ok) {loading.p.textContent=result.answer || "Unable to send message."; input.value=question; return;}
+     conversationId=result.conversationId; loading.p.textContent=result.answer; clearPhoto(); if(selectedFeature==='ImageAnalysis'){featureSelect.value='BasicDiagnosis';featureSelect.dispatchEvent(new Event('change'));}
+     if(result.offerService) serviceLink(loading.bubble,result.deviceId,result.serviceLabel);
    } catch {loading.p.textContent='Unable to get a response. Check Ollama and try again.';input.value=question;}
-   finally {send.disabled=device.disabled=clear.disabled=false;messages.scrollTop=messages.scrollHeight;}
+   finally {send.disabled=device.disabled=clear.disabled=false;messages.scrollTop=messages.scrollHeight;window.dispatchEvent(new Event('hm-ai-usage-changed'));}
  });
 })();

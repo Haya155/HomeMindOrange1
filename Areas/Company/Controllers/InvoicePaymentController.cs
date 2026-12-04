@@ -1,4 +1,4 @@
-﻿using HomeMindOrange1.Data;
+using HomeMindOrange1.Data;
 using HomeMindOrange1.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,10 +9,10 @@ namespace HomeMindOrange1.Areas.Company.Controllers
 {
     [Area("Company")]
     [Authorize(Roles = "CompanyAdmin")]
-    public class InvoicePaymentController : Controller
+    public class InvoicePaymentController : CompanyControllerBase
     {
         private readonly ApplicationDbContext _context;
-        public InvoicePaymentController(ApplicationDbContext context) => _context = context;
+        public InvoicePaymentController(ApplicationDbContext context) : base(context) => _context = context;
 
         private IQueryable<ServiceInvoice> MyInvoices()
         {

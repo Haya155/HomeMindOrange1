@@ -27,7 +27,7 @@ namespace HomeMindOrange1.Areas.ServiceCenter.Controllers
                 .Where(t => t.ServiceCenterId == id && t.TechnicianType == "Authorized" && t.IsAvailable && t.IsApproved && !t.IsRejected).ToListAsync();
             var requests = await _context.ServiceRequests.Include(r => r.Device).ThenInclude(d => d.Category)
                 .Include(r => r.User).Include(r => r.Technician).Include(r => r.WarrantyClaim)
-                .Where(r => r.ServiceCenterId == id && r.WarrantyStatus == "UnderWarranty" && r.RequestStatus != "Completed" && r.RequestStatus != "Cancelled")
+                .Where(r => r.ServiceCenterId == id && r.WarrantyStatus == "UnderWarranty" && r.RequestStatus != "Completed" && r.RequestStatus != "Cancelled" && r.RequestStatus != "Escalated")
                 .OrderByDescending(r => r.CreatedAt).ToListAsync();
             return View(requests);
         }
@@ -38,13 +38,17 @@ namespace HomeMindOrange1.Areas.ServiceCenter.Controllers
         {
             var id = await CenterId();
             if (id == null) return NotFound();
-            var r = await _context.ServiceRequests.Include(x => x.Device).Include(x => x.WarrantyClaim)
+            var r = await _context.ServiceRequests.Include(x => x.Device).Include(x => x.WarrantyClaim).Include(x => x.Device)
                 .FirstOrDefaultAsync(x => x.ServiceRequestId == requestId && x.ServiceCenterId == id);
             if (r == null) return NotFound();
             var valid = verified && r.RequestStatus == "Pending" && r.WarrantyStatus == "UnderWarranty" &&
                 await _context.ServiceCenterBrands.AnyAsync(b => b.ServiceCenterId == id && b.ManufacturerId == r.Device.ManufacturerId) &&
                 await _context.Technicians.AnyAsync(t => t.TechnicianId == technicianId && t.ServiceCenterId == id && t.TechnicianType == "Authorized" && t.IsAvailable && t.IsApproved && !t.IsRejected && t.Categories.Any(c => c.CategoryId == r.Device.CategoryId));
             if (!valid) { TempData["Error"] = "Verify coverage and select an available technician with the matching specialization."; return RedirectToAction(nameof(Requests)); }
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            var changed = await _context.ServiceRequests.Where(x => x.ServiceRequestId == requestId && x.ServiceCenterId == id && x.RequestStatus == "Pending")
+                .ExecuteUpdateAsync(x => x.SetProperty(y => y.RequestStatus, "Assigned"));
+            if (changed == 0) return Conflict();
             r.TechnicianId = technicianId;
             r.RequestStatus = "Assigned";
             if (r.WarrantyClaim == null) r.WarrantyClaim = new WarrantyClaim { ServiceRequestId = r.ServiceRequestId };
@@ -52,8 +56,9 @@ namespace HomeMindOrange1.Areas.ServiceCenter.Controllers
             r.WarrantyClaim.Decision = "Covered";
             r.WarrantyClaim.DecidedAt = DateTime.UtcNow;
             _context.RequestStatusHistories.Add(new RequestStatusHistory { ServiceRequestId = requestId, Status = "Assigned", Notes = "Warranty coverage verified and technician assigned." });
-            _context.Notifications.Add(new Notification { UserId = r.UserId, Title = "Warranty request accepted", Message = "Your service center has assigned a technician." });
+            _context.Notifications.Add(new Notification { UserId = r.UserId, Title = "Warranty request accepted", Message = "Your service center has assigned a technician.", TargetUrl = r.Device.CompanyId.HasValue ? "/company-requests" : "/services-history" });
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             TempData["Success"] = "Technician assigned successfully.";
             return RedirectToAction(nameof(Requests));
         }
@@ -63,11 +68,15 @@ namespace HomeMindOrange1.Areas.ServiceCenter.Controllers
         {
             var id = await CenterId();
             if (id == null) return NotFound();
-            var r = await _context.ServiceRequests.Include(x => x.WarrantyClaim)
+            var r = await _context.ServiceRequests.Include(x => x.WarrantyClaim).Include(x => x.Device)
                 .FirstOrDefaultAsync(x => x.ServiceRequestId == requestId && x.ServiceCenterId == id && x.RequestStatus == "Pending" && x.WarrantyStatus == "UnderWarranty");
             if (r == null) return NotFound();
             if (string.IsNullOrWhiteSpace(reason) || reason.Length > 500)
             { TempData["Error"] = "Enter a rejection reason (up to 500 characters)."; return RedirectToAction(nameof(Requests)); }
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            var changed = await _context.ServiceRequests.Where(x => x.ServiceRequestId == requestId && x.ServiceCenterId == id && x.RequestStatus == "Pending")
+                .ExecuteUpdateAsync(x => x.SetProperty(y => y.RequestStatus, "Escalated"));
+            if (changed == 0) return Conflict();
             r.WarrantyClaim ??= new WarrantyClaim { ServiceRequestId = requestId };
             r.WarrantyClaim.Status = "Rejected";
             r.WarrantyClaim.Decision = "NotCovered";
@@ -75,8 +84,9 @@ namespace HomeMindOrange1.Areas.ServiceCenter.Controllers
             r.WarrantyClaim.DecidedAt = DateTime.UtcNow;
             r.RequestStatus = "Escalated";
             _context.RequestStatusHistories.Add(new RequestStatusHistory { ServiceRequestId = requestId, Status = "Escalated", Notes = reason.Trim() });
-            _context.Notifications.Add(new Notification { UserId = r.UserId, Title = "Warranty coverage rejected", Message = reason.Trim(), TargetUrl = "/services-history" });
+            _context.Notifications.Add(new Notification { UserId = r.UserId, Title = "Warranty coverage rejected", Message = reason.Trim(), TargetUrl = $"{(r.Device.CompanyId.HasValue ? "/company-live-dispatch" : "/live-dispatch")}?deviceId={r.DeviceId}&rejectedRequestId={requestId}" });
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             TempData["Success"] = "Warranty decision sent to customer.";
             return RedirectToAction(nameof(Requests));
         }

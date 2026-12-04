@@ -1,4 +1,4 @@
-﻿using HomeMindOrange1.Data;
+using HomeMindOrange1.Data;
 using HomeMindOrange1.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +21,6 @@ public class SubscriptionController : TechnicianControllerBase
             .Where(s => s.Technician != null && s.Technician.UserId == userId)
             .OrderByDescending(s => s.StartDate).ToListAsync();
         ViewBag.Plan = await _db.ProviderPlans.FirstOrDefaultAsync(p => p.ProviderType == "Technician" && p.IsActive);
-        return View(subscriptions);
+        return LocalRedirect("/provider-plans");
     }
 }

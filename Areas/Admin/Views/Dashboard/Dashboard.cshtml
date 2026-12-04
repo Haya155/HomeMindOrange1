@@ -1,3 +1,4 @@
+@model IEnumerable<HomeMindOrange1.Models.ServiceRequest>
 @{
     ViewData["Title"] = "Dashboard | HOMEmind";
 }
@@ -15,6 +16,7 @@
 <link rel="stylesheet" href="~/css/ai-floating-assistant.css">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
+<link href="~/css/admin-dashboard-polish.css" rel="stylesheet" asp-append-version="true"/>
 }
 
 <div class="dashboard-layout">
@@ -35,13 +37,11 @@
 <a class="nav-link" href="~/admin-subscriptions"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i><span>Subscriptions</span></a>
 <p class="nav-group">People</p>
 <a class="nav-link" href="~/admin-users"><i aria-hidden="true" class="bi bi-people"></i><span>Users</span></a>
-<a class="nav-link" href="~/admin-companies"><i aria-hidden="true" class="bi bi-buildings"></i><span>Companies</span></a>
-<a class="nav-link" href="~/admin-technicians"><i aria-hidden="true" class="bi bi-person-vcard"></i><span>Technicians</span><span class="nav-count">3</span></a>
+<a class="nav-link" href="~/admin-technicians"><i aria-hidden="true" class="bi bi-person-vcard"></i><span>Technicians</span><span class="nav-count">@ViewBag.PendingTechnicians</span></a>
 <a class="nav-link" href="~/admin-agents"><i aria-hidden="true" class="bi bi-patch-check"></i><span>Agents</span></a>
 <p class="nav-group">Platform</p>
 <a class="nav-link" href="~/admin-categories"><i aria-hidden="true" class="bi bi-tags"></i><span>Categories</span></a>
 <a class="nav-link" href="~/admin-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
-<a class="nav-link" href="~/admin-settings"><i aria-hidden="true" class="bi bi-gear"></i><span>Settings</span></a>
 <p class="nav-group">Account</p>
 <a class="nav-link" href="~/admin-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
 </nav>
@@ -64,23 +64,37 @@
 </div>
 </header>
 <div class="page-stack">
-<section class="stats-grid"><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-people"></i></span><span class="stat-caption">Users</span></div><p class="stat-value" data-count="248">248</p><p class="stat-label">Registered users</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-person-vcard"></i></span><span class="stat-caption">Technicians</span></div><p class="stat-value" data-count="36">36</p><p class="stat-label">Approved technicians</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i aria-hidden="true" class="bi bi-buildings"></i></span><span class="stat-caption">Companies</span></div><p class="stat-value" data-count="12">12</p><p class="stat-label">Company accounts</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-tools"></i></span><span class="stat-caption">Services</span></div><p class="stat-value" data-count="142">142</p><p class="stat-label">Services this month</p></article></section>
-<section class="stats-grid"></section>
+<section class="stats-grid"><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-people"></i></span><span class="stat-caption">Users</span></div><p class="stat-value" data-count="@ViewBag.Users">@ViewBag.Users</p><p class="stat-label">Registered users</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-person-vcard"></i></span><span class="stat-caption">Technicians</span></div><p class="stat-value" data-count="@ViewBag.Technicians">@ViewBag.Technicians</p><p class="stat-label">Approved independent technicians</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i aria-hidden="true" class="bi bi-buildings"></i></span><span class="stat-caption">Companies</span></div><p class="stat-value" data-count="@ViewBag.Companies">@ViewBag.Companies</p><p class="stat-label">Company accounts</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-tools"></i></span><span class="stat-caption">Services</span></div><p class="stat-value" data-count="@ViewBag.Services">@ViewBag.Services</p><p class="stat-label">Services this month</p></article></section>
+
+<section class="stats-grid hm-admin-extra"><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i class="bi bi-patch-check" aria-hidden="true"></i></span><span class="stat-caption">Agents</span></div><p class="stat-value">@ViewBag.ApprovedCenters</p><p class="stat-label">Approved service centers</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i class="bi bi-credit-card" aria-hidden="true"></i></span><span class="stat-caption">Subscriptions</span></div><p class="stat-value">@ViewBag.ActiveSubscriptions</p><p class="stat-label">Active or trial subscriptions</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i class="bi bi-wallet2" aria-hidden="true"></i></span><span class="stat-caption">Provider revenue</span></div><p class="stat-value">@ViewBag.SubscriptionRevenue</p><p class="stat-label">Paid subscriptions this month · JOD</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i class="bi bi-receipt" aria-hidden="true"></i></span><span class="stat-caption">Service payments</span></div><p class="stat-value">@ViewBag.ServicePayments</p><p class="stat-label">Tracked payments, not platform revenue · JOD</p></article></section>
+
 <article class="panel">
 <div class="panel-header"><div><p class="panel-eyebrow">TODAY</p><h2>Needs your attention</h2></div></div>
 <div class="table-wrap"><table class="data-table"><thead><tr><th>Item</th><th>Details</th><th>Action</th></tr></thead><tbody>
-<tr><td>3 technician applications</td><td>Waiting for approval</td><td><a class="btn-outline-custom" href="~/admin-technicians">Review</a></td></tr>
+<tr><td>@ViewBag.PendingTechnicians technician applications</td><td>Waiting for approval</td><td><a class="btn-outline-custom" href="~/admin-technicians">Review</a></td></tr>
 
 
 
-<tr><td>1 company account</td><td>Waiting for activation</td><td><a class="btn-outline-custom" href="~/admin-companies">Review</a></td></tr>
+<tr><td>@ViewBag.PendingCenters center applications</td><td>Waiting for approval</td><td><a class="btn-outline-custom" href="~/admin-agents">Review</a></td></tr>
+<tr><td>@ViewBag.PendingRequests service requests</td><td>Pending requests</td><td><a class="btn-outline-custom" href="~/admin-requests">Review</a></td></tr>
 </tbody></table></div>
 </article>
 <div class="two-col">
 
 <article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">ACTIVITY</p><h2>Recent activity</h2></div></div>
-<ul class="timeline"><li>Hala Mansour completed #SR-1042<small>Paid by CliQ, 45.00 JOD. 2 hours ago</small></li><li>Omar Nasser rated his completed service<small>Customer feedback received. 5 hours ago</small></li><li>Yazan Haddad applied as a technician<small>Electrical, Amman. Yesterday</small></li><li>Aqaba Hotel Group registered<small>Company account created. Yesterday</small></li></ul>
+<div class="panel-header"><div><p class="panel-eyebrow">ACTIVITY</p><h2>Recent service requests</h2></div></div>
+<ul class="timeline">
+@if (!Model.Any())
+{
+    <li>No service requests yet.</li>
+}
+@foreach (var request in Model)
+{
+    <li>@(request.User?.FullName ?? "Unknown user") — @request.ProblemTitle (HM-@request.ServiceRequestId)
+        <small>@request.RequestStatus · @request.CreatedAt.ToString("dd MMM yyyy")</small>
+    </li>
+}
+</ul>
 </article>
 </div>
 </div>
@@ -90,6 +104,6 @@
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
 }

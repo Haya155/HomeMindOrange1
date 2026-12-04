@@ -10,7 +10,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link href="~/css/ai-assistant.css" rel="stylesheet" />
-    <link href="~/css/ai-chat.css" rel="stylesheet" />
+    <link href="~/css/ai-photo-upload.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/ai-chat-polish.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/ai-chat.css" rel="stylesheet" />
     <link href="~/css/user-detail-popups.css" rel="stylesheet" />
     <link href="~/css/animations.css" rel="stylesheet" />
     <link href="~/css/app-shell.css" rel="stylesheet" />
@@ -149,6 +151,13 @@
             <button id="clearChat" class="clear-chat" type="button"><i class="bi bi-arrow-counterclockwise"></i> New chat</button>
         </section>
         <section class="chat-card" aria-label="AI assistant conversation">
+  <div id="aiSubscriptionStatus" data-url="@Url.Content("~/company-ai-assistant/subscription")" class="hm-ai-plan" aria-live="polite">
+    <div class="hm-ai-plan-top"><strong data-plan>Loading AI plan...</strong><span data-access></span></div>
+    <div class="hm-ai-quota"><span>Daily messages</span><strong data-ai-count>Loading...</strong></div>
+    <progress aria-label="Daily AI messages remaining" max="1"></progress>
+    <div data-expiry></div><div data-notice role="status"></div>
+    <a href="@Url.Content("~/ai-plans")" target="_top" class="hm-ai-upgrade">View AI plans / Upgrade</a>
+  </div>
             <div class="chat-device-row">
                 <label for="chatDevice">Device</label><select id="chatDevice" aria-label="Choose your device">
                 <option value="">Choose your device</option>
@@ -162,7 +171,7 @@
             <div class="chat-message assistant"><div class="chat-avatar"><span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span></div><div class="chat-bubble"><strong>HOMEmind AI</strong><p>Hi! Tell me what is happening with your device. We’ll work through it together, one question at a time.</p></div></div>
         </div>
         <div class="chat-suggestions" id="chatSuggestions"><button type="button">My AC is not cooling</button><button type="button">My washing machine is noisy</button><button type="button">There is water leaking</button></div>
-        <form id="chatForm" class="chat-composer">@Html.AntiForgeryToken()<textarea id="chatInput" rows="2" maxlength="1200" placeholder="Write your message..." aria-label="Your message" required></textarea><button type="submit" aria-label="Send message"><i class="bi bi-send-fill"></i></button></form>
+        <div class="hm-ai-feature"><label for="aiFeature">AI feature</label> <select id="aiFeature" class="form-select" autocomplete="off"><option value="GeneralQuestions">General questions</option><option value="MaintenanceAdvice">Maintenance advice</option><option value="BasicDiagnosis" selected>Basic diagnosis</option><option value="AdvancedDiagnosis">Advanced diagnosis (Premium)</option><option value="DeviceSpecificDiagnosis">Model-specific diagnosis (Premium)</option><option value="MaintenanceHistoryAnalysis">Maintenance history (Premium)</option><option value="RepairOrReplace">Repair or replace (Premium)</option><option value="ImageAnalysis">Image analysis (Premium)</option></select></div><div class="hm-ai-input-area"><div class="hm-photo-tools"><button type="button" id="aiPhotoButton" class="hm-photo-button" disabled><i class="bi bi-image" aria-hidden="true"></i><span>Upload a photo</span><i id="aiPhotoLock" class="bi bi-lock" hidden></i></button><small id="aiPhotoHint" aria-live="polite">Checking image access...</small><div id="aiImagePanel" hidden><label for="aiImage" class="visually-hidden">Fault photo</label><input id="aiImage" type="file" accept="image/jpeg,image/png" class="visually-hidden" tabindex="-1" /><div id="aiPhotoPreview" class="hm-photo-preview" hidden><img id="aiPhotoThumb" alt="Selected fault photo"/><span id="aiPhotoName"></span><button type="button" id="aiPhotoRemove" aria-label="Remove photo"><i class="bi bi-x-lg"></i></button></div></div></div><form id="chatForm" class="chat-composer">@Html.AntiForgeryToken()<textarea id="chatInput" rows="2" maxlength="1200" placeholder="Write your message..." aria-label="Your message" required></textarea><button type="submit" aria-label="Send message"><i class="bi bi-send-fill"></i></button></form></div>
         <p class="chat-hint"><i class="bi bi-shield-check"></i> I can suggest safe first checks. A technician confirms the actual fault.</p>
     </section>
 </main>
@@ -189,14 +198,15 @@
         <a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
 
         <a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
-        <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
+        <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></button></form></div>
     </div>
 </div>
 </div>
 
 @section Scripts {
     <script src="~/js/animations.js"></script>
-    <script src="~/js/ai-company-chat.js"></script>
+    <script src="~/js/ai-company-chat.js" asp-append-version="true"></script>
+<script src="~/js/ai-subscription-status.js" asp-append-version="true"></script>
     <script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
     <script src="~/js/ai-floating-assistant.js"></script>
 }

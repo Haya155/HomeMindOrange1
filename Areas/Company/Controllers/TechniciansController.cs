@@ -8,11 +8,11 @@ namespace HomeMindOrange1.Areas.Company.Controllers
 {
     [Area("Company")]
     [Authorize(Roles = "CompanyAdmin")]
-    public class TechniciansController : Controller
+    public class TechniciansController : CompanyControllerBase
     {
         private readonly ApplicationDbContext _db;
 
-        public TechniciansController(ApplicationDbContext db)
+        public TechniciansController(ApplicationDbContext db) : base(db)
         {
             _db = db;
         }

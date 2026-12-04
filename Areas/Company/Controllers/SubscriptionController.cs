@@ -8,10 +8,10 @@ namespace HomeMindOrange1.Areas.Company.Controllers;
 
 [Area("Company")]
 [Authorize(Roles = "CompanyAdmin")]
-public class SubscriptionController : Controller
+public class SubscriptionController : CompanyControllerBase
 {
     private readonly ApplicationDbContext _db;
-    public SubscriptionController(ApplicationDbContext db) => _db = db;
+    public SubscriptionController(ApplicationDbContext db) : base(db) => _db = db;
 
     [HttpGet("company-subscription")]
     public async Task<IActionResult> Subscription()

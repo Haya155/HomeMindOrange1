@@ -11,10 +11,10 @@ namespace HomeMindOrange1.Areas.Company.Controllers;
 
 [Area("Company")]
 [Authorize(Roles = "CompanyAdmin")]
-public class EquipmentController : Controller
+public class EquipmentController : CompanyControllerBase
 {
     private readonly ApplicationDbContext _db;
-    public EquipmentController(ApplicationDbContext db) { _db = db; }
+    public EquipmentController(ApplicationDbContext db) : base(db) { _db = db; }
 
     private Task<int?> GetCompanyId()
     {
@@ -56,6 +56,7 @@ public class EquipmentController : Controller
         if (form.CompanyLocationId.HasValue && location == null) ModelState.AddModelError(nameof(form.CompanyLocationId), "Choose a valid company location.");
         if (form.CategoryId.HasValue && !await _db.Categories.AnyAsync(c => c.CategoryId == form.CategoryId)) ModelState.AddModelError(nameof(form.CategoryId), "Choose a valid category.");
         if (form.ManufacturerId.HasValue && !await _db.Manufacturers.AnyAsync(m => m.ManufacturerId == form.ManufacturerId)) ModelState.AddModelError(nameof(form.ManufacturerId), "Choose a valid manufacturer.");
+        if (form.PurchaseDate.HasValue && form.PurchaseDate.Value.Date > HomeMindOrange1.Services.JordanTime.Today) ModelState.AddModelError(nameof(form.PurchaseDate), "Purchase date cannot be in the future.");
         if (form.PurchaseDate.HasValue && form.WarrantyEndDate.HasValue && form.WarrantyEndDate < form.PurchaseDate) ModelState.AddModelError(nameof(form.WarrantyEndDate), "Warranty end cannot be before purchase date.");
         if (!ModelState.IsValid || location == null)
         {

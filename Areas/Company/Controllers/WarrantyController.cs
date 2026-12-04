@@ -8,10 +8,10 @@ namespace HomeMindOrange1.Areas.Company.Controllers;
 
 [Area("Company")]
 [Authorize(Roles = "CompanyAdmin")]
-public class WarrantyController : Controller
+public class WarrantyController : CompanyControllerBase
 {
     private readonly ApplicationDbContext _db;
-    public WarrantyController(ApplicationDbContext db) { _db = db; }
+    public WarrantyController(ApplicationDbContext db) : base(db) { _db = db; }
 
     [HttpGet("company-warranty")]
     public async Task<IActionResult> Warranty()

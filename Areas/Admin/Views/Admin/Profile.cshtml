@@ -1,3 +1,5 @@
+@model HomeMindOrange1.Models.ApplicationUser
+@{ var initial = string.IsNullOrWhiteSpace(Model.FullName) ? "A" : Model.FullName.Substring(0, 1).ToUpper(); }
 @{
     ViewData["Title"] = "Admin Profile | HOMEmind";
 }
@@ -35,13 +37,12 @@
 <a class="nav-link" href="~/admin-subscriptions"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i><span>Subscriptions</span></a>
 <p class="nav-group">People</p>
 <a class="nav-link" href="~/admin-users"><i aria-hidden="true" class="bi bi-people"></i><span>Users</span></a>
-<a class="nav-link" href="~/admin-companies"><i aria-hidden="true" class="bi bi-buildings"></i><span>Companies</span></a>
-<a class="nav-link" href="~/admin-technicians"><i aria-hidden="true" class="bi bi-person-vcard"></i><span>Technicians</span><span class="nav-count">3</span></a>
+
+<a class="nav-link" href="~/admin-technicians"><i aria-hidden="true" class="bi bi-person-vcard"></i><span>Technicians</span></a>
 <a class="nav-link" href="~/admin-agents"><i aria-hidden="true" class="bi bi-patch-check"></i><span>Agents</span></a>
 <p class="nav-group">Platform</p>
 <a class="nav-link" href="~/admin-categories"><i aria-hidden="true" class="bi bi-tags"></i><span>Categories</span></a>
 <a class="nav-link" href="~/admin-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
-<a class="nav-link" href="~/admin-settings"><i aria-hidden="true" class="bi bi-gear"></i><span>Settings</span></a>
 <p class="nav-group">Account</p>
 <a aria-current="page" class="nav-link active" href="~/admin-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
 </nav>
@@ -51,64 +52,35 @@
 <header class="topbar">
 <div class="topbar-title"><p class="eyebrow">ADMIN WORKSPACE</p><h1>My Profile</h1></div>
 <div class="topbar-actions">
-<a class="profile-chip" href="~/admin-profile"><span class="avatar">A</span>
-<span class="profile-copy"><strong>HOMEmind Admin</strong><small>Administrator</small></span></a>
+<a class="profile-chip" href="~/admin-profile"><span class="avatar">@initial</span>
+<span class="profile-copy"><strong>@Model.FullName</strong><small>Administrator</small></span></a>
 </div>
 </header>
 <div class="page-stack">
-<section class="stats-grid">
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-people"></i></span><span class="stat-caption">Users</span></div><p class="stat-value" data-count="248">248</p><p class="stat-label">Registered users</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-person-vcard"></i></span><span class="stat-caption">Technicians</span></div><p class="stat-value" data-count="36">36</p><p class="stat-label">Approved technicians</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-buildings"></i></span><span class="stat-caption">Companies</span></div><p class="stat-value" data-count="12">12</p><p class="stat-label">Company accounts</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i aria-hidden="true" class="bi bi-tools"></i></span><span class="stat-caption">Services</span></div><p class="stat-value" data-count="142">142</p><p class="stat-label">Services this month</p></article>
-</section>
-<div class="profile-layout">
-<aside class="profile-side">
-<article class="panel profile-identity">
-<span aria-hidden="true" class="profile-avatar-lg">HA</span>
-<h2>HOMEmind Admin</h2>
-<p class="profile-role">Administrator</p>
-<span class="badge badge-paid verified-pill"><i aria-hidden="true" class="bi bi-patch-check-fill"></i> Full access</span>
-<ul class="profile-meta">
-<li><i aria-hidden="true" class="bi bi-envelope"></i> admin@@homemind.com</li>
-<li><i aria-hidden="true" class="bi bi-geo-alt"></i> Amman, Jordan</li>
-<li><i aria-hidden="true" class="bi bi-circle-fill status-dot"></i> Signed in now</li>
-</ul>
-</article>
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">PERMISSIONS</p><h2>What I manage</h2></div></div>
-<ul class="chip-list">
-<li>Users</li><li>Technicians</li><li>Companies</li><li>Service requests</li><li>Payment records</li><li></li><li>Settings</li><li>Categories</li><li>Reports</li>
-</ul>
-</article>
-</aside>
-<div class="profile-main">
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">ACCOUNT</p><h2>Admin details</h2></div></div>
-<form action="~/admin-profile" class="form-grid" method="get">
-<div><label for="adminName">Full name</label><input autocomplete="name" id="adminName" name="adminName" required="" type="text" value="HOMEmind Admin"/></div>
-<div><label for="adminEmail">Email</label><input autocomplete="email" id="adminEmail" name="adminEmail" required="" type="email" value="admin@@homemind.com"/></div>
-<div><label for="adminPhone">Phone</label><input autocomplete="tel" id="adminPhone" name="adminPhone" required="" type="tel" value="06 555 0100"/></div>
-<div><label for="adminRole">Role</label><input id="adminRole" name="adminRole" readonly="" type="text" value="Administrator"/></div>
-<div><label for="adminCity">City</label><input id="adminCity" name="adminCity" required="" type="text" value="Amman"/></div>
-<div><label for="adminLang">Language</label><select id="adminLang" name="adminLang"><option selected="">English</option><option>العربية</option></select></div>
-<div class="full"><button class="btn-primary-custom" type="submit">Save Changes</button></div>
-</form>
-</article>
-<article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">SECURITY</p><h2>Password</h2></div></div>
-<p class="profile-note">To change your password, request a reset link to your email.</p>
-<a class="btn-outline-custom" href="~/forgot-password">Reset password</a>
-</article>
-</div>
-</div>
-</div>
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+<div class="profile-layout"><aside class="profile-side"><article class="panel profile-identity">
+@if (!string.IsNullOrWhiteSpace(Model.ProfilePicturePath)) { <img class="profile-avatar-lg" src="@Url.Content(Model.ProfilePicturePath)" alt="Profile photo" /> }
+else { <span class="profile-avatar-lg">@initial</span> }
+<h2>@Model.FullName</h2><p class="profile-role">Administrator</p><p>@Model.Email</p></article></aside>
+<div class="profile-main"><article class="panel"><div class="panel-header"><h2>Account details</h2></div>
+<form method="post" action="~/admin-profile/save" class="form-grid">@Html.AntiForgeryToken()
+<div><label for="fullName">Full name</label><input id="fullName" name="fullName" value="@Model.FullName" required maxlength="150" /></div>
+<div><label>Email</label><input value="@Model.Email" readonly /></div>
+<div><label for="phone">Phone</label><input id="phone" name="phone" value="@Model.PhoneNumber" maxlength="30" /></div>
+<div><label for="city">City</label><input id="city" name="city" value="@Model.City" maxlength="100" /></div>
+<div class="full"><button class="btn-primary-custom" type="submit">Save changes</button></div></form></article>
+<article class="panel"><div class="panel-header"><h2>Change password</h2></div><form method="post" action="~/admin-profile/password" class="form-grid">@Html.AntiForgeryToken()
+<div class="full"><label for="currentPassword">Current password</label><input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required /></div>
+<div><label for="newPassword">New password</label><input id="newPassword" name="newPassword" type="password" autocomplete="new-password" required /></div>
+<div><label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required /></div>
+<div class="full"><button class="btn-primary-custom" type="submit">Change password</button></div></form></article></div></div></div>
 <partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
 </main>
 </div>
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+<script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
 }

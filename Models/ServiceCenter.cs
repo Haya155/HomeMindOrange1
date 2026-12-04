@@ -1,8 +1,10 @@
-﻿
+
 namespace HomeMindOrange1.Models;
 
 public class ServiceCenter
 {
+    public bool IsApproved { get; set; }
+    public bool IsRejected { get; set; }
     public int ServiceCenterId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Address { get; set; }

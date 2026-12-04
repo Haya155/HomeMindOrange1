@@ -9,12 +9,12 @@ namespace HomeMindOrange1.Areas.Company.Controllers
 {
     [Area("Company")]
     [Authorize(Roles = "CompanyAdmin")]
-    public class ProfileController : Controller
+    public class ProfileController : CompanyControllerBase
     {
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _environment;
 
-        public ProfileController(ApplicationDbContext context, IWebHostEnvironment environment)
+        public ProfileController(ApplicationDbContext context, IWebHostEnvironment environment) : base(context)
         {
             _context = context;
             _environment = environment;

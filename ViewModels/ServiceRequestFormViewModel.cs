@@ -8,6 +8,8 @@ public class ServiceRequestFormViewModel
     [Required] public string ServiceType { get; set; } = "Repair";
     [Required, StringLength(2000)] public string Problem { get; set; } = "";
     [Required, StringLength(250)] public string Location { get; set; } = "";
+    [Range(-90d, 90d)] public double? Latitude { get; set; }
+    [Range(-180d, 180d)] public double? Longitude { get; set; }
     [Required] public DateTime? PreferredDate { get; set; }
     [Required] public string PreferredTime { get; set; } = "";
     public int? RejectedRequestId { get; set; }

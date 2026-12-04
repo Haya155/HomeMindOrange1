@@ -1,3 +1,4 @@
+@model List<HomeMindOrange1.ViewModels.AdminAgentViewModel>
 @{
     ViewData["Title"] = "Agents | HOMEmind";
 }
@@ -36,13 +37,11 @@
 <a class="nav-link" href="~/admin-subscriptions"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i><span>Subscriptions</span></a>
 <p class="nav-group">People</p>
 <a class="nav-link" href="~/admin-users"><i aria-hidden="true" class="bi bi-people"></i><span>Users</span></a>
-<a class="nav-link" href="~/admin-companies"><i aria-hidden="true" class="bi bi-buildings"></i><span>Companies</span></a>
-<a class="nav-link" href="~/admin-technicians"><i aria-hidden="true" class="bi bi-person-vcard"></i><span>Technicians</span><span class="nav-count">3</span></a>
+<a class="nav-link" href="~/admin-technicians"><i aria-hidden="true" class="bi bi-person-vcard"></i><span>Technicians</span></a>
 <a aria-current="page" class="nav-link active" href="~/admin-agents"><i aria-hidden="true" class="bi bi-patch-check"></i><span>Agents</span></a>
 <p class="nav-group">Platform</p>
 <a class="nav-link" href="~/admin-categories"><i aria-hidden="true" class="bi bi-tags"></i><span>Categories</span></a>
 <a class="nav-link" href="~/admin-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
-<a class="nav-link" href="~/admin-settings"><i aria-hidden="true" class="bi bi-gear"></i><span>Settings</span></a>
 <p class="nav-group">Account</p>
 <a class="nav-link" href="~/admin-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
 </nav>
@@ -58,17 +57,39 @@
 </div>
 </header>
 <div class="page-stack">
-<section class="stats-grid"><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-patch-check"></i></span><span class="stat-caption">Agents</span></div><p class="stat-value" data-count="3">3</p><p class="stat-label">Approved agents</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-hourglass-split"></i></span><span class="stat-caption">Pending</span></div><p class="stat-value" data-count="1">1</p><p class="stat-label">Waiting for approval</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-people"></i></span><span class="stat-caption">Staff</span></div><p class="stat-value" data-count="10">10</p><p class="stat-label">Agent technicians</p></article><article class="stat-card"><div class="stat-top"><span class="stat-icon icon-purple"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i></span><span class="stat-caption">Plan</span></div><p class="stat-value" data-count="30">30</p><p class="stat-label">JOD / month per agent</p></article></section>
-<article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">PENDING</p><h2>Agent applications</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Agent</th><th>Brand</th><th>Area</th><th>Documents</th><th>Action</th></tr></thead><tbody><tr><td><strong>Whirlpool Irbid Service</strong></td><td>Whirlpool</td><td>Irbid</td><td><a class="btn-outline-custom" href="~/admin-technician-details">Review documents</a></td><td><a class="btn-primary-custom" href="~/admin-agents" data-toast="Agent approved. They can start the 30-day free trial.">Approve</a> <a class="btn-outline-custom" href="~/admin-agents" data-toast="Application declined.">Decline</a></td></tr></tbody></table></div></article>
-<article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">ACTIVE</p><h2>Approved agents</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Agent</th><th>Brand</th><th>Area</th><th>Staff</th><th>Subscription</th><th>Status</th><th>Action</th></tr></thead><tbody><tr><td><strong>LG Amman Service</strong></td><td>LG</td><td>Amman</td><td>3</td><td><span class="badge badge-new">Free trial · 24 days left</span></td><td><span class="badge badge-paid">Approved</span></td><td><button class="btn-outline-custom" type="button" data-set-badge="Suspended|badge badge-urgent" data-toast="Account suspended." data-disable>Suspend</button></td></tr><tr><td><strong>Samsung Jordan Service</strong></td><td>Samsung</td><td>Amman</td><td>5</td><td><span class="badge badge-paid">Active · renews Nov 28</span></td><td><span class="badge badge-paid">Approved</span></td><td><button class="btn-outline-custom" type="button" data-set-badge="Suspended|badge badge-urgent" data-toast="Account suspended." data-disable>Suspend</button></td></tr><tr><td><strong>Carrier Zarqa Agent</strong></td><td>Carrier</td><td>Zarqa</td><td>2</td><td><span class="badge badge-urgent">Expired · payment due</span></td><td><span class="badge badge-paid">Approved</span></td><td><button class="btn-outline-custom" type="button" data-set-badge="Suspended|badge badge-urgent" data-toast="Account suspended." data-disable>Suspend</button></td></tr></tbody></table></div></article>
-</div>
+<article class="panel">
+<div class="panel-header"><div><p class="panel-eyebrow">SERVICE CENTERS</p><h2>Registered agents</h2></div></div>
+<form method="get" action="@Url.Content("~/admin-agents")" class="d-flex gap-2 mb-3">
+<input class="form-control" name="search" value="@ViewBag.Search" placeholder="Search by name or email" />
+<button class="btn-outline-custom" type="submit">Search</button>
+</form>
+<p>Total centers: @ViewBag.TotalCenters | Staff: @ViewBag.TotalStaff | Monthly plan: @ViewBag.PlanPrice</p>
+<div class="table-wrap"><table class="data-table"><thead><tr><th>Agent</th><th>Email</th><th>Brands</th><th>Staff</th><th>Subscription</th><th>Action</th></tr></thead><tbody>
+@foreach (var row in Model)
+{
+    var center = row.Center;
+    var dialogId = "agent-" + center.ServiceCenterId;
+    <tr><td>@center.Name</td><td>@center.User.Email</td><td>@string.Join(", ", center.Brands.Select(b => b.Manufacturer.Name))</td><td>@center.Technicians.Count</td><td>@row.SubscriptionStatus</td><td><button type="button" class="btn-outline-custom" onclick="document.getElementById('@dialogId').showModal()">View Details</button>
+    <dialog id="@dialogId" style="border:1px solid #dce6ec;border-radius:16px;padding:24px;width: min(540px, 90vw);max-height:85vh;color:#123B5D;">
+    <h2>@center.Name</h2><p>Authorized Service Center</p><hr />
+    <p><strong>Account:</strong> @center.User.FullName</p><p><strong>Email:</strong> @center.User.Email</p><p><strong>Phone:</strong> @center.PhoneNumber</p><p><strong>Address:</strong> @center.Address</p>
+    <h5>Brands</h5>
+    @foreach (var brand in center.Brands) { <p>@brand.Manufacturer.Name</p> }
+    <h5>Staff</h5><p>@center.Technicians.Count technicians</p>
+    <h5>Subscription</h5><p>@row.SubscriptionStatus</p>
+    @if (row.Subscription != null) { <p>Plan: @row.Subscription.Plan.Name</p><p>Monthly price: @row.Subscription.Plan.MonthlyPrice @row.Subscription.Plan.Currency</p><p>Trial ends: @row.Subscription.TrialEndDate.ToString("dd MMM yyyy")</p> }
+    <form method="dialog"><button class="btn-outline-custom">Close</button></form>
+    </dialog></td></tr>
+}
+@if (Model.Count == 0) { <tr><td colspan="6">No service centers found.</td></tr> }
+</tbody></table></div></article></div>
 <partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
 </main>
 </div>
 
 @section Scripts {
 <script src="~/js/animations.js"></script>
-<script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
+
 <script src="~/js/ai-floating-assistant.js"></script>
-<script src="~/js/demo-actions.js"></script>
+
 }

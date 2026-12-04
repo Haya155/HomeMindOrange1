@@ -1,3 +1,4 @@
+using HomeMindOrange1.Services;
 
 using HomeMindOrange1.Models;
 using HomeMindOrange1.Data;
@@ -35,8 +36,8 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             var now = DateTime.UtcNow;
             ViewBag.LiveTechnicians = await _context.Technicians.AsNoTracking()
                 .Include(t => t.User).Include(t => t.Categories)
-                .Where(t => t.TechnicianType == "Independent" && t.IsAvailable && t.IsApproved && !t.IsRejected
-                    && _context.ProviderSubscriptions.Any(s => s.TechnicianId == t.TechnicianId && s.IsActive &&
+                .Where(t => t.TechnicianType == "Independent" && t.IsAvailable && t.IsApproved && !t.IsRejected && t.User != null && (!t.User.LockoutEnabled || t.User.LockoutEnd == null || t.User.LockoutEnd <= now)
+                    && _context.ProviderSubscriptions.Any(s => s.TechnicianId == t.TechnicianId && s.IsActive && s.Plan.IsActive &&
                         (s.TrialEndDate >= now || (s.PaidUntil.HasValue && s.PaidUntil.Value >= now))))
                 .ToListAsync();
             ViewBag.TechnicianRatings = await _context.Reviews.AsNoTracking()
@@ -46,7 +47,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                 .ToDictionaryAsync(g => g.Id, g => g.Rating);
             ViewBag.LiveCenters = await _context.ServiceCenters.AsNoTracking()
                 .Include(c => c.Brands)
-                .Where(c => _context.ProviderSubscriptions.Any(s => s.ServiceCenterId == c.ServiceCenterId && s.IsActive &&
+                .Where(c => c.IsApproved && !c.IsRejected && (!c.User.LockoutEnabled || c.User.LockoutEnd == null || c.User.LockoutEnd <= now) && _context.ProviderSubscriptions.Any(s => s.ServiceCenterId == c.ServiceCenterId && s.IsActive && s.Plan.IsActive &&
                     (s.TrialEndDate >= now || (s.PaidUntil.HasValue && s.PaidUntil.Value >= now))))
                 .ToListAsync();
         }
@@ -60,7 +61,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             var userId = _userManager.GetUserId(User);
             if (rejectedRequestId.HasValue)
             {
-                var rejected = await _context.ServiceRequests.AsNoTracking().FirstOrDefaultAsync(r => r.ServiceRequestId == rejectedRequestId && r.UserId == userId && r.WarrantyClaim != null && r.WarrantyClaim.Status == "Rejected");
+                var rejected = await _context.ServiceRequests.AsNoTracking().FirstOrDefaultAsync(r => r.ServiceRequestId == rejectedRequestId && r.UserId == userId && r.RequestStatus == "Escalated" && r.WarrantyClaim != null && r.WarrantyClaim.Status == "Rejected");
                 if (rejected == null) return NotFound();
                 form.RejectedRequestId = rejected.ServiceRequestId;
                 form.DeviceId = rejected.DeviceId;
@@ -93,17 +94,20 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             if (device == null) ModelState.AddModelError("DeviceId", "Choose one of your devices.");
             if (form.ServiceType != "Repair" && form.ServiceType != "Maintenance")
                 ModelState.AddModelError("ServiceType", "Choose a valid service type.");
-            if (form.PreferredDate == null || form.PreferredDate.Value.Date < DateTime.UtcNow.Date)
+            if (form.PreferredDate == null || form.PreferredDate.Value.Date < JordanTime.Today)
                 ModelState.AddModelError("PreferredDate", "Choose today or a future date.");
             var times = new[] { "10:00 AM – 12:00 PM", "12:00 PM – 02:00 PM", "02:00 PM – 04:00 PM", "04:00 PM – 06:00 PM", "06:00 PM – 08:00 PM" };
-            if (!times.Contains(form.PreferredTime)) ModelState.AddModelError("PreferredTime", "Choose a valid time.");
+            var slotIndex = Array.IndexOf(times, form.PreferredTime);
+            if (slotIndex < 0) ModelState.AddModelError("PreferredTime", "Choose a valid time.");
+            else if (form.PreferredDate.HasValue && JordanTime.SlotEnded(form.PreferredDate.Value, slotIndex))
+                ModelState.AddModelError("PreferredTime", "This time slot has already ended.");
             if (form.ServicePhoto != null && (form.ServicePhoto.Length > 5 * 1024 * 1024 ||
                 !new[] { ".jpg", ".jpeg", ".png", ".webp" }.Contains(Path.GetExtension(form.ServicePhoto.FileName).ToLowerInvariant())))
                 ModelState.AddModelError("ServicePhoto", "Upload a JPG, PNG or WebP image up to 5 MB.");
-            bool underWarranty = device != null && device.WarrantyEndDate.HasValue && device.WarrantyEndDate.Value.Date >= DateTime.UtcNow.Date;
+            bool underWarranty = device != null && device.WarrantyEndDate.HasValue && device.WarrantyEndDate.Value.Date >= JordanTime.Today;
             if (form.RejectedRequestId.HasValue)
             {
-                var rejected = await _context.ServiceRequests.AsNoTracking().FirstOrDefaultAsync(r => r.ServiceRequestId == form.RejectedRequestId && r.UserId == userId && r.WarrantyClaim != null && r.WarrantyClaim.Status == "Rejected");
+                var rejected = await _context.ServiceRequests.AsNoTracking().FirstOrDefaultAsync(r => r.ServiceRequestId == form.RejectedRequestId && r.UserId == userId && r.RequestStatus == "Escalated" && r.WarrantyClaim != null && r.WarrantyClaim.Status == "Rejected");
                 if (rejected == null || rejected.DeviceId != form.DeviceId) return BadRequest("Invalid rejected warranty request.");
                 ViewBag.RejectedDeviceId = rejected.DeviceId;
                 underWarranty = false;
@@ -112,22 +116,36 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             if (device != null && underWarranty)
             {
                 bool validCenter = form.ServiceCenterId.HasValue && await _context.ServiceCenters.AnyAsync(c =>
-                    c.ServiceCenterId == form.ServiceCenterId && c.Brands.Any(b => b.ManufacturerId == device.ManufacturerId) &&
-                    _context.ProviderSubscriptions.Any(s => s.ServiceCenterId == c.ServiceCenterId && s.IsActive &&
+                    c.IsApproved && !c.IsRejected && (!c.User.LockoutEnabled || c.User.LockoutEnd == null || c.User.LockoutEnd <= now) && c.ServiceCenterId == form.ServiceCenterId && c.Brands.Any(b => b.ManufacturerId == device.ManufacturerId) &&
+                    _context.ProviderSubscriptions.Any(s => s.ServiceCenterId == c.ServiceCenterId && s.IsActive && s.Plan.IsActive &&
                         (s.TrialEndDate >= now || (s.PaidUntil.HasValue && s.PaidUntil.Value >= now))));
                 if (!validCenter) ModelState.AddModelError("ServiceCenterId", "Choose an authorized service center for this brand.");
             }
             else if (device != null)
             {
                 bool validTechnician = form.TechnicianId.HasValue && await _context.Technicians.AnyAsync(t =>
-                    t.TechnicianId == form.TechnicianId && t.TechnicianType == "Independent" && t.IsAvailable && t.IsApproved && !t.IsRejected &&
+                    t.TechnicianId == form.TechnicianId && t.TechnicianType == "Independent" && t.IsAvailable && t.IsApproved && !t.IsRejected && t.User != null && (!t.User.LockoutEnabled || t.User.LockoutEnd == null || t.User.LockoutEnd <= now) &&
                     t.Categories.Any(c => c.CategoryId == device.CategoryId) &&
-                    _context.ProviderSubscriptions.Any(s => s.TechnicianId == t.TechnicianId && s.IsActive &&
+                    _context.ProviderSubscriptions.Any(s => s.TechnicianId == t.TechnicianId && s.IsActive && s.Plan.IsActive &&
                         (s.TrialEndDate >= now || (s.PaidUntil.HasValue && s.PaidUntil.Value >= now))));
                 if (!validTechnician) ModelState.AddModelError("TechnicianId", "Choose an available technician for this category.");
             }
+            if (form.Latitude.HasValue != form.Longitude.HasValue)
+                ModelState.AddModelError("Location", "Choose a complete map location or enter an address only.");
             if (!ModelState.IsValid)
             {
+                await LoadLiveDispatchLists();
+                return View(form);
+            }
+            // Serialize creation for the same device, including simultaneous submissions.
+            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT DeviceId FROM dbo.Devices WITH (UPDLOCK, HOLDLOCK) WHERE DeviceId = {form.DeviceId}");
+            if (await _context.ServiceRequests.AnyAsync(r => r.DeviceId == form.DeviceId &&
+                (r.RequestStatus == "Pending" || r.RequestStatus == "Assigned" ||
+                 r.RequestStatus == "InProgress" || r.RequestStatus == "WaitingApproval")))
+            {
+                await transaction.RollbackAsync();
+                ModelState.AddModelError("DeviceId", "This device already has an active service request.");
                 await LoadLiveDispatchLists();
                 return View(form);
             }
@@ -164,10 +182,12 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                 ProblemDescription = form.Problem.Trim(),
                 ServiceType = form.ServiceType,
                 ServiceLocation = form.Location.Trim(),
+                Latitude = form.Latitude,
+                Longitude = form.Longitude,
                 PreferredDate = form.PreferredDate,
                 PreferredTime = form.PreferredTime,
                 ProblemPhotoPath = photoPath,
-                WarrantyStatus = underWarranty ? "UnderWarranty" : form.RejectedRequestId.HasValue ? "Rejected" : "Expired",
+                WarrantyStatus = underWarranty ? "UnderWarranty" : "Expired",
                 RequestStatus = "Pending",
                 TechnicianId = underWarranty ? null : form.TechnicianId,
                 ServiceCenterId = underWarranty ? form.ServiceCenterId : null,
@@ -176,6 +196,10 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             try
             {
                 _context.ServiceRequests.Add(request);
+                _context.RequestStatusHistories.Add(new RequestStatusHistory
+                {
+                    ServiceRequest = request, Status = "Pending", Notes = "Service request created."
+                });
                 var notificationUserId = await _context.Technicians.Where(t => t.TechnicianId == request.TechnicianId).Select(t => t.UserId).FirstOrDefaultAsync();
                 if (request.ServiceCenterId.HasValue)
                     notificationUserId = await _context.ServiceCenters.Where(c => c.ServiceCenterId == request.ServiceCenterId).Select(c => c.UserId).FirstOrDefaultAsync();
@@ -186,11 +210,12 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                         UserId = notificationUserId,
                         Title = "New service request",
                         Message = "A customer sent you a new service request.",
-                        TargetUrl = request.ServiceCenterId.HasValue ? "/agent-requests" : "/technician-requests",
+                        TargetUrl = request.ServiceCenterId.HasValue ? "/service-center-requests" : "/technician-requests",
                         CreatedAt = DateTime.UtcNow
                     });
                 }
                 await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
             }
             catch
             {

@@ -1,0 +1,7 @@
+#serviceRequestForm [hidden]{display:none!important}
+.location-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.location-actions button{background:#fff;color:#176b69;border:1px solid #9bcfca;border-radius:8px;padding:9px 12px;font:inherit;font-weight:600;cursor:pointer}
+.location-actions button:hover{background:#e8f6f3}
+#serviceMap{height:260px;border:1px solid #d8e6ea;border-radius:12px;z-index:0}
+#locationStatus{font-size:.82rem;color:#526c80;margin:8px 0}
+#sendServiceRequest:disabled{opacity:.45;cursor:not-allowed}

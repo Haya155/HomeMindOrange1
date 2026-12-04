@@ -8,10 +8,10 @@ namespace HomeMindOrange1.Areas.Company.Controllers;
 
 [Area("Company")]
 [Authorize(Roles = "CompanyAdmin")]
-public class ReportsController : Controller
+public class ReportsController : CompanyControllerBase
 {
     private readonly ApplicationDbContext _db;
-    public ReportsController(ApplicationDbContext db) { _db = db; }
+    public ReportsController(ApplicationDbContext db) : base(db) { _db = db; }
 
     [HttpGet("company-reports")]
     public async Task<IActionResult> Reports()

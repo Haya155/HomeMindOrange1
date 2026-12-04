@@ -1,4 +1,4 @@
-﻿using HomeMindOrange1.Data;
+using HomeMindOrange1.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
@@ -15,8 +15,7 @@ public class ServiceCenterSubscriptionFilter : IAsyncActionFilter
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
         if (!context.RouteData.Values.TryGetValue("area", out var area) ||
-            !string.Equals(area?.ToString(), "ServiceCenter", StringComparison.OrdinalIgnoreCase) ||
-            context.Controller is Areas.ServiceCenter.Controllers.SubscriptionController)
+            !string.Equals(area?.ToString(), "ServiceCenter", StringComparison.OrdinalIgnoreCase))
         {
             await next();
             return;
@@ -30,6 +29,14 @@ public class ServiceCenterSubscriptionFilter : IAsyncActionFilter
         }
 
         var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+        var center = await _db.ServiceCenters.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == userId);
+        if (center == null || center.IsRejected) { context.Result = new ForbidResult(); return; }
+        if (!center.IsApproved)
+        {
+            if (context.Controller is Areas.ServiceCenter.Controllers.ProfileController or Areas.ServiceCenter.Controllers.SubscriptionController || context.ActionDescriptor.RouteValues.TryGetValue("action", out var action) && action == "PendingApproval") { await next(); return; }
+            context.Result = new RedirectResult("/service-center-pending"); return;
+        }
+        if (context.Controller is Areas.ServiceCenter.Controllers.SubscriptionController) { await next(); return; }
         var now = DateTime.UtcNow;
         var active = userId != null && await _db.ProviderSubscriptions.AnyAsync(s =>
             s.ServiceCenter != null && s.ServiceCenter.UserId == userId &&

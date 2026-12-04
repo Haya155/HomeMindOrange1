@@ -77,6 +77,14 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
                 Notes = "Technician sent a service estimate.",
                 ChangedAt = DateTime.UtcNow
             });
+            _context.Notifications.Add(new Notification
+            {
+                UserId = request.UserId,
+                Title = "New service estimate",
+                Message = "Review the estimate for HM-" + id + ".",
+                TargetUrl = (await _context.Devices.AnyAsync(d => d.DeviceId == request.DeviceId && d.CompanyId != null)
+                    ? "/company-estimate-approval" : "/estimate-approval") + "?id=" + id
+            });
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
             TempData["Success"] = "Estimate sent successfully.";

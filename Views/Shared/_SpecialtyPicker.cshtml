@@ -1,0 +1,20 @@
+@model IEnumerable<int>
+@inject HomeMindOrange1.Data.ApplicationDbContext Db
+@{
+    var selected = Model.ToHashSet();
+    var categories = Db.Categories.OrderBy(c => c.Name).ToList();
+}
+<link rel="stylesheet" href="~/css/specialty-picker.css" />
+<div class="hm-specialty">
+    <details>
+        <summary aria-label="Choose specialties"><span class="hm-chips">Choose specialties</span><span aria-hidden="true">▾</span></summary>
+        <div class="hm-specialty-menu">
+            <input class="hm-specialty-search" type="search" placeholder="Search specialties" aria-label="Search specialties" />
+            @foreach (var category in categories)
+            {
+                <label class="hm-specialty-option"><input type="checkbox" name="categoryIds" value="@category.CategoryId" checked="@selected.Contains(category.CategoryId)" /><span>@category.Name</span></label>
+            }
+        </div>
+    </details>
+</div>
+<script src="~/js/specialty-picker.js" defer></script>
