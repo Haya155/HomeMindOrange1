@@ -129,6 +129,38 @@
     font-size: 13px;
 }
 
+.rr-decision {
+    margin: 16px 0 18px;
+    padding: 16px 18px;
+    border: 1px solid #BFE6DE;
+    border-radius: 12px;
+    background: #EAF8F5;
+    color: #176B61;
+}
+
+.rr-decision.replace {
+    border-color: #F3D49B;
+    background: #FFF8E8;
+    color: #925A0B;
+}
+
+.rr-decision.equal {
+    border-color: #D5E2EA;
+    background: #F4F8FA;
+    color: #334155;
+}
+
+.rr-decision strong {
+    display: block;
+    font-size: 20px;
+}
+
+.rr-decision p {
+    margin: 5px 0 0;
+    color: inherit;
+    font-size: 13px;
+}
+
     .rr-note p {
         margin: 5px 0 0;
     }
@@ -174,7 +206,19 @@
         grid-template-columns: 1fr;
     }
 
-    .rr-page {
+/* Keep this calculator page aligned with the shared user application shell. */
+body.app-page { margin: 0; background: var(--as-bg, #F4F8FB); }
+body.app-page .app-nav { margin: 0; border: 0; border-bottom: 1px solid var(--as-border, #E2E8F0); border-radius: 0; box-shadow: none; }
+body.app-page .app-logo, body.app-page .app-logo:hover { text-decoration: none; }
+body.app-page .app-logo-icon { border: 0; box-shadow: none; }
+
+/* Keep this calculator page aligned with the shared user application shell. */
+body.app-page { margin: 0; background: var(--as-bg, #F4F8FB); }
+body.app-page .app-nav { margin: 0; border: 0; border-bottom: 1px solid var(--as-border, #E2E8F0); border-radius: 0; box-shadow: none; }
+body.app-page .app-logo, body.app-page .app-logo:hover { text-decoration: none; }
+body.app-page .app-logo-icon { border: 0; box-shadow: none; }
+
+.rr-page {
         padding: 16px;
     }
 

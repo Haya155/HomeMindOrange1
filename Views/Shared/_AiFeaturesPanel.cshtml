@@ -1,0 +1,88 @@
+@model HomeMindOrange1.ViewModels.AiFeaturesPanelModel
+@{
+    var on = Model.Unlocked;
+    var insights = Model.Insights;
+    var lockedClass = on ? "" : " locked";
+    var noteParts = new List<string>();
+    if (on && insights.WarrantySoon > 0) { noteParts.Add($"{insights.WarrantySoon} warranty ending soon"); }
+    if (on && insights.MaintenanceDue > 0) { noteParts.Add($"{insights.MaintenanceDue} need maintenance"); }
+    if (on && insights.CostAlerts > 0) { noteParts.Add($"{insights.CostAlerts} costly to repair"); }
+}
+<section class="hm-features" aria-label="AI features">
+  <div class="hm-features-top">
+    <div class="hm-features-title"><strong>AI features</strong><span class="hm-tag @(on ? "ok" : "")">@(on ? "Premium active" : "Premium")</span></div>
+    <button type="button" class="hm-features-toggle" aria-expanded="false" aria-controls="hmFeaturesMore">What do they do?</button>
+  </div>
+  <div class="hm-chips">
+    <button type="button" class="hm-chip@(lockedClass)" data-open-details>
+      <i class="bi bi-shield-check" aria-hidden="true"></i>Warranty alerts
+      @if (on && insights.WarrantySoon > 0) { <b class="hm-count">@insights.WarrantySoon</b> } else if (!on) { <i class="bi bi-lock-fill hm-lock" aria-hidden="true"></i> }
+    </button>
+    <button type="button" class="hm-chip@(lockedClass)" data-open-details>
+      <i class="bi bi-wrench-adjustable" aria-hidden="true"></i>Maintenance reminders
+      @if (on && insights.MaintenanceDue > 0) { <b class="hm-count">@insights.MaintenanceDue</b> } else if (!on) { <i class="bi bi-lock-fill hm-lock" aria-hidden="true"></i> }
+    </button>
+    <a class="hm-chip@(lockedClass)" href="@(on ? "/management/repair-replace" : Model.PlansUrl)" target="_top">
+      <i class="bi bi-arrow-left-right" aria-hidden="true"></i>Repair or replace
+      @if (on && insights.CostAlerts > 0) { <b class="hm-count">@insights.CostAlerts</b> } else if (!on) { <i class="bi bi-lock-fill hm-lock" aria-hidden="true"></i> }
+    </a>
+    <button type="button" class="hm-chip@(lockedClass)" data-feature="AdvancedDiagnosis" data-locked="@(on ? "0" : "1")" data-plans="@Model.PlansUrl">
+      <i class="bi bi-activity" aria-hidden="true"></i>Advanced diagnosis
+      @if (!on) { <i class="bi bi-lock-fill hm-lock" aria-hidden="true"></i> }
+    </button>
+    <button type="button" class="hm-chip@(lockedClass)" data-feature="ImageAnalysis" data-locked="@(on ? "0" : "1")" data-plans="@Model.PlansUrl">
+      <i class="bi bi-camera" aria-hidden="true"></i>Photo analysis
+      @if (!on) { <i class="bi bi-lock-fill hm-lock" aria-hidden="true"></i> }
+    </button>
+    <button type="button" class="hm-chip@(lockedClass)" data-feature="DeviceSpecificDiagnosis" data-locked="@(on ? "0" : "1")" data-plans="@Model.PlansUrl">
+      <i class="bi bi-cpu" aria-hidden="true"></i>Model-specific
+      @if (!on) { <i class="bi bi-lock-fill hm-lock" aria-hidden="true"></i> }
+    </button>
+  </div>
+  @if (noteParts.Count > 0)
+  {
+    <p class="hm-features-note"><i class="bi bi-bell" aria-hidden="true"></i> @string.Join(" · ", noteParts)</p>
+  }
+  else if (!on)
+  {
+    <p class="hm-features-note"><a href="@Model.PlansUrl" target="_top">Upgrade to Premium</a> to unlock automatic alerts and advanced diagnosis.</p>
+  }
+  <div class="hm-features-more" id="hmFeaturesMore" hidden>
+    <dl>
+      <dt>Warranty alerts</dt><dd>A notification when a warranty is 30, 10, 7 and 1 day from ending.</dd>
+      <dt>Maintenance reminders</dt><dd>A reminder when a device has gone 12 months without maintenance.</dd>
+      <dt>Repair or replace</dt><dd>Warns you when repairs cost over half the price, and recommends repairing or replacing.</dd>
+      <dt>Advanced diagnosis</dt><dd>Deeper step-by-step fault finding.</dd>
+      <dt>Photo analysis</dt><dd>Upload a photo of the problem and the AI explains what it sees.</dd>
+      <dt>Model-specific</dt><dd>Answers based on your device's exact brand and model.</dd>
+    </dl>
+    @if (on && insights.Rows.Count > 0)
+    {
+      <ul class="hm-attention" aria-label="Needs your attention">
+        @foreach (var row in insights.Rows.Take(4))
+        {
+          <li><span class="hm-dot @row.Kind"></span><span><strong>@row.Device</strong> · @row.Text</span><a href="@Url.Content("~" + row.Url)" target="_top">Open</a></li>
+        }
+      </ul>
+    }
+  </div>
+</section>
+<script>
+(function () {
+  var panel = document.querySelector('.hm-features');
+  var more = document.getElementById('hmFeaturesMore');
+  var toggle = panel.querySelector('.hm-features-toggle');
+  function setOpen(open) { more.hidden = !open; toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  toggle.addEventListener('click', function () { setOpen(more.hidden); });
+  panel.querySelectorAll('[data-open-details]').forEach(function (chip) { chip.addEventListener('click', function () { setOpen(true); }); });
+  panel.querySelectorAll('[data-feature]').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      if (chip.dataset.locked === '1') { window.top.location.href = chip.dataset.plans; return; }
+      var select = document.getElementById('aiFeature');
+      if (select) { select.value = chip.dataset.feature; select.dispatchEvent(new Event('change', { bubbles: true })); select.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      var box = document.querySelector('.chat-card textarea');
+      if (box) box.focus({ preventScroll: true });
+    });
+  });
+})();
+</script>

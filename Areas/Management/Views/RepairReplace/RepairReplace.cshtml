@@ -37,38 +37,44 @@
 <div class="dashboard-layout">
 <partial name="~/Views/Shared/_SharedAppNavbar_4633850658.cshtml" />
 <main class="main-content rr-page">
-<header class="rr-card rr-heading"><small>SMART DECISION SUPPORT</small><h1>Repair vs Replace Cost Calculator</h1><p>Compare estimated future costs in Jordanian dinars.</p></header>
+<header class="rr-card rr-heading"><small>MAKE THE RIGHT CHOICE</small><h1>Should you repair or replace this device?</h1><p>Enter a few costs and we will explain which option is likely to save you money.</p></header>
 @if (Model.Count == 0) { <div class="rr-card">No devices found. Add a device first.</div> }
 else {
 <form class="rr-card rr-picker" method="get" action="~/management/repair-replace">
 <label for="device">Choose device</label><select id="device" name="device">@foreach(var d in Model){<option value="@d.DeviceId" selected="@(d.DeviceId == selected?.DeviceId)">@d.Name · @d.ModelNumber</option>}</select><button>Load device</button>
 </form>
 <div class="rr-grid">
-<section class="rr-card"><h2>Equipment Parameters</h2><p>@(selected?.Name) · @(selected?.ModelNumber)</p>
+<section class="rr-card"><h2>About this device</h2><p>@(selected?.Name) · @(selected?.ModelNumber)</p>
 <div class="rr-fields rr-facts"><div>Current age<strong>@age</strong></div><div>Warranty<strong>@warranty</strong></div><div>Past invoiced repairs/services<strong>@Money(past)</strong></div><div>Completed services<strong>@ViewBag.ServiceCount</strong></div></div>
 <form method="get" action="~/management/repair-replace">
 <input type="hidden" name="device" value="@(selected?.DeviceId)" />
 <div class="rr-fields">
-<label>New unit cost (JOD)<input name="replacementCost" type="number" min="0.01" max="1000000000" step="0.01" required value="@Num(replacement)" /></label>
-<label>Quoted repair cost (JOD)<input name="repairCost" type="number" min="0" max="1000000000" step="0.01" required value="@Num(repair)" /></label>
-<label>Old unit annual maintenance (JOD)<input name="oldAnnual" type="number" min="0" max="1000000000" step="0.01" required value="@Num(oldAnnual)" /></label>
-<label>New unit annual maintenance (JOD)<input name="newAnnual" type="number" min="0" max="1000000000" step="0.01" required value="@Num(newAnnual)" /></label>
-<label class="rr-wide">Expected remaining lifespan after repair (years)<input name="lifespan" type="number" min="1" max="10" required value="@lifespan" /></label>
-</div><button class="rr-analyze">Analyze costs</button></form>
+<label>How much would a new device cost? (JOD)<input name="replacementCost" type="number" min="0.01" max="1000000000" step="0.01" required value="@Num(replacement)" /></label>
+<label>How much will the repair cost? (JOD)<input name="repairCost" type="number" min="0" max="1000000000" step="0.01" required value="@Num(repair)" /></label>
+<label>Annual maintenance after repair (JOD)<input name="oldAnnual" type="number" min="0" max="1000000000" step="0.01" required value="@Num(oldAnnual)" /></label>
+<label>Annual maintenance for a new device (JOD)<input name="newAnnual" type="number" min="0" max="1000000000" step="0.01" required value="@Num(newAnnual)" /></label>
+<label class="rr-wide">How many years should the repaired device last?<input name="lifespan" type="number" min="1" max="10" required value="@lifespan" /></label>
+</div><button class="rr-analyze">Show my recommendation</button></form>
 @if(ViewBag.Error != null){<p class="rr-note">@ViewBag.Error</p>}
 @if(warranty == "Active"){<p class="rr-note">Check warranty coverage before paying for repair.</p>}
 </section>
-<section class="rr-card"><h2>5-Year Projected Financial Comparison</h2><p>Estimated cumulative future costs · 50% repair-cost guide</p>
+<section class="rr-card"><h2>Your recommendation</h2><p>We compare the estimated total cost over the next five years.</p>
 @if(ready){
     var r = repair.Value; var n = replacement.Value; var life = lifespan.Value;
     var a = Enumerable.Range(0,6).Select(y => r + Math.Min(y,life)*oldAnnual.Value + (y >= life ? n + (y-life)*newAnnual.Value : 0m)).ToArray();
     var b = Enumerable.Range(0,6).Select(y => n + y*newAnnual.Value).ToArray();
+    var repairIsCheaper = a[5] < b[5];
+    var replaceIsCheaper = a[5] > b[5];
     var max = Math.Max(a.Max(),b.Max());
     string X(int i) => (76+i*100).ToString(CultureInfo.InvariantCulture);
     string Y(decimal cost) => (240-200*cost/max).ToString(CultureInfo.InvariantCulture);
     var ratio = r/n*100;
     var pa = string.Join(" ",a.Select((cost,i)=> X(i)+","+Y(cost)));
     var pb = string.Join(" ",b.Select((cost,i)=> X(i)+","+Y(cost)));
+    <div class="rr-decision @(repairIsCheaper ? "repair" : replaceIsCheaper ? "replace" : "equal")">
+        <strong>@(repairIsCheaper ? "Repair this device" : replaceIsCheaper ? "Replace this device" : "Both options cost about the same")</strong>
+        <p>@(repairIsCheaper ? "Repairing it is estimated to be cheaper over five years." : replaceIsCheaper ? "Replacing it is estimated to save you money over five years." : "The estimated five-year costs are nearly equal. Consider warranty, reliability, and convenience too.")</p>
+    </div>
     <div class="rr-legend"><span>● Repair first</span><span>● Replace now</span></div>
     <svg viewBox="0 0 620 280" role="img" aria-label="Five year cumulative cost comparison">
     @for(int i=0;i<=4;i++){var cost=max*i/4; <g><line x1="76" x2="576" y1="@Y(cost)" y2="@Y(cost)" stroke="#e1e8ed"/><text x="70" y="@Y(cost)" text-anchor="end" font-size="10">@cost.ToString("N0")</text></g>}

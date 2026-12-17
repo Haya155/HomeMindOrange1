@@ -29,7 +29,7 @@ public class OllamaService
         var result = await response.Content.ReadFromJsonAsync<JsonElement>();
         return CompleteAnswer(result);
     }
-    private const string Concise = " Respond in the user language. Keep the answer concise (around 150 words), prioritize safe checks and finish every sentence. Do not suggest opening electrical or refrigerant components. For warranty-covered devices recommend authorized service when needed.";
+    private const string Concise = " LANGUAGE RULE: Detect the language of the user's latest message. If it is Arabic, answer fully in Arabic using clear natural Arabic. If it is English, answer fully in English. Do not translate an Arabic question into English or an English question into Arabic. For mixed-language messages, use the language used for most of the message. Keep technical product names unchanged when helpful. Keep the answer concise (around 150 words), prioritize safe checks and finish every sentence. Do not suggest opening electrical or refrigerant components. For warranty-covered devices recommend authorized service when needed.";
     private static string CompleteAnswer(JsonElement result)
     {
         if (result.TryGetProperty("done_reason", out var reason) && reason.GetString() == "length")

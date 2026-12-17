@@ -3,11 +3,12 @@
 
     const providerRole = document.body.dataset.providerRole || '';
     const companyAuth = document.body.dataset.companyAuth === 'true';
-    const aiTarget = companyAuth ? '/company-ai-assistant' : providerRole ? '/provider-ai-assistant' : '/ai-assistant';
+    const inferredRole = inferRoleFromPath();
+    const aiTarget = companyAuth ? '/company-ai-assistant' : providerRole === 'admin' || inferredRole === 'admin' ? '/provider-ai-assistant' : providerRole ? '/provider-ai-assistant' : '/ai-assistant';
     const loginTarget = '/login';
     const individualAuth = document.body.dataset.individualAuth === 'true';
     const authenticated = individualAuth || !!providerRole || companyAuth;
-    const role = companyAuth ? 'company' : providerRole || (individualAuth ? 'individual' : (inferRoleFromPath() || 'individual'));
+    const role = companyAuth ? 'company' : providerRole || (individualAuth ? 'individual' : (inferredRole || 'individual'));
     const context = role === 'technician' ? 'technician'
         : role === 'service-center' ? 'service-center'
             : role === 'company' ? 'company'

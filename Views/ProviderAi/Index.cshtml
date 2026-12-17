@@ -3,8 +3,9 @@
     Layout = null;
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name" dir="@(System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
 <head>
+    <script src="~/js/hm-theme-init.js"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>HOMEmind AI</title>
@@ -12,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link href="~/css/ai-assistant.css" rel="stylesheet" />
     <link href="~/css/ai-chat.css" rel="stylesheet" />
+    <link href="~/css/theme.css" rel="stylesheet" />
     <style>
             * {
                 box-sizing: border-box
@@ -88,20 +90,39 @@
 
             .chat-composer {
                 padding: 10px 12px;
+                display: grid;
+                grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) 44px 44px;
+                align-items: end;
+                gap: 8px;
                 flex-shrink: 0
             }
 
                 .chat-composer textarea {
                     min-width: 0;
+                    width: 100%;
                     min-height: 48px;
+                    max-height: 120px;
                     font-size: 13px
                 }
+
+                .chat-composer select { width: 100%; min-width: 0; }
 
                 .chat-composer button {
                     width: 44px;
                     height: 44px;
                     flex: 0 0 44px
                 }
+
+            @@media (max-width: 520px) {
+                .chat-composer {
+                    grid-template-columns: minmax(0, 1fr) 44px 44px;
+                }
+
+                .chat-composer select {
+                    grid-column: 1 / -1;
+                    max-width: none !important;
+                }
+            }
 
             .chat-hint {
                 padding: 8px 12px 10px;
@@ -125,6 +146,8 @@
 <body>
     <main class="chat-main">
         <section class="chat-card" aria-label="AI assistant conversation">
+  @if ((ViewBag.RoleName as string) != "Admin")
+  {
   <div id="aiSubscriptionStatus" data-url="@Url.Content("~/provider-ai-assistant/subscription")" style="padding:10px 16px;border-bottom:1px solid #dce8e8;flex-shrink:0;font-size:12px;color:#123B5D;background:#f5faf9;" aria-live="polite">
     <strong data-plan>Loading AI plan...</strong>
     <div data-count></div>
@@ -132,6 +155,7 @@
     <div data-expiry></div><div data-notice role="status"></div>
     <a href="@Url.Content("~/ai-plans")" target="_top" style="display:inline-block;margin-top:6px;color:#176e65;font-weight:700;">View AI plans / Upgrade</a>
   </div>
+  }
             <div class="chat-device-row">
                 <form method="post" action="@Url.Content("~/provider-ai-assistant/new")">
                     @Html.AntiForgeryToken()
@@ -139,7 +163,7 @@
                 </form>
             </div>
             <div class="chat-messages" id="chatMessages" aria-live="polite">
-                <div class="chat-message assistant"><div class="chat-avatar"><span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span></div><div class="chat-bubble"><strong>HOMEmind AI</strong><p>Hi! Tell me about the appliance and the issue. I can help with diagnostics and maintenance reports.</p></div></div>
+                <div class="chat-message assistant"><div class="chat-avatar"><span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span></div><div class="chat-bubble"><strong>HOMEmind AI</strong><p>@((ViewBag.RoleName as string) == "Admin" ? "Hi! I can help analyze platform activity, requests, complaints, technicians, subscriptions, payments, and prepare reports." : "Hi! Tell me about the appliance and the issue. I can help with diagnostics and maintenance reports.")</p></div></div>
                 @if (Model != null)
                 {
                     foreach (var message in Model.Messages.Where(m => m.Sender == "User" || m.Sender == "AI").OrderBy(m => m.AIMessageId))
@@ -167,6 +191,12 @@
                 <p class="chat-error" role="alert">@error</p>
             }
             <p class="typing-dots" id="chatWaiting" role="status">HOMEmind AI is thinking...</p>
+            <div class="technician-ai-suggestions" aria-label="Technician shortcuts">
+                <button type="button" data-prompt="Help me diagnose this customer issue safely. Ask me the key questions one at a time and do not suggest hazardous steps.">Safe diagnosis</button>
+                <button type="button" data-prompt="Summarize the customer's request into a clear job brief with symptoms, device details, and questions I still need to ask.">Summarize customer request</button>
+                <button type="button" data-prompt="Help me write professional service notes for this job. Include fault found, checks performed, parts replaced, and final test result.">Write service notes</button>
+                <button type="button" data-prompt="Help me explain this repair estimate or final invoice clearly to the customer, including what was done and what is still uncertain.">Explain estimate/invoice</button>
+            </div>
             <form id="chatForm" class="chat-composer" method="post" enctype="multipart/form-data" action="@Url.Content("~/provider-ai-assistant/ask")">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="id" value="@Model?.AIConversationId" />
@@ -181,11 +211,27 @@
             feature.addEventListener('change',()=>{panel.hidden=feature.value!=='ImageAnalysis';photo.disabled=panel.hidden;photo.required=!panel.hidden;if(panel.hidden)photo.value='';});
             const messages = document.getElementById('chatMessages');
             messages.scrollTop = messages.scrollHeight;
-            document.getElementById('chatForm').addEventListener('submit', function () {
+            const chatForm = document.getElementById('chatForm'), chatInput = document.getElementById('chatInput'), submitButton = chatForm.querySelector('button[type="submit"]');
+            document.querySelectorAll('.technician-ai-suggestions button').forEach(button => button.addEventListener('click', () => { chatInput.value = button.dataset.prompt; chatInput.focus(); }));
+            const voiceButton = document.createElement('button'); voiceButton.type = 'button'; voiceButton.className = 'ai-voice-button'; voiceButton.setAttribute('aria-label', 'Speak your message'); voiceButton.title = 'Speak your message'; voiceButton.innerHTML = '<i class="bi bi-mic-fill"></i>'; submitButton.before(voiceButton);
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                const recognition = new SpeechRecognition(); recognition.lang = document.documentElement.lang || 'en-US'; recognition.interimResults = false; recognition.continuous = false;
+                recognition.onstart = () => voiceButton.classList.add('is-listening');
+                recognition.onend = () => voiceButton.classList.remove('is-listening');
+                recognition.onresult = e => { chatInput.value = e.results[0][0].transcript; chatInput.focus(); };
+                voiceButton.addEventListener('click', () => { try { recognition.start(); } catch {} });
+            } else { voiceButton.disabled = true; voiceButton.title = 'Voice input is not supported in this browser'; }
+            if (sessionStorage.getItem('hm-provider-speak') === '1') {
+                sessionStorage.removeItem('hm-provider-speak'); const replies = document.querySelectorAll('.chat-message.assistant .chat-bubble p'); const latest = replies[replies.length - 1]?.textContent?.trim();
+                if (latest && 'speechSynthesis' in window) { const utterance = new SpeechSynthesisUtterance(latest); utterance.lang = document.documentElement.lang || 'en-US'; speechSynthesis.speak(utterance); }
+            }
+            chatForm.addEventListener('submit', function () {
                 document.getElementById('chatWaiting').style.display = 'block';
-                this.querySelector('button').disabled = true;
+                sessionStorage.setItem('hm-provider-speak', '1'); this.querySelectorAll('button').forEach(button => button.disabled = true);
             });
     </script>
 <script src="~/js/ai-subscription-status.js" asp-append-version="true"></script>
+<script src="~/js/hm-language.js" asp-append-version="true"></script>
 </body>
 </html>

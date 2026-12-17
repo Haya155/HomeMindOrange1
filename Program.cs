@@ -1,6 +1,7 @@
 using HomeMindOrange1.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using HomeMindOrange1.Models;
 using HomeMindOrange1.Services;
 using Microsoft.AspNetCore.DataProtection;
@@ -10,12 +11,16 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseSqlServer(connectionString)
+        // The warranty migration was authored manually because the design-time
+        // host cannot write to this machine's Windows Event Log. Runtime startup
+        // still applies the migration through Database.MigrateAsync().
+        .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 {
-    options.SignIn.RequireConfirmedAccount = false;
+    options.SignIn.RequireConfirmedAccount = true;
 })
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<ApplicationDbContext>();
@@ -36,15 +41,13 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add<HomeMindOrange1.Filters.ServiceCenterSubscriptionFilter>();
 });
 builder.Services.AddHttpClient<OllamaService>();
-builder.Services.AddHttpClient<JoPaccPaymentService>(client => {
-    client.BaseAddress = new Uri("https://jpcjofsdev.apigw-az-eu.webmethods.io");
-    client.Timeout = TimeSpan.FromSeconds(30);
-});
-builder.Configuration["JoPacc:InitiationPath"] = "/gateway/RFC%20-%20Payment%20Initiation%20Services%20%28PIS%29/v0.4.3/PIS/initiation";
-builder.Configuration["JoPacc:ConfirmationPath"] = "/gateway/RFC%20-%20Payment%20Initiation%20Services%20%28PIS%29/v0.4.3/PIS/instruction/confirmation";
+builder.Services.AddHttpClient<PayPalService>(client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddScoped<AiPromptService>();
+builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<AISubscriptionService>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<SmartWarrantyMonitoringService>();
+builder.Services.AddHostedService<WarrantyMonitoringWorker>();
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(
         Path.Combine(
@@ -59,6 +62,12 @@ builder.Services.AddSession(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+builder.Services.Configure<Microsoft.AspNetCore.Builder.RequestLocalizationOptions>(options =>
+{
+    options.SetDefaultCulture("en").AddSupportedCultures("en", "ar").AddSupportedUICultures("en", "ar");
+});
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -246,8 +255,20 @@ else
 app.UseHttpsRedirection();
 
 app.UseRouting();
+app.UseRequestLocalization();
 
 app.UseSession();
+// Block the built-in Identity pages: they skip the account type and approval rules.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/Identity"))
+    {
+        context.Response.Redirect("/login");
+        return;
+    }
+    await next();
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 

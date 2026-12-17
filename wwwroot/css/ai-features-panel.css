@@ -1,0 +1,33 @@
+.hm-features{max-width:1100px;margin:0 auto 14px;padding:12px 16px;background:#fff;border:1px solid #dce8e8;border-radius:16px}
+.hm-features-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hm-features-title{display:flex;align-items:center;gap:10px;color:#123B5D}
+.hm-features-toggle{border:0;background:none;color:#176e65;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px 0}
+.hm-features-toggle[aria-expanded="true"]{color:#123B5D}
+.hm-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hm-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid #cfe3ea;background:#f7fafc;color:#123B5D;font:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.hm-chip i.bi:first-child{color:#1c7a6e;font-size:15px}
+.hm-chip:hover{border-color:#2A9D8F;background:#f2fbf9}
+.hm-chip.locked{background:#f3f6f8;border-style:dashed;color:#6b7c88}
+.hm-chip.locked i.bi:first-child{color:#8fa0ab}
+.hm-chip.locked:hover{border-color:#a85d00;background:#fff8ea}
+.hm-lock{font-size:11px;color:#a85d00}
+.hm-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#d97706;color:#fff;font-size:11px;display:inline-grid;place-items:center}
+.hm-features-note{margin:10px 0 0;font-size:13px;color:#456276}
+.hm-features-note a{color:#176e65;font-weight:700}
+.hm-features-note i{color:#d97706}
+.hm-features-more{margin-top:12px;padding-top:12px;border-top:1px solid #e3ebf0}
+.hm-features-more[hidden]{display:none}
+.hm-features-more dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:13px}
+.hm-features-more dt{font-weight:700;color:#123B5D}
+.hm-features-more dd{margin:0;color:#456276}
+.hm-tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#fff1d6;color:#a85d00;white-space:nowrap}
+.hm-tag.ok{background:#dff5f1;color:#1c7a6e}
+.hm-attention{list-style:none;margin:12px 0 0;padding:0}
+.hm-attention li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #e3ebf0;font-size:13px}
+.hm-attention li span:nth-child(2){flex:1}
+.hm-attention a{color:#176e65;font-weight:700;text-decoration:none}
+.hm-dot{width:10px;height:10px;border-radius:50%;background:#d97706;flex:none}
+.hm-dot.warranty{background:#2A9D8F}
+.hm-dot.cost{background:#b3261e}
+@media(max-width:560px){.hm-features-more dl{grid-template-columns:1fr}.hm-features-more dt{margin-top:6px}}
+html.hm-ai-embedded .hm-features{display:none}

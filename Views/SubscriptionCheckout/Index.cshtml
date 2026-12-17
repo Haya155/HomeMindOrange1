@@ -1,14 +1,40 @@
 @model List<HomeMindOrange1.Models.SubscriptionTransaction>
-@{ ViewData["Title"] = "CliQ Sandbox"; }
-<h2>CliQ Sandbox</h2>
-<p>Test payments only. No subscription is activated until settlement can be verified.</p>
-<p>@TempData["PaymentNotice"]</p>
-<form method="post" action="/subscription-checkout/start">
- @Html.AntiForgeryToken()
- <input type="hidden" name="key" value="@ViewBag.Key" />
- <input type="hidden" name="kind" value="AI" />
- <button type="submit">Start AI Premium test payment</button>
-</form>
-<table class="table"><thead><tr><th>Reference</th><th>JOD</th><th>Status</th><th></th></tr></thead><tbody>
-@foreach(var item in Model){<tr><td>@item.Id</td><td>@item.Amount</td><td>@item.State</td><td>@if(item.MessageId != null){<form method="post" action="/subscription-checkout/status">@Html.AntiForgeryToken()<input type="hidden" name="key" value="@item.Id"/><button type="submit">Check status</button></form>}</td></tr>}
-</tbody></table>
+@{
+    ViewData["Title"] = "Checkout";
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var usd = Math.Round((decimal)ViewBag.PlanPrice * (decimal)ViewBag.Rate, 2).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+}
+<style>
+.pay{max-width:560px;margin:56px auto;padding:0 20px;font-family:Inter,system-ui,sans-serif;color:#123B5D}
+.psum{padding:26px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#123B5D,#0b1f33 65%);box-shadow:0 24px 50px rgba(18,59,93,.3)}
+.psum small{opacity:.8}.psum .amt{font-size:34px;font-weight:800;margin:6px 0}
+.pbtn{width:100%;height:54px;margin-top:22px;border:0;border-radius:14px;background:#0070ba;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.pmsg{margin:16px 0;padding:12px 16px;border-radius:12px;background:#E6F6F2}.pmsg.err{background:#fde8e8;color:#b42318}
+.ptable{width:100%;margin-top:32px;border-collapse:collapse;font-size:14px}.ptable td,.ptable th{padding:10px 8px;border-bottom:1px solid #e3ebf0;text-align:start}
+</style>
+<main class="pay">
+ <div class="psum">
+  <small>@ViewBag.PlanName · @(ar ? "شهر واحد" : "1 month")</small>
+  <div class="amt">@usd USD</div>
+  <small>@ViewBag.PlanPrice.ToString("0.##") JOD · @(ar ? "PayPal لا يدعم الدينار، فيُحصَّل المبلغ بالدولار. وضع تجريبي." : "PayPal does not support JOD, so you are charged in USD. Sandbox mode.")</small>
+ </div>
+ @if (TempData["PaymentNotice"] is string note) { <div class="pmsg">@note</div> }
+ @if (ViewBag.PaidUntil is DateTime activeUntil && !(bool)ViewBag.CanPay) { <div class="pmsg">@(ar ? "اشتراكك فعّال حتى " : "Your subscription is active until ")@activeUntil.AddHours(3).ToString("dd MMM yyyy") @(ar ? "(بتوقيت الأردن). يمكنك التجديد قبل انتهائه بـ 7 أيام." : "(Jordan time). You can renew during its last 7 days.")</div> }
+ else if (!(bool)ViewBag.Configured) { <div class="pmsg err">@(ar ? "PayPal غير مُهيّأ بعد." : "PayPal is not configured yet.")</div> }
+ else {
+ <form method="post" action="/subscription-checkout/start" target="_top">
+  @Html.AntiForgeryToken()
+  <input type="hidden" name="key" value="@ViewBag.Key" /><input type="hidden" name="kind" value="@ViewBag.Kind" />
+  <button class="pbtn" type="submit">@(ar ? "ادفع عبر PayPal" : "Pay with PayPal")</button>
+ </form> }
+ <p class="pmsg">@(ar ? "لا توجد محفظة داخل HOMEmind. يتم الخصم من حسابك في PayPal لحظة إتمام الدفع، ورصيدك يظهر في حساب PayPal فقط. الجدول أدناه يبيّن أي عملية خُصم فيها مبلغ فعلًا." : "HOMEmind does not hold a wallet balance. PayPal charges you when you complete checkout, and your balance is only visible in your PayPal account. The table below shows which payments were actually charged.")</p>
+ <table class="ptable"><thead><tr><th>@(ar ? "التاريخ" : "Date")</th><th>JOD</th><th>USD</th><th>@(ar ? "الحالة" : "Status")</th><th>@(ar ? "المرجع" : "Reference")</th></tr></thead><tbody>
+ @foreach (var item in Model) {
+  var label = item.State switch {
+   "Completed" => ar ? "تم الخصم" : "Paid (charged)",
+   "Cancelled" => ar ? "أُلغيت (لم يُخصم)" : "Cancelled (not charged)",
+   "Failed" => ar ? "فشلت. راسل الدعم إذا خُصم مبلغ" : "Failed. Contact support if you were charged",
+   _ => ar ? "لم تكتمل (لم يُخصم)" : "Not completed (not charged)" };
+  <tr><td>@item.CreatedAt.AddHours(3).ToString("dd MMM yyyy HH:mm")</td><td>@item.Amount.ToString("0.##")</td><td>@Math.Round(item.Amount * (decimal)ViewBag.Rate, 2).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</td><td>@label @if (item.State == "Completed") { <text> · <a href="/subscription-checkout/receipt/@item.Id">@(ar ? "الإيصال" : "Receipt")</a></text> }</td><td>@(item.MessageId ?? item.Id.ToString("N")[..8])</td></tr> }
+ </tbody></table>
+</main>

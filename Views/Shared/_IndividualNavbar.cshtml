@@ -31,6 +31,7 @@
                     <a href="~/management/maintenance-history"><i class="bi bi-clock-history" aria-hidden="true"></i>Maintenance History</a>
                     <a href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i>Warranty Center</a>
                     <a href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Repair vs Replace</a>
+                    <partial name="~/Views/Shared/_HmPreferences.cshtml" />
                 </div>
             </div>
         </nav>
@@ -50,6 +51,7 @@
                     <a href="~/profile"><i class="bi bi-person" aria-hidden="true"></i>My Profile</a>
                     
                     <a href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i>Notifications</a>
+                    <partial name="~/Views/Shared/_HmPreferences.cshtml" />
                     <hr>
                     <form action="/Account/Logout" method="post" style="margin: 0;">
 @Html.AntiForgeryToken()

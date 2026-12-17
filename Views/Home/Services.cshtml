@@ -1,6 +1,7 @@
 @{
     ViewData["Title"] = "Services | HOMEmind";
     ViewData["BodyClass"] = "hm-services-page";
+    ViewData["PreferencesInNavbar"] = true;
 }
 
 @section Head {
@@ -28,7 +29,7 @@
           <a class="nav-link" href="~/home#how-it-works">How it works</a>
           <a class="nav-link" href="~/company-plans">For companies</a>
         </div>
-        <div class="hm-nav-actions"><a class="hm-login" href="~/login">Log in</a><a class="hm-button hm-button-primary" href="~/login?signup=true">Get started</a></div>
+        <div class="hm-nav-actions"><partial name="~/Views/Shared/_HmPreferences.cshtml" /><a class="hm-login" href="~/login">Log in</a><a class="hm-button hm-button-primary" href="~/login?signup=true">Get started</a></div>
       </div>
     </div>
   </nav>

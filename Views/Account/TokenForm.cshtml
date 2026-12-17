@@ -1,0 +1,11 @@
+<main class="container py-5 text-center">
+    <h1>Verify your email</h1>
+    <p>Click the button to confirm this email address.</p>
+    <form method="post" action="/account/confirm-email">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="userId" value="@ViewData["UserId"]" />
+        <input type="hidden" name="code" value="@ViewData["Code"]" />
+        <input type="hidden" name="confirm" value="true" />
+        <button class="btn btn-primary" type="submit">Verify email</button>
+    </form>
+</main>

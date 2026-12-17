@@ -12,7 +12,7 @@
     <link href="~/css/login.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/global-polish.css">
     <link href="~/css/theme.css" rel="stylesheet" />
-    <link href="~/css/auth-scenes.css" rel="stylesheet" />
+    <link href="~/css/auth-v2.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/logo.css" rel="stylesheet" />
 }
 
@@ -27,297 +27,203 @@
                 HOME<span>mind</span>
             </span>
         </a>
-        <div class="branding-content">
-            <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
-                <defs>
-                    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></symbol>
-                    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="currentColor" /><path d="M8.2 12l2.6 2.6 5-5.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
-                    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor" /></symbol>
-                    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm9 4.2v-1.4l-2.1-.7a7 7 0 0 0-.7-1.7l1-2-1-1-2 1a7 7 0 0 0-1.7-.7L14 3.1h-1.4l-.7 2.1a7 7 0 0 0-1.7.7l-2-1-1 1 1 2a7 7 0 0 0-.7 1.7l-2.1.7v1.4l2.1.7a7 7 0 0 0 .7 1.7l-1 2 1 1 2-1c.5.3 1.1.5 1.7.7l.7 2.1H14l.7-2.1a7 7 0 0 0 1.7-.7l2 1 1-1-1-2c.3-.5.5-1.1.7-1.7z" fill="currentColor" /></symbol>
-                    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L5 13.5h6L10 22l9-12.5h-6z" fill="currentColor" /></symbol>
-                    <symbol id="i-env" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="currentColor" /><path d="M4 7.5l8 6 8-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></symbol>
-                    <symbol id="i-ac" viewBox="0 0 40 40"><rect x="3" y="9" width="34" height="14" rx="4" fill="currentColor" /><path d="M9 28c2 3 2 5 0 8M20 28c2 3 2 5 0 8M31 28c2 3 2 5 0 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></symbol>
-                    <symbol id="i-fridge" viewBox="0 0 40 40"><rect x="9" y="3" width="22" height="34" rx="4" fill="currentColor" /><path d="M9 17h22" stroke="#fff" stroke-width="2" /><path d="M13 9v4M13 21v7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" /></symbol>
-                    <symbol id="i-washer" viewBox="0 0 40 40"><rect x="5" y="3" width="30" height="34" rx="5" fill="currentColor" /><circle cx="20" cy="23" r="9" fill="#fff" /><circle cx="20" cy="23" r="5.5" fill="currentColor" /><circle cx="11" cy="9" r="1.6" fill="#fff" /><circle cx="17" cy="9" r="1.6" fill="#fff" /></symbol>
-                    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 22zm7-6.5V11a7 7 0 0 0-5-6.7V3.5a2 2 0 0 0-4 0v.8A7 7 0 0 0 5 11v4.5l-2 2V19h18v-1.5z" fill="currentColor" /></symbol>
-                </defs>
-            </svg>
-            <div class="scene-stage" data-active="individual">
-                <section class="scene scene-individual is-active" data-scene="individual" aria-hidden="false">
-                    <p class="branding-label">FOR HOMEOWNERS</p><h1>Every device. <span>Always protected.</span></h1><div class="art-box">
-                    <div class="art art-individual">
-                        <div class="wc dev i-d1 a4"><svg class="ico " aria-hidden="true"><use href="#i-ac" /></svg><svg class="ring " viewBox="0 0 36 36" aria-hidden="true"><circle class="rbg" cx="18" cy="18" r="15" pathLength="100" /><circle class="rfg" cx="18" cy="18" r="15" pathLength="100" /></svg><b>Air conditioner</b><small>8 months</small></div><div class="wc dev i-d2 a8"><svg class="ico " aria-hidden="true"><use href="#i-fridge" /></svg><svg class="ring " viewBox="0 0 36 36" aria-hidden="true"><circle class="rbg" cx="18" cy="18" r="15" pathLength="100" /><circle class="rfg" cx="18" cy="18" r="15" pathLength="100" /></svg><b>Refrigerator</b><small>23 days</small></div><div class="wc dev i-d3 a12"><svg class="ico " aria-hidden="true"><use href="#i-washer" /></svg><svg class="ring " viewBox="0 0 36 36" aria-hidden="true"><circle class="rbg" cx="18" cy="18" r="15" pathLength="100" /><circle class="rfg" cx="18" cy="18" r="15" pathLength="100" /></svg><b>Washing machine</b><small>14 months</small></div>
-                        <div class="wc toast i-toast a22"><svg class="ico ic-teal" aria-hidden="true"><use href="#i-bell" /></svg><span>Warranty ends in 23 days</span></div>
-                        <div class="bub user i-user a36"><span class="type typeA">My fridge is not cooling</span></div>
-                        <div class="bub ai i-ai a52"><i class="dots"><b></b><b></b><b></b></i><span class="type typeB">Check the door seal first</span></div>
-                    </div>
+        <div class="branding-content auth-stage" data-mode="login">
+            <div class="stage-frame"><svg class="stage-svg stage-login" viewBox="0 0 800 560" role="img" aria-label="A broken AC is fixed with HOMEmind"><rect x="0" y="0" width="800" height="560" rx="28" fill="#EAF4F8" /><rect x="0" y="440" width="800" height="120" rx="0" fill="#d8c3a5" /><rect x="0" y="432" width="800" height="10" rx="0" fill="#fff" /><rect x="430" y="70" width="300" height="92" rx="22" fill="#fff" /><rect x="430" y="70" width="300" height="92" rx="22" fill="none" stroke="#123B5D" stroke-width="6" /><rect x="452" y="134" width="256" height="10" rx="5" fill="#123B5D" /><circle cx="470" cy="100" r="7" fill="#e5484d" /><g class="o" data-on="1,2,3,4"><path class="dr" d="M520 170q-10 18 0 22t0-22M600 170q-10 18 0 22t0-22" fill="#4aa8e0" /><path class="sp" d="M660 120l-16 24h20l-14 28" stroke="#f4b942" stroke-width="6" fill="none" /><rect x="640" y="22" width="60" height="40" rx="12" fill="#e5484d" /><text x="670" y="52" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">!</text></g><g class="o" data-on="5"><path class="wd" d="M470 170q20 40 0 80M550 170q20 50 0 100M630 170q20 40 0 80M700 170q20 50 0 90" stroke="#72D1C4" stroke-width="7" stroke-linecap="round" fill="none" /><circle cx="700" cy="70" r="26" fill="#2A9D8F" /><path d="M688 70l9 10 17-20" stroke="#fff" stroke-width="6" fill="none" /></g><g transform="translate(210 440)"><rect x="-26" y="-120" width="22" height="120" rx="10" fill="#123B5D" /><rect x="4" y="-120" width="22" height="120" rx="10" fill="#123B5D" /><rect x="-38" y="-215" width="76" height="110" rx="24" fill="#e8806a" /><circle cx="0" cy="-250" r="36" fill="#f0c19d" /><path d="M-38-252q4-40 40-38q36 0 36 38q-20-18-38-16t-38 16z" fill="#3a2418" /><g class="o" data-on="1,2"><path d="M-20-262l12 5M20-262l-12 5" stroke="#3a2418" stroke-width="4" /><path d="M-12-232q12-9 24 0" stroke="#3a2418" stroke-width="4" fill="none" /><path class="sw" d="M36-262q8 12 0 18q-8-6 0-18" fill="#6cc4f0" /></g><g class="o" data-on="3,4,5"><path d="M-12-236q12 10 24 0" stroke="#3a2418" stroke-width="4" fill="none" /></g><g fill="#123B5D"><circle cx="-13" cy="-250" r="4" /><circle cx="13" cy="-250" r="4" /></g><g class="o" data-on="1,5"><path d="M-34-200 -58-120" stroke="#f0c19d" stroke-width="18" stroke-linecap="round" /><path d="M34-200 58-120" stroke="#f0c19d" stroke-width="18" stroke-linecap="round" /></g><g class="o" data-on="2,3,4"><path d="M-34-200 -58-120" stroke="#f0c19d" stroke-width="18" stroke-linecap="round" /><path d="M34-200 78-170 92-212" stroke="#f0c19d" stroke-width="18" stroke-linecap="round" fill="none" /><rect x="82" y="-250" width="32" height="56" rx="6" fill="#123B5D" /><rect x="86" y="-244" width="24" height="40" rx="3" fill="#2A9D8F" /></g></g><g class="o" data-on="2" transform="translate(105 0)"><rect x="250" y="190" width="250" height="170" rx="18" fill="#fff" /><rect x="250" y="190" width="250" height="34" rx="18" fill="#123B5D" /><rect x="250" y="208" width="250" height="16" rx="0" fill="#123B5D" /><circle cx="268" cy="207" r="5" fill="#e5484d" /><circle cx="284" cy="207" r="5" fill="#f4b942" /><circle cx="300" cy="207" r="5" fill="#2A9D8F" /><text x="375" y="262" text-anchor="middle" font-size="26" font-weight="800" fill="#123B5D">HOME<tspan fill="#2A9D8F">mind</tspan></text><rect x="300" y="284" width="150" height="38" rx="19" fill="#2A9D8F" /><text x="375" y="309" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Ask the AI</text></g><g class="o" data-on="3" transform="translate(115 40)"><rect x="260" y="150" width="250" height="48" rx="18" fill="#fff" /><text x="385.0" y="181" text-anchor="middle" font-size="17" font-weight="600" fill="#123B5D">My AC is not cooling!</text><rect x="240" y="210" width="300" height="48" rx="18" fill="#123B5D" /><text x="390.0" y="241" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Check the filter, then the breaker.</text><rect x="240" y="270" width="300" height="48" rx="18" fill="#2A9D8F" /><text x="390.0" y="301" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Sending a technician to you...</text></g><g class="tech o" data-on="4,5"><g transform="translate(620 440)"><path d="M90 0 150-190 210 0" stroke="#9fb4c0" stroke-width="10" fill="none" /><rect x="-26" y="-120" width="22" height="120" rx="10" fill="#34495e" /><rect x="4" y="-120" width="22" height="120" rx="10" fill="#34495e" /><rect x="-38" y="-215" width="76" height="110" rx="24" fill="#f4a52e" /><circle cx="0" cy="-250" r="36" fill="#f0c19d" /><path d="M-40-256q2-44 42-44q40 0 40 44z" fill="#123B5D" /><rect x="10" y="-262" width="50" height="12" rx="6" fill="#123B5D" /><g fill="#123B5D"><circle cx="-13" cy="-248" r="4" /><circle cx="13" cy="-248" r="4" /></g><path d="M-10-232q10 8 20 0" stroke="#3a2418" stroke-width="4" fill="none" /><g class="o" data-on="4"><g class="wr"><path d="M-34-200-84-170" stroke="#f0c19d" stroke-width="18" stroke-linecap="round" /><path d="M-84-170-130-180" stroke="#5b6b7a" stroke-width="10" stroke-linecap="round" /></g></g><g class="o" data-on="5"><path d="M-34-200-60-262" stroke="#f0c19d" stroke-width="18" stroke-linecap="round" /><rect x="-70" y="-286" width="20" height="28" rx="8" fill="#f0c19d" /></g><rect x="-110" y="-80" width="60" height="44" rx="8" fill="#d9534f" /></g></g></svg><svg class="stage-svg stage-signup" viewBox="0 0 600 520" role="img" aria-label="Your account is the key to your home"><rect x="0" y="0" width="600" height="520" rx="30" fill="#E6F6F2" /><rect x="0" y="430" width="600" height="90" rx="0" fill="#d8c3a5" /><rect x="150" y="70" width="300" height="380" rx="16" fill="#fff" /><rect x="150" y="70" width="300" height="380" rx="16" fill="none" stroke="#123B5D" stroke-width="8" /><rect x="166" y="86" width="268" height="364" rx="8" fill="#ffe9c4" /><circle cx="300" cy="150" r="70" fill="#fff6e0" opacity=".8" /><rect x="166" y="400" width="268" height="50" rx="0" fill="#e0b98a" /><g class="o pop" data-on="3,4"><rect x="192" y="330" width="62" height="70" rx="10" fill="#fff" /><rect x="205" y="342" width="36" height="6" rx="3" fill="#123B5D" /><g class="blink"><circle cx="214" cy="372" r="4" fill="#123B5D" /><circle cx="232" cy="372" r="4" fill="#123B5D" /></g><path d="M216 381q7 7 14 0" stroke="#123B5D" stroke-width="3" fill="none" /><rect x="262" y="300" width="56" height="100" rx="10" fill="#eef4f8" /><rect x="268" y="318" width="6" height="40" rx="3" fill="#123B5D" /><g class="blink"><circle cx="281" cy="364" r="4" fill="#123B5D" /><circle cx="299" cy="364" r="4" fill="#123B5D" /></g><path d="M283 373q7 7 14 0" stroke="#123B5D" stroke-width="3" fill="none" /><rect x="330" y="336" width="70" height="64" rx="12" fill="#fff" /><circle cx="365" cy="372" r="22" fill="#bfe6df" /><g class="blink"><circle cx="357" cy="366" r="4" fill="#123B5D" /><circle cx="373" cy="366" r="4" fill="#123B5D" /></g><path d="M358 378q7 7 14 0" stroke="#123B5D" stroke-width="3" fill="none" /></g><g class="door" data-on="3,4"><rect x="166" y="86" width="268" height="364" rx="8" fill="#2A9D8F" /><rect x="190" y="110" width="220" height="150" rx="10" fill="#fff" /><rect x="190" y="110" width="220" height="150" rx="10" fill="#2A9D8F" opacity=".25" /><rect x="190" y="290" width="220" height="130" rx="10" fill="#fff" /><rect x="190" y="290" width="220" height="130" rx="10" fill="#000" opacity=".08" /><circle cx="404" cy="300" r="11" fill="#f4b942" /><rect x="396" y="312" width="16" height="22" rx="8" fill="#123B5D" /></g><g class="o" data-on="1"><g class="flt"><circle cx="520" cy="200" r="30" fill="none" stroke="#f4b942" stroke-width="11" /><path d="M520 230V330M520 290h26M520 320h20" stroke="#f4b942" stroke-width="11" stroke-linecap="round" /><rect x="480" y="340" width="80" height="34" rx="10" fill="#123B5D" /><text x="520" y="363" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">HOME</text></g></g><g class="o" data-on="2"><g class="turn"><circle cx="420" cy="326" r="26" fill="none" stroke="#f4b942" stroke-width="10" /><path d="M446 326H500" stroke="#f4b942" stroke-width="10" stroke-linecap="round" /></g><circle cx="404" cy="326" r="6" fill="#f4b942" /></g><g class="o" data-on="4"><g class="hop"><circle cx="92" cy="330" r="42" fill="#72D1C4" /><circle cx="92" cy="330" r="58" fill="none" stroke="#2A9D8F" stroke-width="4" opacity=".6" /><path d="M62 296 92 262l30 34z" fill="#123B5D" /><g fill="#123B5D"><circle cx="79" cy="326" r="5" /><circle cx="105" cy="326" r="5" /></g><path d="M80 342q12 12 24 0" stroke="#123B5D" stroke-width="4" fill="none" /><path class="wv" d="M130 320 156 290" stroke="#72D1C4" stroke-width="9" stroke-linecap="round" /></g><rect x="24" y="196" width="170" height="48" rx="18" fill="#123B5D" /><text x="109.0" y="227" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Welcome home!</text><rect class="cf" style="animation-delay:0.0s" x="60" y="30" width="12" height="12" rx="2" fill="#f4b942" /><rect class="cf" style="animation-delay:0.2s" x="120" y="30" width="12" height="12" rx="2" fill="#e8806a" /><rect class="cf" style="animation-delay:0.4s" x="180" y="30" width="12" height="12" rx="2" fill="#72D1C4" /><rect class="cf" style="animation-delay:0.6000000000000001s" x="240" y="30" width="12" height="12" rx="2" fill="#f4b942" /><rect class="cf" style="animation-delay:0.8s" x="300" y="30" width="12" height="12" rx="2" fill="#e8806a" /><rect class="cf" style="animation-delay:1.0s" x="360" y="30" width="12" height="12" rx="2" fill="#72D1C4" /><rect class="cf" style="animation-delay:1.2000000000000002s" x="420" y="30" width="12" height="12" rx="2" fill="#f4b942" /><rect class="cf" style="animation-delay:1.4000000000000001s" x="480" y="30" width="12" height="12" rx="2" fill="#e8806a" /></g></svg></div>
+            <p class="stage-cap" aria-live="polite"></p>
+            <div class="stage-dots" aria-hidden="true"></div>
+        </div>
+    </section>
+    <section class="login-section">
+        <div class="auth-wrapper">
+            <!-- Mobile Logo -->
+            <a class="mobile-login-logo" href="~/home">
+                <span class="logo-icon">
+                    <svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round" /><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F" /><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2" /><rect x="25" y="19" width="14" height="6.5" rx="1.5" /></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2" /><circle cx="32" cy="21.5" r="5.2" /><circle cx="32" cy="53" r="4.4" /></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none" /><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none" /></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8" /><rect x="28.8" y="30" width="6.4" height="24" rx="3.2" /></g></svg>
+                </span>
+                <span class="logo-text">HOME<span>mind</span></span>
+            </a>
+
+            <!-- Sign in / Create account switch -->
+            <div class="auth-tabs" role="tablist" aria-label="Sign in or create account">
+                <button class="auth-tab is-active" id="showLogin" role="tab" aria-selected="true" type="button">Sign in</button>
+                <button class="auth-tab" id="showSignup" role="tab" aria-selected="false" type="button">Create account</button>
+            </div>
+
+            <!-- ================= SIGN IN ================= -->
+            <div class="auth-view login-view active-view">
+                <div class="login-header">
+                    <h2>Welcome back</h2>
+                    <p>Sign in with your email. We open the right dashboard for your account automatically.</p>
                 </div>
-            </section>
-            <section class="scene scene-technician" data-scene="technician" aria-hidden="true">
-                <p class="branding-label">FOR TECHNICIANS</p><h1>New jobs. <span>Straight to you.</span></h1><div class="art-box">
-                <div class="art art-technician">
-                    <div class="t-map"></div>
-                    <svg class="t-routes" viewBox="0 0 460 300" aria-hidden="true">
-                        <path class="route-bg" d="M40 232 L140 232 L140 152 L330 152 L330 84" />
-                        <path class="route" pathLength="1" d="M40 232 L140 232 L140 152 L330 152 L330 84" />
-                        <circle class="start-dot" cx="40" cy="232" r="7" />
-                    </svg>
-                    <div class="t-pin a10"><span class="ripple"></span><span class="ripple r2"></span><svg class="ico " aria-hidden="true"><use href="#i-pin" /></svg></div>
-                    <div class="t-van"><svg class="ico " aria-hidden="true"><use href="#i-bolt" /></svg></div>
-                    <div class="wc t-job a4"><small>New request</small><b>Water pump &middot; Amman</b><span class="t-btn">Accept</span></div>
-                    <div class="t-gear a50"><svg class="ico spin" aria-hidden="true"><use href="#i-gear" /></svg></div>
-                    <div class="wc t-done a62"><span class="okc"><svg class="ico " aria-hidden="true"><use href="#i-check" /></svg></span><b>Job completed</b><small>Customer notified</small></div>
+                <form action="/Account/Login" class="auth-form" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                    @if (ViewData["LoginNotice"] != null)
+                    {
+                        <div class="text-success" role="status">@ViewData["LoginNotice"]</div>
+                    }
+                    @if (ViewData["NeedsConfirmation"] != null)
+                    {
+                        @* Same form as the login (it already has the antiforgery token); forms cannot be nested. *@
+                        <button type="submit" formaction="/resend-confirmation" formmethod="post" name="resendEmail" value="@ViewData["NeedsConfirmation"]" formnovalidate class="btn btn-link p-0">Send the confirmation link again</button>
+                    }
+                    @if (ViewData["LoginError"] != null)
+                    {
+                        <div class="text-danger" role="alert">@ViewData["LoginError"]</div>
+                    }
+
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="loginEmail">Email address</label>
+                        <div class="input-wrapper">
+                            <i aria-hidden="true" class="bi bi-envelope"></i>
+                            <input autocomplete="email" id="loginEmail" name="email" placeholder="Enter your email" required="" type="email" />
+                        </div>
+                    </div>
+                    <!-- Password -->
+                    <div class="form-group">
+                        <div class="password-label">
+                            <label for="loginPassword">Password</label>
+                            <a class="forgot-password-link" href="~/forgot-password">Forgot password?</a>
+                        </div>
+                        <div class="input-wrapper">
+                            <i aria-hidden="true" class="bi bi-lock"></i>
+                            <input autocomplete="current-password" id="loginPassword" name="Password" placeholder="Enter your password" required="" type="password" />
+                        </div>
+                    </div>
+                    <div class="login-options">
+                        <label class="remember-me">
+                            <input id="remember" name="rememberMe" type="checkbox" value="true" />
+                            <span class="custom-checkbox"></span>
+                            Remember me
+                        </label>
+                    </div>
+                    <button class="login-button" type="submit"><span>Sign in</span><i aria-hidden="true" class="bi bi-arrow-right"></i></button>
+                </form>
+                <div class="security-note">
+                    <i aria-hidden="true" class="bi bi-shield-lock-fill"></i>
+                    Your information is securely protected.
                 </div>
             </div>
-        </section>
-        <section class="scene scene-company" data-scene="company" aria-hidden="true">
-            <p class="branding-label">FOR COMPANIES</p><h1>Every site. <span>One dashboard.</span></h1><div class="art-box">
-            <div class="art art-company">
-                <div class="c-b c-b1" data-cols="3"><div class="win-grid win-c3"><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i></div></div><div class="c-b c-b2" data-cols="2"><div class="win-grid win-c2"><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i></div></div><div class="c-b c-b3" data-cols="4"><div class="win-grid win-c4"><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i></div></div><div class="c-b c-b4" data-cols="3"><div class="win-grid win-c3"><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i></div></div><div class="c-b c-b5" data-cols="3"><div class="win-grid win-c3"><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i></div></div><div class="c-ground"></div>
-                <div class="c-pin cp1"><svg class="ico " aria-hidden="true"><use href="#i-pin" /></svg></div><div class="c-pin cp2"><svg class="ico " aria-hidden="true"><use href="#i-pin" /></svg></div><div class="c-pin cp3"><svg class="ico " aria-hidden="true"><use href="#i-pin" /></svg></div><div class="c-pin cp4"><svg class="ico " aria-hidden="true"><use href="#i-pin" /></svg></div><div class="c-pin cp5"><svg class="ico " aria-hidden="true"><use href="#i-pin" /></svg></div>
-                <div class="wc c-chip a6"><b>4</b> sites</div>
-                <div class="wc c-stat a20"><small>Devices</small><b>128</b><div class="bars"><i class="bar bar1"></i><i class="bar bar2"></i><i class="bar bar3"></i><i class="bar bar4"></i><i class="bar bar5"></i></div></div>
+
+            <!-- ================= CREATE ACCOUNT ================= -->
+            <div class="auth-view signup-view">
+                <div class="login-header">
+                    <h2>Create your account</h2>
+                    <p>Choose your account type, then fill in your details.</p>
+                </div>
+                <form action="/Account/Register" class="auth-form" method="post">
+                    @Html.AntiForgeryToken()
+                    @if (ViewData["RegisterError"] != null)
+                    {
+                        <div class="text-danger" role="alert">@ViewData["RegisterError"]</div>
+                    }
+                    <div class="role-picker cols-4" role="radiogroup" aria-label="Account type" data-picker="signup">
+                        <label class="role-option" data-scene-hover="individual"><input type="radio" name="signupRole" value="individual" checked><span class="role-face"><i aria-hidden="true" class="bi bi-house-heart"></i><b>Individual</b></span></label>
+                        <label class="role-option" data-scene-hover="technician"><input type="radio" name="signupRole" value="technician"><span class="role-face"><i aria-hidden="true" class="bi bi-tools"></i><b>Technician</b></span></label>
+                        <label class="role-option" data-scene-hover="company"><input type="radio" name="signupRole" value="company"><span class="role-face"><i aria-hidden="true" class="bi bi-buildings"></i><b>Company</b></span></label>
+                        <label class="role-option" data-scene-hover="service-center"><input type="radio" name="signupRole" value="service-center"><span class="role-face"><i aria-hidden="true" class="bi bi-patch-check"></i><b>Agent</b></span></label>
+                    </div>
+                    <input id="accountType" name="accountType" type="hidden" value="individual" />
+
+                    <div class="technician-fields" hidden="" id="companyFields">
+                        <div class="form-group"><label for="companyNameSignup">Company Name</label><div class="input-wrapper"><i class="bi bi-buildings"></i><input id="companyNameSignup" maxlength="200" name="companyName" placeholder="Enter company name" type="text" /></div></div>
+                    </div>
+                    <!-- Full Name -->
+                    <div class="form-group">
+                        <label for="fullName">Full name</label>
+                        <div class="input-wrapper">
+                            <i aria-hidden="true" class="bi bi-person"></i>
+                            <input autocomplete="name" id="fullName" name="fullName" placeholder="Enter your full name" required="" type="text" />
+                        </div>
+                    </div>
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="signupEmail">Email address</label>
+                        <div class="input-wrapper">
+                            <i aria-hidden="true" class="bi bi-envelope"></i>
+                            <input autocomplete="email" id="signupEmail" name="email" placeholder="Enter your email" required="" type="email" />
+                        </div>
+                    </div>
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <div class="input-wrapper">
+                            <i aria-hidden="true" class="bi bi-lock"></i>
+                            <input autocomplete="new-password" id="signupPassword" name="Password" placeholder="Create a password" required="" type="password" />
+                        </div>
+                    </div>
+                    <!-- Confirm Password -->
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm password</label>
+                        <div class="input-wrapper">
+                            <i aria-hidden="true" class="bi bi-lock-fill"></i>
+                            <input autocomplete="new-password" id="confirmPassword" name="ConfirmPassword" placeholder="Confirm your password" required="" type="password" />
+                        </div>
+                    </div>
+                    <!-- Technician details (shown only when account type is Technician) -->
+                    <div class="technician-fields" hidden="" id="technicianFields">
+                        <div class="form-group">
+                            <label>Specialty</label>
+                            @await Html.PartialAsync("~/Views/Shared/_SpecialtyPicker.cshtml", ViewData["SelectedCategoryIds"] as int[] ?? Array.Empty<int>())
+                        </div>
+                        <div class="form-group">
+                            <label for="techArea">Service Area</label>
+                            <div class="input-wrapper">
+                                <i aria-hidden="true" class="bi bi-geo-alt"></i>
+                                <input id="techArea" name="serviceArea" placeholder="Example: Amman" type="text" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="techExperience">Years of Experience</label>
+                            <div class="input-wrapper">
+                                <i aria-hidden="true" class="bi bi-award"></i>
+                                <input id="techExperience" min="0" name="yearsOfExperience" placeholder="Example: 5" type="number" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="technician-fields" hidden="" id="serviceCenterFields">
+                        <div class="form-group"><label for="centerNameSignup">Agent Name</label><div class="input-wrapper"><i class="bi bi-building"></i><input id="centerNameSignup" name="centerName" placeholder="Enter agent name" type="text" /></div></div>
+                        <div class="form-group"><label for="centerBrandSignup">Authorized Brand</label><div class="input-wrapper"><i class="bi bi-patch-check"></i><input id="centerBrandSignup" name="authorizedBrand" placeholder="Example: LG" type="text" /></div></div>
+                        <div class="form-group"><label for="centerAreaSignup">Service Area</label><div class="input-wrapper"><i class="bi bi-geo-alt"></i><input id="centerAreaSignup" name="agentServiceArea" placeholder="Example: Amman" type="text" /></div></div>
+                    </div>
+
+                    <!-- Commercial terms shown before account creation -->
+                    <div class="signup-commercial-note">
+                        @foreach (var plan in Db.ProviderPlans.Where(p => p.IsActive).OrderBy(p => p.ProviderType).ToList())
+                        {
+                            <p><strong>@plan.Name:</strong> @plan.TrialDays days free, then @plan.MonthlyPrice.ToString("0.##") @plan.Currency / month.</p>
+                        }
+                        <p><strong>Individuals:</strong> free to use.</p>
+                    </div>
+                    <!-- Terms -->
+                    <div class="terms-container">
+                        <label class="terms-label">
+
+                            <input id="acceptTerms"
+                                   name="acceptTerms"
+                                   type="checkbox"
+                                   value="true"
+                                   required />
+
+                            <span>
+                                I agree to the
+                                <a href="~/terms" rel="noopener" target="_blank">Terms &amp; Conditions</a>
+                                and
+                                <a href="~/privacy-policy" rel="noopener" target="_blank">Privacy Policy</a>,
+                                and understand the terms for my selected account type.
+                            </span>
+                        </label>
+                    </div>
+                    <button class="login-button" type="submit"><span>Create <span id="signupRoleName">Individual</span> account</span><i aria-hidden="true" class="bi bi-arrow-right"></i></button>
+                </form>
+                <div class="security-note">
+                    <i aria-hidden="true" class="bi bi-shield-lock-fill"></i>
+                    Your information is securely protected.
+                </div>
             </div>
         </div>
     </section>
-    <section class="scene scene-service-center" data-scene="service-center" aria-hidden="true">
-        <p class="branding-label">FOR BRAND AGENTS</p><h1>Warranty requests. <span>Assigned in a tap.</span></h1><div class="art-box">
-        <div class="art art-agent">
-            <div class="wc g-q g-q1 a4 gl"><b>LG Washing Machine</b><small>Haya Ahmad</small><span class="g-ok ok1">Covered</span></div><div class="wc g-q g-q2 a16 gl"><b>LG Refrigerator</b><small>Omar Nasser</small><span class="g-ok ok2">Covered</span></div><div class="wc g-q g-q3 a28 gl"><b>LG Air Conditioner</b><small>Lina Saleh</small><span class="g-ok ok3">Covered</span></div>
-            <svg class="g-lines" viewBox="0 0 460 300" aria-hidden="true">
-                <path class="gline gl1" pathLength="1" d="M214 43 C285 43 285 40 346 40" />
-                <path class="gline gl2" pathLength="1" d="M214 113 C285 113 285 220 346 220" />
-                <path class="gline gl3" pathLength="1" d="M214 183 C285 183 285 130 346 130" />
-            </svg>
-            <div class="g-av ga1"><span>AS</span></div><div class="g-av ga2"><span>SR</span></div><div class="g-av ga3"><span>OQ</span></div>
-            <div class="wc g-brand a64"><svg class="ico ic-teal" aria-hidden="true"><use href="#i-shield" /></svg><div><b>Authorized by LG</b><small>Verified agent</small></div></div>
-        </div>
-    </div>
-</section>
-<section class="scene scene-admin" data-scene="admin" aria-hidden="true">
-    <p class="branding-label">FOR ADMINS</p><h1>Approve. Monitor. <span>Stay in control.</span></h1><div class="art-box">
-    <div class="art art-admin">
-        <div class="wc m-row m-r1 a4"><div><b>Yousef Rawashdeh</b><small>Technician</small></div><span class="tg tg20"><i></i></span></div><div class="wc m-row m-r2 a10"><div><b>Samsung Jordan</b><small>Agent</small></div><span class="tg tg32"><i></i></span></div><div class="wc m-row m-r3 a16"><div><b>Hala Mansour</b><small>Technician</small></div><span class="tg tg44"><i></i></span></div><div class="wc m-row m-r4 a22"><div><b>Whirlpool Irbid</b><small>Agent</small></div><span class="tg tg56"><i></i></span></div>
-        <div class="wc m-donut a8"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="rbg" cx="18" cy="18" r="15" pathLength="100" /><circle class="rfg" cx="18" cy="18" r="15" pathLength="100" /></svg><div><b>36</b><small>Active</small></div></div>
-        <div class="wc m-rev a22"><small>Subscriptions / month</small><div class="rev"><div><i class="rbar rb1"></i><b>20</b></div><div><i class="rbar rb2"></i><b>30</b></div></div><small class="jod">Technician &middot; Agent (JOD)</small></div>
-    </div>
-</div>
-</section>
-</div>
-<div class="scene-tabs" role="tablist" aria-label="Who is HOMEmind for">
-    <button type="button" class="scene-tab is-active" role="tab" aria-selected="true" data-scene-tab="individual">Home</button>
-    <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene-tab="technician">Technician</button>
-    <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene-tab="company">Company</button>
-    <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene-tab="service-center">Agent</button>
-    <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene-tab="admin">Admin</button>
-</div>
-</div>
-
-<!-- Footer -->
-<div class="branding-footer">
-    <span>
-        <i aria-hidden="true" class="bi bi-check-circle-fill"></i>
-
-        AI-Powered Support
-
-    </span>
-    <span>
-        <i aria-hidden="true" class="bi bi-check-circle-fill"></i>
-
-        Verified Technicians
-
-    </span>
-</div>
-</section>
-<section class="login-section">
-    <div class="auth-wrapper">
-        <!-- Mobile Logo -->
-        <a class="mobile-login-logo" href="~/home">
-            <span class="logo-icon">
-                <svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round" /><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F" /><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2" /><rect x="25" y="19" width="14" height="6.5" rx="1.5" /></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2" /><circle cx="32" cy="21.5" r="5.2" /><circle cx="32" cy="53" r="4.4" /></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none" /><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none" /></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8" /><rect x="28.8" y="30" width="6.4" height="24" rx="3.2" /></g></svg>
-            </span>
-            <span class="logo-text">HOME<span>mind</span></span>
-        </a>
-
-        <!-- Sign in / Create account switch -->
-        <div class="auth-tabs" role="tablist" aria-label="Sign in or create account">
-            <button class="auth-tab is-active" id="showLogin" role="tab" aria-selected="true" type="button">Sign in</button>
-            <button class="auth-tab" id="showSignup" role="tab" aria-selected="false" type="button">Create account</button>
-        </div>
-
-        <!-- ================= SIGN IN ================= -->
-        <div class="auth-view login-view active-view">
-            <div class="login-header">
-                <h2>Welcome back</h2>
-                <p>Choose who you are, then sign in.</p>
-            </div>
-            <form action="/Account/Login" class="auth-form" method="post">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-                @if (ViewData["LoginError"] != null)
-                {
-                    <div class="text-danger" role="alert">@ViewData["LoginError"]</div>
-                }
-                <div class="role-picker" role="radiogroup" aria-label="Sign in as" data-picker="login">
-                    <label class="role-option" data-scene-hover="individual"><input type="radio" name="role" value="individual" checked><span class="role-face"><i aria-hidden="true" class="bi bi-house-heart"></i><b>Individual</b></span></label>
-                    <label class="role-option" data-scene-hover="technician"><input type="radio" name="role" value="technician"><span class="role-face"><i aria-hidden="true" class="bi bi-tools"></i><b>Technician</b></span></label>
-                    <label class="role-option" data-scene-hover="company"><input type="radio" name="role" value="company"><span class="role-face"><i aria-hidden="true" class="bi bi-buildings"></i><b>Company</b></span></label>
-                    <label class="role-option" data-scene-hover="service-center"><input type="radio" name="role" value="service-center"><span class="role-face"><i aria-hidden="true" class="bi bi-patch-check"></i><b>Agent</b></span></label>
-                    <label class="role-option" data-scene-hover="admin"><input type="radio" name="role" value="admin"><span class="role-face"><i aria-hidden="true" class="bi bi-shield-lock"></i><b>Admin</b></span></label>
-                </div>
-
-                <!-- Email -->
-                <div class="form-group">
-                    <label for="loginEmail">Email address</label>
-                    <div class="input-wrapper">
-                        <i aria-hidden="true" class="bi bi-envelope"></i>
-                        <input autocomplete="email" id="loginEmail" name="email" placeholder="Enter your email" required="" type="email" />
-                    </div>
-                </div>
-                <!-- Password -->
-                <div class="form-group">
-                    <div class="password-label">
-                        <label for="loginPassword">Password</label>
-                        <a class="forgot-password-link" href="~/forgot-password">Forgot password?</a>
-                    </div>
-                    <div class="input-wrapper">
-                        <i aria-hidden="true" class="bi bi-lock"></i>
-                        <input autocomplete="current-password" id="loginPassword" name="Password" placeholder="Enter your password" required="" type="password" />
-                    </div>
-                </div>
-                <div class="login-options">
-                    <label class="remember-me">
-                        <input id="remember" name="rememberMe" type="checkbox" value="true" />
-                        <span class="custom-checkbox"></span>
-                        Remember me
-                    </label>
-                </div>
-                <button class="login-button" type="submit"><span>Sign in as <span id="loginRoleName">Individual</span></span><i aria-hidden="true" class="bi bi-arrow-right"></i></button>
-            </form>
-            <div class="security-note">
-                <i aria-hidden="true" class="bi bi-shield-lock-fill"></i>
-                Your information is securely protected.
-            </div>
-        </div>
-
-        <!-- ================= CREATE ACCOUNT ================= -->
-        <div class="auth-view signup-view">
-            <div class="login-header">
-                <h2>Create your account</h2>
-                <p>Choose your account type, then fill in your details.</p>
-            </div>
-            <form action="/Account/Register" class="auth-form" method="post">
-                @Html.AntiForgeryToken()
-                @if (ViewData["RegisterError"] != null)
-                {
-                    <div class="text-danger" role="alert">@ViewData["RegisterError"]</div>
-                }
-                <div class="role-picker cols-4" role="radiogroup" aria-label="Account type" data-picker="signup">
-                    <label class="role-option" data-scene-hover="individual"><input type="radio" name="signupRole" value="individual" checked><span class="role-face"><i aria-hidden="true" class="bi bi-house-heart"></i><b>Individual</b></span></label>
-                    <label class="role-option" data-scene-hover="technician"><input type="radio" name="signupRole" value="technician"><span class="role-face"><i aria-hidden="true" class="bi bi-tools"></i><b>Technician</b></span></label>
-                    <label class="role-option" data-scene-hover="company"><input type="radio" name="signupRole" value="company"><span class="role-face"><i aria-hidden="true" class="bi bi-buildings"></i><b>Company</b></span></label>
-                    <label class="role-option" data-scene-hover="service-center"><input type="radio" name="signupRole" value="service-center"><span class="role-face"><i aria-hidden="true" class="bi bi-patch-check"></i><b>Agent</b></span></label>
-                </div>
-                <input id="accountType" name="accountType" type="hidden" value="individual" />
-
-                <div class="technician-fields" hidden="" id="companyFields">
-                    <div class="form-group"><label for="companyNameSignup">Company Name</label><div class="input-wrapper"><i class="bi bi-buildings"></i><input id="companyNameSignup" maxlength="200" name="companyName" placeholder="Enter company name" type="text" /></div></div>
-                </div>
-                <!-- Full Name -->
-                <div class="form-group">
-                    <label for="fullName">Full name</label>
-                    <div class="input-wrapper">
-                        <i aria-hidden="true" class="bi bi-person"></i>
-                        <input autocomplete="name" id="fullName" name="fullName" placeholder="Enter your full name" required="" type="text" />
-                    </div>
-                </div>
-                <!-- Email -->
-                <div class="form-group">
-                    <label for="signupEmail">Email address</label>
-                    <div class="input-wrapper">
-                        <i aria-hidden="true" class="bi bi-envelope"></i>
-                        <input autocomplete="email" id="signupEmail" name="email" placeholder="Enter your email" required="" type="email" />
-                    </div>
-                </div>
-                <!-- Password -->
-                <div class="form-group">
-                    <label for="signupPassword">Password</label>
-                    <div class="input-wrapper">
-                        <i aria-hidden="true" class="bi bi-lock"></i>
-                        <input autocomplete="new-password" id="signupPassword" name="Password" placeholder="Create a password" required="" type="password" />
-                    </div>
-                </div>
-                <!-- Confirm Password -->
-                <div class="form-group">
-                    <label for="confirmPassword">Confirm password</label>
-                    <div class="input-wrapper">
-                        <i aria-hidden="true" class="bi bi-lock-fill"></i>
-                        <input autocomplete="new-password" id="confirmPassword" name="ConfirmPassword" placeholder="Confirm your password" required="" type="password" />
-                    </div>
-                </div>
-                <!-- Technician details (shown only when account type is Technician) -->
-                <div class="technician-fields" hidden="" id="technicianFields">
-                    <div class="form-group">
-                        <label>Specialty</label>
-                        @await Html.PartialAsync("~/Views/Shared/_SpecialtyPicker.cshtml", ViewData["SelectedCategoryIds"] as int[] ?? Array.Empty<int>())
-                    </div>
-                    <div class="form-group">
-                        <label for="techArea">Service Area</label>
-                        <div class="input-wrapper">
-                            <i aria-hidden="true" class="bi bi-geo-alt"></i>
-                            <input id="techArea" name="serviceArea" placeholder="Example: Amman" type="text" />
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="techExperience">Years of Experience</label>
-                        <div class="input-wrapper">
-                            <i aria-hidden="true" class="bi bi-award"></i>
-                            <input id="techExperience" min="0" name="yearsOfExperience" placeholder="Example: 5" type="number" />
-                        </div>
-                    </div>
-                </div>
-                <div class="technician-fields" hidden="" id="serviceCenterFields">
-                    <div class="form-group"><label for="centerNameSignup">Agent Name</label><div class="input-wrapper"><i class="bi bi-building"></i><input id="centerNameSignup" name="centerName" placeholder="Enter agent name" type="text" /></div></div>
-                    <div class="form-group"><label for="centerBrandSignup">Authorized Brand</label><div class="input-wrapper"><i class="bi bi-patch-check"></i><input id="centerBrandSignup" name="authorizedBrand" placeholder="Example: LG" type="text" /></div></div>
-                    <div class="form-group"><label for="centerAreaSignup">Service Area</label><div class="input-wrapper"><i class="bi bi-geo-alt"></i><input id="centerAreaSignup" name="agentServiceArea" placeholder="Example: Amman" type="text" /></div></div>
-                </div>
-
-                <!-- Commercial terms shown before account creation -->
-                <div class="signup-commercial-note">
-                    @foreach (var plan in Db.ProviderPlans.Where(p => p.IsActive).OrderBy(p => p.ProviderType).ToList())
-                    {
-                        <p><strong>@plan.Name:</strong> @plan.TrialDays days free, then @plan.MonthlyPrice.ToString("0.##") @plan.Currency / month.</p>
-                    }
-                    <p><strong>Individuals:</strong> free to use.</p>
-                </div>
-                <!-- Terms -->
-                <div class="terms-container">
-                    <label class="terms-label">
-
-                        <input id="acceptTerms"
-                               name="acceptTerms"
-                               type="checkbox"
-                               value="true"
-                               required />
-
-                        <span>
-                            I agree to the
-                            <a href="~/terms" rel="noopener" target="_blank">Terms &amp; Conditions</a>
-                            and
-                            <a href="~/privacy-policy" rel="noopener" target="_blank">Privacy Policy</a>,
-                            and understand the terms for my selected account type.
-                        </span>
-                    </label>
-                </div>
-                <button class="login-button" type="submit"><span>Create <span id="signupRoleName">Individual</span> account</span><i aria-hidden="true" class="bi bi-arrow-right"></i></button>
-            </form>
-            <div class="security-note">
-                <i aria-hidden="true" class="bi bi-shield-lock-fill"></i>
-                Your information is securely protected.
-            </div>
-        </div>
-    </div>
-</section>
 </main>
 @section Scripts {
     <!-- Login JS -->
@@ -326,12 +232,12 @@
                                 @(ViewData["ShowSignup"] is true ? "true" : "false");
         window.homemindAccountType =
                             @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                                                            ViewData["AccountType"]?.ToString() ?? "individual"));
+                                                                                            ViewData["AccountType"]?.ToString() ?? "individual"));
         window.homemindLoginRole =
                             @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                                                            ViewData["LoginRole"]?.ToString()));
+                                                                                            ViewData["LoginRole"]?.ToString()));
     </script>
     <script src="~/js/login.js" asp-append-version="true"></script>
-    <script src="~/js/auth-scenes.js"></script>
+    <script src="~/js/auth-v2.js" asp-append-version="true"></script>
     <script src="~/js/view-modal.js"></script>
 }

@@ -44,6 +44,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<WarrantyClaim> WarrantyClaims => Set<WarrantyClaim>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<WarrantyAlert> WarrantyAlerts => Set<WarrantyAlert>();
 
     // Reports submitted after a completed service
     public DbSet<ServiceProblemReport> ServiceProblemReports
@@ -56,6 +57,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         base.OnModelCreating(builder);
         builder.Entity<SubscriptionTransaction>().Property(x => x.Amount).HasPrecision(18, 3);
         builder.Entity<SubscriptionTransaction>().HasIndex(x => new { x.UserId, x.CreatedAt });
+        builder.Entity<WarrantyAlert>().HasIndex(x => new { x.DeviceId, x.Milestone, x.WarrantyDate, x.OwnerKey }).IsUnique();
+        builder.Entity<WarrantyAlert>().Property(x => x.Milestone).HasMaxLength(32).IsRequired();
+        builder.Entity<WarrantyAlert>().Property(x => x.OwnerKey).HasMaxLength(450).IsRequired();
 
         builder.Entity<AIPlan>().Property(x => x.MonthlyPrice).HasPrecision(18, 2);
         builder.Entity<AIPlan>().HasIndex(x => x.IsPremium).IsUnique();
@@ -132,6 +136,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
         builder.Entity<ProviderPlan>()
             .Property(x => x.MonthlyPrice)
+            .HasPrecision(18, 2);
+
+        builder.Entity<Device>()
+            .Property(x => x.PurchasePrice)
             .HasPrecision(18, 2);
 
         builder.Entity<SubscriptionPayment>()

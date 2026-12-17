@@ -32,6 +32,7 @@
     <main class="main-content">
         <header class="topbar"><div class="topbar-title"><p class="eyebrow">COMPANY WORKSPACE</p><h1>Subscription</h1></div></header>
         <div class="page-stack">
+            @if (TempData["PaymentNotice"] is string paymentNotice) { <div class="alert alert-info" role="status">@paymentNotice</div> }
             <div class="row g-3">
                 <div class="col-lg-7"><article class="panel h-100">
                     <div class="panel-header"><div><p class="panel-eyebrow">CURRENT PLAN</p><h2>@ViewBag.CompanyName</h2></div></div>
@@ -45,7 +46,11 @@
                         @if (current.PaidUntil.HasValue) { <p>Paid until: @current.PaidUntil.Value.ToString("dd MMM yyyy") (UTC)</p> }
                     }
                     @if (trial) { <p><strong>@days days remaining</strong></p> }
-                    <p class="text-muted">Online renewal is not available yet. Contact the administrator for subscription assistance.</p>
+                    @if (plan != null && plan.IsActive && current != null && (!paid || (active!.PaidUntil!.Value - now).TotalDays <= 7))
+                    {
+                        <p><a class="btn-outline-custom" href="~/subscription-checkout?kind=Provider">@(paid ? "Renew" : "Pay") with PayPal — @plan.MonthlyPrice.ToString("0.##") @plan.Currency</a></p>
+                    }
+                    else if (paid) { <p class="text-muted">Your subscription is active. Renewal opens 7 days before it ends.</p> }
                     <a class="btn-outline-custom" href="~/company-dashboard">Back to dashboard</a>
                 </article></div>
                 <div class="col-lg-5"><article class="panel h-100">

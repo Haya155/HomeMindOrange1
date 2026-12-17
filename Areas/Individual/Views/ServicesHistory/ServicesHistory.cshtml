@@ -58,7 +58,7 @@
 
     <!-- ================= MAIN CONTENT ================= -->
 
-    <main class="main-content">
+    <main class="main-content services-history-page">
 
         <!-- ================= PAGE HEADER ================= -->
 
@@ -372,7 +372,7 @@
                             <!-- DATE -->
 
                             <span>
-                                @(request.CompletedAt ?? request.CreatedAt).ToString("MMM dd, yyyy")
+                                @((request.CompletedAt ?? request.CreatedAt).ToString("MMM dd, yyyy"))
                             </span>
 
                             <!-- COST -->

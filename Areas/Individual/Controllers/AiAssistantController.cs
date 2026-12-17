@@ -25,6 +25,12 @@ public class AiAssistantController : Controller
         var id = _users.GetUserId(User);
         var devices = await _context.Devices.AsNoTracking().Include(d => d.Manufacturer)
             .Where(d => d.UserId == id).OrderBy(d => d.Name).ToListAsync();
+        var forInsights = await _context.Devices.AsNoTracking().Include(d => d.Manufacturer)
+            .Include(d => d.ServiceRequests).ThenInclude(r => r.Invoice).AsSplitQuery()
+            .Where(d => d.UserId == id).ToListAsync();
+        var access = await _subscriptions.GetStatusAsync(id!);
+        ViewBag.AiFeatures = new HomeMindOrange1.ViewModels.AiFeaturesPanelModel(
+            access.HasAdvancedAccess, DeviceInsights.Summarize(forInsights, DateTime.UtcNow, true), "/ai-plans");
         return View("~/Areas/Individual/Views/AiAssistant/AiAssistant.cshtml", devices);
     }
     [HttpGet("ai-assistant/subscription")]

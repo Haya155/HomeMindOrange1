@@ -311,6 +311,13 @@ button {
 
     font-size: 12px;
     font-weight: 600;
+    padding: 9px 13px;
+    border: 1px solid #C9DCE5;
+    border-radius: 9px;
+    background: #FFFFFF;
+    cursor: pointer;
+    text-decoration: none;
+    transition: .2s ease;
 
     white-space: nowrap;
 }
@@ -588,6 +595,8 @@ button {
 
 .notification-action:hover {
     color: #2A9D8F;
+    border-color: #2A9D8F;
+    background: #EAF4F8;
 }
 
 

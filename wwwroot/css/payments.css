@@ -1,5 +1,18 @@
 /* Payment pages (customer side) */
 .invoice-lines { margin: 4px 0 22px; padding: 0 4px; }
+.invoice-notes {
+    margin: 12px 0 22px;
+    padding: 14px 16px;
+    border: 1px solid #E1ECF2;
+    border-radius: 10px;
+    background: #F8FBFC;
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.invoice-notes strong { color: #123B5D; }
 .invoice-lines div { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #E8EEF3; font-size: 13px; color: #172033; }
 .invoice-lines span { color: #64748B; }
 .invoice-lines .invoice-total { border-bottom: 0; padding-top: 16px; font-size: 16px; font-weight: 700; color: #0B2942; }

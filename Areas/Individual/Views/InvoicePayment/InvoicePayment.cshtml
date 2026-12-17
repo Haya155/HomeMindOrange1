@@ -2,6 +2,12 @@
 @{
     var payment = Model.ServiceRequest.Payment;
     var estimate = Model.ServiceRequest.Estimates.Where(e => e.Status == "Approved").OrderByDescending(e => e.ServiceEstimateId).FirstOrDefault();
+    var formattedNotes = (Model.Notes ?? string.Empty)
+        .Replace("Reported issue:", "\nReported issue:")
+        .Replace("Customer follow-up:", "\nCustomer follow-up:")
+        .Replace("Parts replaced:", "\nParts replaced:")
+        .Replace("Work completed:", "\nWork completed:")
+        .Replace("Notes:", "\nNotes:");
     ViewData["Title"] = "Review Invoice & Pay | HOMEmind";
     ViewData["BodyClass"] = "app-page";
 }
@@ -34,7 +40,7 @@
 <div>
 <p class="page-label">SERVICE INVOICE</p>
 <h1>Review Invoice &amp; Pay</h1>
-<p class="page-description">The independent technician has completed the work. Check the invoice, confirm the work is done, and pay the technician directly by cash.</p>
+<p class="page-description">Review the completed work, confirm that your device is working, then report your cash payment to the technician.</p>
 </div>
 <a class="back-button" href="~/services-history"><i aria-hidden="true" class="bi bi-arrow-left"></i> Back to Services</a>
 </div>
@@ -55,7 +61,7 @@
 </div>
 <div class="form-section">
     <h3>What you are paying for</h3>
-    <p style="white-space:pre-line">@Model.Notes</p>
+    <div class="invoice-notes">@formattedNotes.Trim()</div>
     <div class="invoice-lines">
         <div class="invoice-compare"><span>Approved estimate</span><strong>@(estimate?.EstimatedAmount.ToString("F2") ?? "—") JOD</strong></div>
         <div class="invoice-total"><span>Final total</span><strong>@Model.TotalAmount.ToString("F2") JOD</strong></div>
@@ -77,7 +83,7 @@
             <h3>Payment method</h3>
             <div class="pay-options">
                 <label class="pay-option"><input type="radio" name="paymentMethod" value="Cash" checked /><i class="bi bi-cash-coin"></i><span><strong>Cash</strong><small>Pay the technician directly</small></span></label>
-                <label class="pay-option"><input type="radio" disabled /><i class="bi bi-credit-card"></i><span><strong>Visa</strong><small>Not available yet</small></span></label>
+                <label class="pay-option"><input type="radio" name="paymentMethod" value="PayPal" /><i class="bi bi-paypal"></i><span><strong>PayPal</strong><small>Pay securely online</small></span></label>
             </div>
             <p class="pay-note">Payment remains pending until the technician confirms receipt.</p>
         </div>

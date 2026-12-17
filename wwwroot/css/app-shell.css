@@ -76,6 +76,13 @@ body.app-page.leaving .main-content {
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
+    text-decoration: none;
+}
+
+.app-logo:hover,
+.app-link,
+.app-link:hover {
+    text-decoration: none;
 }
 
 .app-logo-icon {
@@ -277,6 +284,47 @@ body.app-page.leaving .main-content {
     margin: 6px 4px;
     border: 0;
     border-top: 1px solid #EEF2F5;
+}
+
+/* Dashboard language and theme controls live in the account menu. */
+.app-drop-menu .hm-preferences {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 2px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--as-border);
+    border-bottom: 1px solid var(--as-border);
+}
+
+.app-drop-menu .hm-preferences form {
+    flex: 1;
+    margin: 0;
+}
+
+.app-drop-menu .hm-preferences button {
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #334155;
+    font: 500 13.5px "Inter", sans-serif;
+    cursor: pointer;
+    text-align: start;
+}
+
+.app-drop-menu .hm-preferences .hm-theme-icon {
+    flex: 0 0 40px;
+    width: 40px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.app-drop-menu .hm-preferences button:hover {
+    background: #F0F6F9;
 }
 
 

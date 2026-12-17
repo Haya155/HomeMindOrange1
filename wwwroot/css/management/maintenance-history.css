@@ -977,3 +977,8 @@ a {
     }
 
 }
+.maintenance-notes {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}

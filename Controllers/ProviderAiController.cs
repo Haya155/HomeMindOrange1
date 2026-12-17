@@ -9,11 +9,11 @@ using System.Security.Claims;
 namespace HomeMindOrange1.Controllers;
 
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-[Authorize(Roles = "Technician,ServiceCenter")]
+[Authorize(Roles = "Admin,Technician,ServiceCenter")]
 [Route("provider-ai-assistant")]
 public class ProviderAiController(ApplicationDbContext db, OllamaService ollama, AiPromptService prompts, AISubscriptionService subscriptions) : Controller
 {
-    private string RoleName => User.IsInRole("Technician") ? "Technician" : "ServiceCenter";
+    private string RoleName => User.IsInRole("Admin") ? "Admin" : User.IsInRole("Technician") ? "Technician" : "ServiceCenter";
     private string Marker => "Workspace:" + RoleName;
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
 
@@ -21,6 +21,7 @@ public class ProviderAiController(ApplicationDbContext db, OllamaService ollama,
     {
         var now = DateTime.UtcNow;
         if (string.IsNullOrEmpty(UserId)) return false;
+        if (RoleName == "Admin") return true;
         if (RoleName == "Technician")
             return await db.ProviderSubscriptions.AnyAsync(s => s.Technician != null && s.Technician.UserId == UserId && s.Technician.IsApproved && !s.Technician.IsRejected && s.IsActive && s.Plan.IsActive && (s.TrialEndDate >= now || s.PaidUntil >= now));
         return await db.ProviderSubscriptions.AnyAsync(s => s.ServiceCenter != null && s.ServiceCenter.UserId == UserId && s.IsActive && s.Plan.IsActive && (s.TrialEndDate >= now || s.PaidUntil >= now));
@@ -85,7 +86,7 @@ public class ProviderAiController(ApplicationDbContext db, OllamaService ollama,
             encodedImage = Convert.ToBase64String(bytes);
         }
         else if (image != null) return BadRequest();
-        var usage = await subscriptions.TryUseAsync(UserId, feature);
+        var usage = RoleName == "Admin" ? (Allowed: true, Reason: "AdminAccess", UsageId: 0L) : await subscriptions.TryUseAsync(UserId, feature);
         if (!usage.Allowed)
         {
             TempData["AiError"] = usage.Reason == "PremiumRequired" ? "This feature requires Premium." : "Daily AI message limit reached.";

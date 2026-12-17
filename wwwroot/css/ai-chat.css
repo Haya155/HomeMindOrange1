@@ -21,6 +21,10 @@
 .chat-composer textarea{flex:1;resize:vertical;min-height:54px;max-height:150px;border:1px solid #d7e0e8;border-radius:12px;padding:13px 14px;outline:none;color:#263445}
 .chat-composer textarea:focus{border-color:#2a9d8f;box-shadow:0 0 0 3px rgba(42,157,143,.12)}
 .chat-composer button{width:48px;height:48px;border:0;border-radius:12px;background:#123b5d;color:#fff;font-size:18px}
+.chat-composer .ai-voice-button{background:#EAF8F5;color:#176B61;border:1px solid #BFE6DE}
+.chat-composer .ai-voice-button.is-listening{background:#FDECEC;color:#B42318;border-color:#F3B7B2;animation:ai-voice-pulse 1s infinite}
+@keyframes ai-voice-pulse{50%{box-shadow:0 0 0 5px rgba(180,35,24,.12)}}
+.technician-ai-suggestions{display:flex;flex-wrap:wrap;gap:7px;padding:8px 12px 0}.technician-ai-suggestions button{border:1px solid #cfe0e7;border-radius:999px;padding:7px 10px;background:#f4fafb;color:#31566a;font-size:11px;cursor:pointer}.technician-ai-suggestions button:hover{border-color:#2A9D8F;background:#EAF8F5;color:#176B61}
 .chat-hint{padding:0 20px 17px;margin:0;color:#788696;font-size:12px}.chat-hint i{color:#2a9d8f;margin-right:5px}
 .typing-dots{color:#64748b;font-style:italic}
 @media(max-width:650px){.chat-main{padding:28px 14px 54px}.chat-page-heading{flex-direction:column}.chat-device-row{align-items:flex-start;flex-direction:column}.chat-device-row select{width:100%}.chat-messages{height:58vh;padding:15px}.chat-message{max-width:96%}.chat-composer{padding:13px}.chat-suggestions{padding:12px 13px 0}}

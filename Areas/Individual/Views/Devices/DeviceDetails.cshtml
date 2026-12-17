@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
 
     <link rel="stylesheet" href="~/css/my-devices.css">
+    <link rel="stylesheet" href="~/css/device-details.css">
     <link rel="stylesheet" href="~/css/user-detail-popups.css">
     <link rel="stylesheet" href="~/css/animations.css">
     <link rel="stylesheet" href="~/css/app-shell.css">
@@ -68,6 +69,10 @@
 </div>
 
 @section Scripts {
+    <script>
+      const actions = document.querySelector('.form-actions');
+      if (actions) { const link = document.createElement('a'); link.className = 'ai-device-button'; link.href = '/ai-assistant?deviceId=@Model.DeviceId' + String.fromCharCode(38) + 'feature=MaintenanceHistoryAnalysis'; link.innerHTML = '<i class="bi bi-stars"></i> Analyze with HOMEmind AI'; actions.insertBefore(link, actions.firstChild); }
+    </script>
     <script src="~/js/animations.js"></script>
 <script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
 <script src="~/js/user-detail-popups.js"></script>

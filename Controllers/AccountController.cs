@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Concurrent;
 using System.ComponentModel.DataAnnotations;
+using HomeMindOrange1.Services;
 
 namespace HomeMindOrange1.Controllers
 {
@@ -16,13 +18,21 @@ namespace HomeMindOrange1.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ApplicationDbContext _context;
         private readonly ILogger<AccountController> _logger;
+        private readonly IEmailService _email;
+        private readonly IConfiguration _config;
+        private static readonly ConcurrentDictionary<string, DateTime> _lastConfirmationMail = new();
+        private static readonly ConcurrentDictionary<string, DateTime> _lastPasswordResetMail = new();
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             ApplicationDbContext context,
-            ILogger<AccountController> logger)
+            ILogger<AccountController> logger,
+            IEmailService email,
+            IConfiguration config)
         {
+            _email = email;
+            _config = config;
             _userManager = userManager;
             _signInManager = signInManager;
             _context = context;
@@ -41,6 +51,7 @@ namespace HomeMindOrange1.Controllers
             ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl)
                 ? returnUrl
                 : null;
+            ViewData["LoginNotice"] = TempData["LoginNotice"];
 
             return View("~/Views/Home/Login.cshtml");
         }
@@ -72,8 +83,6 @@ namespace HomeMindOrange1.Controllers
                 _ => null
             };
 
-            if (selectedRole == null)
-                return LoginError("Please select an account type.");
 
             // 1) Check email + password FIRST, so we never reveal which emails exist
             var user = await _userManager.FindByEmailAsync(model.Email.Trim());
@@ -92,6 +101,24 @@ namespace HomeMindOrange1.Controllers
                     return LoginError("This account is not allowed to sign in.");
 
                 return LoginError("Invalid email or password.");
+            }
+
+            // 1b) The email must be confirmed before anyone can sign in
+            if (!user.EmailConfirmed)
+            {
+                ViewData["NeedsConfirmation"] = user.Email;
+                return LoginError("Please confirm your email first. We sent you a confirmation link.");
+            }
+
+            // 2) No account type is posted anymore: detect it from the account's own roles
+            if (selectedRole == null)
+            {
+                foreach (var candidate in new[] { "Admin", "CompanyAdmin", "ServiceCenter", "Technician", "Individual" })
+                {
+                    if (await _userManager.IsInRoleAsync(user, candidate)) { selectedRole = candidate; break; }
+                }
+                if (selectedRole == null)
+                    return LoginError("This account has no account type assigned.");
             }
 
             // 2) Password is correct, now check the selected account type
@@ -345,10 +372,185 @@ namespace HomeMindOrange1.Controllers
                 return ShowError("Registration failed. Please try again.");
             }
 
-            HttpContext.Session.Remove("HOMEmind.AIChatSession");
-            await _signInManager.SignInAsync(user, isPersistent: false);
+            // The account stays locked until the owner opens the link we email to them.
+            var sent = await SendConfirmationEmailAsync(user);
+            TempData["LoginNotice"] = sent
+                ? "Account created. We sent a confirmation link to " + user.Email + ". Open it, then sign in."
+                : "Account created, but we could not send the confirmation email. Sign in to request a new one.";
+            return LocalRedirect("/login");
+        }
 
-            return LocalRedirect(GetDashboardUrl(registrationRole));
+        // ==========================================
+        // EMAIL CONFIRMATION
+        // ==========================================
+
+        [HttpGet("confirm-email")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ConfirmEmail(string? userId, string? token)
+        {
+            var user = string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token)
+                ? null : await _userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                TempData["LoginNotice"] = "This confirmation link is not valid.";
+                return LocalRedirect("/login");
+            }
+            if (user.EmailConfirmed)
+            {
+                TempData["LoginNotice"] = "Your email is already confirmed. You can sign in.";
+                return LocalRedirect("/login");
+            }
+            var result = await _userManager.ConfirmEmailAsync(user, token);
+            TempData["LoginNotice"] = result.Succeeded
+                ? "Email confirmed. You can sign in now."
+                : "This confirmation link is invalid or expired. Sign in to request a new one.";
+            return LocalRedirect("/login");
+        }
+
+        [HttpPost("resend-confirmation")]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendConfirmation(string? resendEmail)
+        {
+            // Same answer whether or not the email exists, so nobody can probe which emails are registered.
+            const string answer = "If this account exists and is not confirmed yet, we sent a new confirmation link.";
+            var clean = resendEmail?.Trim();
+            if (!string.IsNullOrEmpty(clean))
+            {
+                var key = clean.ToLowerInvariant();
+                var now = DateTime.UtcNow;
+                var tooSoon = _lastConfirmationMail.TryGetValue(key, out var last) && now - last < TimeSpan.FromMinutes(1);
+                if (!tooSoon)
+                {
+                    _lastConfirmationMail[key] = now;
+                    var user = await _userManager.FindByEmailAsync(clean);
+                    if (user != null && !user.EmailConfirmed) await SendConfirmationEmailAsync(user);
+                }
+            }
+            TempData["LoginNotice"] = answer;
+            return LocalRedirect("/login");
+        }
+
+        private async Task<bool> SendConfirmationEmailAsync(ApplicationUser user)
+        {
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var path = Url.Action("ConfirmEmail", "Account", new { userId = user.Id, token }) ?? "/confirm-email";
+            // Prefer a fixed site address from settings; the Host header can be faked by a visitor.
+            var baseUrl = _config["App:BaseUrl"] ?? _config["Authentication:PublicOrigin"];
+            var link = !string.IsNullOrWhiteSpace(baseUrl)
+                ? baseUrl.TrimEnd('/') + path
+                : $"{Request.Scheme}://{Request.Host}{path}";
+            var name = System.Net.WebUtility.HtmlEncode(user.FullName);
+            var body = $"<p>Hello {name},</p><p>Welcome to HOMEmind. Please confirm your email to activate your account:</p>" +
+                       $"<p><a href=\"{link}\">Confirm my email</a></p>" +
+                       "<p>The link works for 24 hours. If you did not create this account, ignore this message.</p>";
+            return await _email.SendAsync(user.Email!, "Confirm your HOMEmind email", body);
+        }
+
+
+        // ==========================================
+        // FORGOT PASSWORD
+        // ==========================================
+
+        [HttpPost("forgot-password")]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(string? email)
+        {
+            // Always show the same response to avoid revealing whether an account exists.
+            const string message = "If this email has a confirmed account, we sent a password reset link.";
+            var cleanEmail = email?.Trim();
+
+            if (!string.IsNullOrWhiteSpace(cleanEmail) && new EmailAddressAttribute().IsValid(cleanEmail))
+            {
+                var key = cleanEmail.ToLowerInvariant();
+                var now = DateTime.UtcNow;
+                var tooSoon = _lastPasswordResetMail.TryGetValue(key, out var last)
+                    && now - last < TimeSpan.FromMinutes(1);
+
+                if (!tooSoon)
+                {
+                    _lastPasswordResetMail[key] = now;
+                    var user = await _userManager.FindByEmailAsync(cleanEmail);
+
+                    // Only confirmed accounts can receive a password reset link.
+                    if (user != null && user.EmailConfirmed)
+                    {
+                        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+                        var path = Url.Action("ResetPassword", "Account",
+                            new { userId = user.Id, token });
+
+                        var baseUrl = _config["App:BaseUrl"] ?? _config["Authentication:PublicOrigin"];
+                        var link = !string.IsNullOrWhiteSpace(baseUrl)
+                            ? baseUrl.TrimEnd('/') + path
+                            : $"{Request.Scheme}://{Request.Host}{path}";
+
+                        var safeName = System.Net.WebUtility.HtmlEncode(user.FullName);
+                        var body = $"<p>Hello {safeName},</p>" +
+                                   "<p>We received a request to reset your HOMEmind password.</p>" +
+                                   $"<p><a href=\"{link}\">Reset my password</a></p>" +
+                                   "<p>This link can only be used once. If you did not request this, you can ignore this email.</p>";
+
+                        var sent = await _email.SendAsync(user.Email!, "Reset your HOMEmind password", body);
+                        if (!sent)
+                            _logger.LogError("Password reset email could not be sent for user {UserId}", user.Id);
+                    }
+                }
+            }
+
+            ViewData["ForgotPasswordMessage"] = message;
+            return View("~/Views/Home/ForgotPassword.cshtml");
+        }
+
+        [HttpGet("reset-password")]
+        [AllowAnonymous]
+        public IActionResult ResetPassword(string? userId, string? token)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
+                ViewData["ResetPasswordError"] = "This password reset link is invalid or incomplete.";
+
+            ViewData["UserId"] = userId;
+            ViewData["Token"] = token;
+            return View("~/Views/Home/ResetPassword.cshtml");
+        }
+
+        [HttpPost("reset-password")]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(
+            string? userId, string? token, string? password, string? confirmPassword)
+        {
+            ViewData["UserId"] = userId;
+            ViewData["Token"] = token;
+
+            if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
+            {
+                ViewData["ResetPasswordError"] = "This password reset link is invalid or incomplete.";
+                return View("~/Views/Home/ResetPassword.cshtml");
+            }
+
+            if (string.IsNullOrWhiteSpace(password) || password != confirmPassword)
+            {
+                ViewData["ResetPasswordError"] = "Please enter matching passwords.";
+                return View("~/Views/Home/ResetPassword.cshtml");
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                ViewData["ResetPasswordError"] = "This password reset link is invalid or has expired.";
+                return View("~/Views/Home/ResetPassword.cshtml");
+            }
+
+            var result = await _userManager.ResetPasswordAsync(user, token, password);
+            if (!result.Succeeded)
+            {
+                ViewData["ResetPasswordError"] = string.Join(" ", result.Errors.Select(e => e.Description));
+                return View("~/Views/Home/ResetPassword.cshtml");
+            }
+
+            TempData["LoginNotice"] = "Your password has been reset successfully. You can sign in now.";
+            return LocalRedirect("/login");
         }
 
         // ==========================================

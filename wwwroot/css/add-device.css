@@ -759,3 +759,49 @@ textarea {
         padding: 22px 14px 35px;
     }
 }
+
+/* Existing-file actions on the edit form */
+.form-group:has(input[type="file"]) > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 9px 13px;
+    border: 1px solid #2A9D8F;
+    border-radius: 9px;
+    background: #2A9D8F;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.form-group:has(input[type="file"]) > a:hover {
+    background: #217f74;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 16px rgba(42, 157, 143, .22);
+}
+
+.form-group:has(input[type="file"]) > label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    margin-top: 12px;
+    padding: 8px 11px;
+    border: 1px solid #dce6eb;
+    border-radius: 9px;
+    background: #f6f9fb;
+    color: #40536a;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.form-group:has(input[type="file"]) > label:has(input[type="checkbox"]) input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #2A9D8F;
+}

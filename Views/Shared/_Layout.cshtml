@@ -1,13 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name" dir="@(System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
 <head>
+    <script src="~/js/hm-theme-init.js"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"]</title>
     @await RenderSectionAsync("Head", required: false)
+    <link rel="stylesheet" href="~/css/hm-preferences.css" />
+    <link rel="stylesheet" href="~/css/theme.css" />
 </head>
-<body data-company-auth="@(User.Identity?.IsAuthenticated == true && User.IsInRole("CompanyAdmin") ? "true" : "false")" data-provider-role="@(User.Identity?.IsAuthenticated == true ? (User.IsInRole("Technician") ? "technician" : User.IsInRole("ServiceCenter") ? "service-center" : "") : "")" class="@ViewData["BodyClass"]" data-individual-auth="@(User.Identity?.IsAuthenticated == true && User.IsInRole("Individual") ? "true" : "false")">
+<body data-company-auth="@(User.Identity?.IsAuthenticated == true && User.IsInRole("CompanyAdmin") ? "true" : "false")" data-provider-role="@(User.Identity?.IsAuthenticated == true ? (User.IsInRole("Admin") ? "admin" : User.IsInRole("Technician") ? "technician" : User.IsInRole("ServiceCenter") ? "service-center" : "") : "")" class="@ViewData["BodyClass"]" data-individual-auth="@(User.Identity?.IsAuthenticated == true && User.IsInRole("Individual") ? "true" : "false")">
+    @if (ViewData["PreferencesInNavbar"] is not true)
+    {
+        <partial name="~/Views/Shared/_HmPreferences.cshtml" />
+    }
     @RenderBody()
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/hm-language.js" asp-append-version="true"></script>
+    <script src="~/js/hm-preferences.js"></script>
 </body>
 </html>

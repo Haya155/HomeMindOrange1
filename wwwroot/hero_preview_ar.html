@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" data-hm-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HOMEmind hero preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>/* =====================================================
+   HOMEmind theme - one place for the root colors.
+   Load this file LAST on every page.
+===================================================== */
+:root {
+    --c-navy: #123B5D;
+    --c-navy-deep: #0B2942;
+    --c-teal: #2A9D8F;
+    --c-teal-light: #72D1C4;
+    --c-page: #F7FAFC;
+    --c-muted: #64748B;
+    --c-text: #172033;
+    --c-border: #E2E8F0;
+    --c-soft: #EAF4F8;
+    --c-mint: #E6F6F2;
+    --c-white: #FFFFFF;
+    --c-radius: 16px;
+    --c-shadow: 0 8px 28px rgba(15, 41, 66, 0.06);
+    --c-shadow-hover: 0 16px 34px rgba(15, 41, 66, 0.12);
+}
+
+/* ---------- Shared light / dark palette ---------- */
+html[data-hm-theme="light"] {
+    color-scheme: light;
+    --bs-body-bg: var(--c-page);
+    --bs-body-color: var(--c-text);
+    --bs-border-color: var(--c-border);
+    --bs-primary: var(--c-teal);
+    --bs-link-color: var(--c-teal);
+}
+html[data-hm-theme="dark"] {
+    color-scheme: dark;
+    --c-page: #0B1625;
+    --c-white: #142538;
+    --c-text: #E8F1F8;
+    --c-muted: #AEC0D1;
+    --c-border: #294158;
+    --c-soft: #193248;
+    --c-mint: #123B3A;
+    --c-navy: #A9D7F7;
+    --c-navy-deep: #E8F1F8;
+    --c-teal: #5ED9C5;
+    --bs-body-bg: var(--c-page);
+    --bs-body-color: var(--c-text);
+    --bs-secondary-bg: var(--c-white);
+    --bs-tertiary-bg: var(--c-soft);
+    --bs-border-color: var(--c-border);
+    --bs-primary: var(--c-teal);
+    --bs-link-color: var(--c-teal);
+    --bs-table-bg: var(--c-white);
+    --bs-table-color: var(--c-text);
+    --bs-table-border-color: var(--c-border);
+}
+html[data-hm-theme="dark"] body,
+html[data-hm-theme="dark"] .dashboard-layout,
+html[data-hm-theme="dark"] .main-content,
+html[data-hm-theme="dark"] .page-stack {
+    background: var(--c-page);
+    color: var(--c-text);
+}
+html[data-hm-theme="dark"] :is(.app-nav, .home-navbar, .panel, .stat-card, .job-card, .site-card, .tech-card, .device-card, .hx-card, .card, .modal-content, .dropdown-menu, .app-drop-menu, .pp-card, .pp-nav, .auth-card, .form-card, .table-card) {
+    background-color: var(--c-white) !important;
+    color: var(--c-text);
+    border-color: var(--c-border) !important;
+}
+html[data-hm-theme="dark"] :is(h1, h2, h3, h4, h5, h6, p, label, th, td, .stat-label, .panel-eyebrow, .app-link, .app-drop-menu a, .app-menu-head, .text-muted) {
+    color: var(--c-text);
+}
+html[data-hm-theme="dark"] :is(input, select, textarea, .form-control, .form-select) {
+    background: var(--c-soft) !important;
+    color: var(--c-text) !important;
+    border-color: var(--c-border) !important;
+}
+html[data-hm-theme="dark"] :is(input, textarea)::placeholder { color: var(--c-muted) !important; }
+html[data-hm-theme="dark"] :is(.table, .table > :not(caption) > * > *, .list-group-item) {
+    --bs-table-bg: var(--c-white);
+    --bs-table-color: var(--c-text);
+    --bs-table-border-color: var(--c-border);
+    background-color: var(--c-white);
+    color: var(--c-text);
+    border-color: var(--c-border);
+}
+html[data-hm-theme="dark"] .app-footer,
+html[data-hm-theme="dark"] .home-footer { background: #07111D; }
+
+/* ---------- Arabic reading direction ---------- */
+html[dir="rtl"] body { font-family: Tahoma, Arial, sans-serif; text-align: right; }
+html[dir="rtl"] :is(input, textarea, select) { text-align: right; }
+html[dir="rtl"] :is(.app-nav-inner, .app-links, .app-actions, .panel-header, .form-grid, .stats-grid, .card-grid) { direction: rtl; }
+html[dir="rtl"] .app-drop-menu.right { right: auto; left: 0; }
+
+/* ---------- Footers use the root navy (no near-black) ---------- */
+.home-footer,
+.app-footer {
+    background: var(--c-navy-deep);
+}
+
+/* ---------- Cards: same height, same radius, same hover ---------- */
+.stats-grid,
+.card-grid,
+.hx-grid {
+    align-items: stretch;
+}
+.stat-card,
+.job-card,
+.site-card,
+.tech-card,
+.device-card,
+.hx-card {
+    height: 100%;
+}
+.site-card,
+.tech-card,
+.device-card,
+.panel {
+    border-radius: var(--c-radius);
+}
+
+/* ---------- Page entrance + hover animation (CSS only) ---------- */
+@keyframes hx-fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+}
+.main-content > section,
+.main-content > .panel,
+.plans-main > * {
+    animation: hx-fade-up .5s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+    .main-content > section, .main-content > .panel, .plans-main > * { animation: none; }
+}
+
+/* ---------- Account menu: subscription link ---------- */
+.app-drop-menu a .sub-pill {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--c-mint);
+    color: var(--c-teal);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* ---------- Subscription reminder banner (provider pages) ---------- */
+.sub-banner {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 12px 16px;
+    border: 1px solid #F5D9A1; border-radius: 14px; background: #FFF9EC; color: #92400E;
+    font-size: 13.5px; font-weight: 600;
+}
+.sub-banner a { margin-left: auto; color: #92400E; font-weight: 800; text-decoration: underline; }
+
+/* ---------- Agent pages ---------- */
+.card-grid.agent-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px; }
+.tech-card { display: flex; flex-direction: column; gap: 14px; }
+.agent-person { display: flex; align-items: center; gap: 12px; }
+.agent-person h3 { margin: 0; font-size: 15px; color: var(--c-navy-deep); }
+.agent-person p { margin: 0; font-size: 12px; color: var(--c-muted); }
+.agent-person .badge { margin-left: auto; }
+.agent-person .app-avatar { flex: none; }
+.agent-plan { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 4px 0 8px; }
+.agent-plan strong { font-size: 34px; line-height: 1; color: var(--c-navy); }
+.agent-plan small { font-size: 13px; color: var(--c-muted); }
+@media (max-width: 900px) { .card-grid.agent-cards { grid-template-columns: 1fr; } }
+
+[hidden] { display: none !important; }
+
+/* ---------- Device cards: same column width in every room group ---------- */
+.devices-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); grid-auto-rows: auto; }
+.device-card { min-height: 0; }
+.room-heading { margin: 26px 0 12px; }
+/* Roles on home: keep the price pill on one line */
+.hx-role .price { white-space: nowrap; font-size: 11.5px; }
+/* HOMEmind motion hero - brand colors come from theme.css (--c-navy, --c-teal ...) */
+.hm-hero{position:relative;overflow:hidden;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:clamp(110px,14vh,150px) 0 clamp(56px,8vh,90px);background:linear-gradient(160deg,var(--c-page,#F7FAFC) 0%,var(--c-mint,#E6F6F2) 100%);color:var(--c-navy,#123B5D);isolation:isolate}
+.hm-hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hm-hero-bg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--c-border,#E2E8F0) 1px,transparent 1px),linear-gradient(90deg,var(--c-border,#E2E8F0) 1px,transparent 1px);background-size:56px 56px;opacity:.55;-webkit-mask-image:radial-gradient(ellipse at 60% 45%,#000 0,transparent 70%);mask-image:radial-gradient(ellipse at 60% 45%,#000 0,transparent 70%)}
+.hm-hero-bg .o{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:hmDrift 16s ease-in-out infinite alternate}
+.hm-hero-bg .o1{width:46vmax;height:46vmax;background:#72D1C4;inset-block-start:-18vmax;inset-inline-end:-12vmax;opacity:.42}
+.hm-hero-bg .o2{width:34vmax;height:34vmax;background:#123B5D;inset-block-end:-16vmax;inset-inline-start:-10vmax;opacity:.18;animation-delay:-5s}
+.hm-hero-bg .o3{width:22vmax;height:22vmax;background:#2A9D8F;inset-block-start:30%;inset-inline-start:38%;opacity:.22;animation-delay:-9s}
+@keyframes hmDrift{to{transform:translate3d(4vmax,3vmax,0) scale(1.12)}}
+.hm-hero-wrap{width:min(1240px,100%);margin-inline:auto;padding-inline:clamp(18px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,64px);align-items:center}
+.hm-hero-copy{animation:hmUp .8s cubic-bezier(.2,.7,.2,1) both}
+.hm-pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:var(--c-white,#fff);border:1px solid var(--c-border,#E2E8F0);box-shadow:var(--c-shadow);font-size:13.5px;font-weight:600;color:var(--c-navy)}
+.hm-pill b{width:9px;height:9px;border-radius:50%;background:var(--c-teal,#2A9D8F);box-shadow:0 0 0 0 rgba(42,157,143,.55);animation:hmPulse 2s infinite}
+@keyframes hmPulse{70%{box-shadow:0 0 0 10px rgba(42,157,143,0)}100%{box-shadow:0 0 0 0 rgba(42,157,143,0)}}
+.hm-hero h1{margin:22px 0 18px;font-size:clamp(2.3rem,5.2vw,4.3rem);line-height:1.1;font-weight:800;letter-spacing:-.02em;color:var(--c-navy)}
+.hm-rot{display:inline-grid;vertical-align:bottom;overflow:hidden;padding-bottom:.12em}
+.hm-rot em{grid-area:1/1;font-style:normal;background:linear-gradient(90deg,#2A9D8F,#1B7F8C);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateY(60%);transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1)}
+.hm-rot em.on{opacity:1;transform:none}.hm-rot em.out{opacity:0;transform:translateY(-60%)}
+.hm-hero-sub{max-width:34em;font-size:clamp(1rem,1.5vw,1.2rem);line-height:1.7;color:var(--c-muted,#64748B);margin:0 0 28px}
+.hm-cta{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:30px}
+.hm-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:14px;font-weight:700;font-size:15.5px;text-decoration:none;transition:transform .25s,box-shadow .25s,background .25s}
+.hm-btn.pri{background:linear-gradient(135deg,#2A9D8F,#1F8579);color:#fff;box-shadow:0 12px 26px rgba(42,157,143,.35)}
+.hm-btn.pri:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(42,157,143,.45);color:#fff}
+.hm-btn.sec{background:var(--c-white,#fff);color:var(--c-navy);border:1px solid var(--c-border,#E2E8F0)}
+.hm-btn.sec:hover{transform:translateY(-3px);box-shadow:var(--c-shadow-hover);color:var(--c-navy)}
+.hm-btn i{transition:transform .25s}.hm-btn.pri:hover i{transform:translateX(4px)}[dir=rtl] .hm-btn.pri:hover i{transform:translateX(-4px)}
+.hm-chips{display:flex;flex-wrap:wrap;gap:10px}
+.hm-chips span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,var(--c-white,#fff) 70%,transparent);border:1px solid var(--c-border,#E2E8F0);font-size:13.5px;font-weight:600;color:var(--c-text,#172033);backdrop-filter:blur(6px)}
+.hm-chips i{color:var(--c-teal,#2A9D8F);font-size:16px}
+/* visual */
+.hm-visual{position:relative;min-height:600px;display:grid;place-items:center;animation:hmUp .9s .15s cubic-bezier(.2,.7,.2,1) both}
+.hm-px{position:absolute;z-index:3;transform:translate3d(calc(var(--mx,0)*var(--k,14)*1px),calc(var(--my,0)*var(--k,14)*1px),0);transition:transform .25s ease-out}
+.hm-px.p1{inset-block-start:7%;inset-inline-start:-2%;--k:-18}.hm-px.p2{inset-block-end:22%;inset-inline-start:-6%;--k:22}.hm-px.p3{inset-block-end:5%;inset-inline-end:-2%;--k:-12}
+.hm-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:var(--c-white,#fff);border:1px solid var(--c-border,#E2E8F0);box-shadow:0 18px 44px rgba(15,41,66,.16);color:var(--c-text);font-size:13px;animation:hmFloat 6s ease-in-out infinite}
+.p2 .hm-card{animation-delay:-2s}.p3 .hm-card{animation-delay:-4s}
+@keyframes hmFloat{50%{transform:translateY(-12px)}}
+.hm-card b{display:block;font-size:14.5px;color:var(--c-navy)}.hm-card small{color:var(--c-muted);font-size:12px}
+.hm-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--c-mint,#E6F6F2);color:var(--c-teal);font-size:19px;flex:none}
+.hm-ring{width:54px;height:54px;flex:none;position:relative}.hm-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hm-ring circle{fill:none;stroke-width:6;stroke-linecap:round}.hm-ring .t{stroke:var(--c-soft,#EAF4F8)}.hm-ring .v{stroke:var(--c-teal);stroke-dasharray:151;stroke-dashoffset:151;animation:hmRing 2.4s .6s ease-out forwards}
+@keyframes hmRing{to{stroke-dashoffset:12}}.hm-ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--c-navy)}
+.hm-bar{height:6px;border-radius:6px;background:var(--c-soft);margin-top:7px;overflow:hidden;width:130px}.hm-bar i{display:block;height:100%;width:30%;border-radius:6px;background:linear-gradient(90deg,#2A9D8F,#72D1C4);animation:hmBar 4s ease-in-out infinite}
+@keyframes hmBar{0%{width:12%}70%,100%{width:92%}}
+/* phone */
+.hm-phone{position:relative;z-index:2;width:min(310px,78vw);aspect-ratio:310/590;border-radius:46px;padding:11px;background:#0B2942;box-shadow:0 40px 80px rgba(11,41,66,.38),inset 0 0 0 2px rgba(255,255,255,.08);transform:rotate(-3deg);animation:hmPhone 9s ease-in-out infinite}
+@keyframes hmPhone{50%{transform:rotate(-1deg) translateY(-8px)}}
+.hm-phone::before{content:"";position:absolute;inset-block-start:18px;inset-inline:0;margin:auto;width:84px;height:22px;border-radius:14px;background:#0B2942;z-index:3}
+.hm-screen{height:100%;border-radius:36px;overflow:hidden;background:var(--c-page,#F7FAFC);display:flex;flex-direction:column}
+.hm-top{display:flex;align-items:center;gap:10px;padding:44px 16px 12px;background:linear-gradient(135deg,#123B5D,#0F4A63);color:#fff}
+.hm-av{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#2A9D8F;font-weight:800}.hm-top b{display:block;font-size:14px}.hm-top small{opacity:.8;font-size:11.5px}.hm-top small::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#72D1C4;margin-inline-end:5px}
+.hm-msgs{flex:1;display:flex;flex-direction:column;gap:10px;padding:16px 14px;overflow:hidden}
+.hm-m{max-width:86%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.5;animation:hmPop .45s cubic-bezier(.2,.9,.3,1.2) both}
+.hm-m.u{align-self:flex-end;background:#2A9D8F;color:#fff;border-end-end-radius:4px}.hm-m.a{align-self:flex-start;background:var(--c-white,#fff);color:var(--c-text);border:1px solid var(--c-border);border-end-start-radius:4px}
+.hm-m.dots{display:flex;gap:4px;padding:13px 14px}.hm-m.dots i{width:7px;height:7px;border-radius:50%;background:var(--c-muted);animation:hmDot 1s infinite}.hm-m.dots i:nth-child(2){animation-delay:.15s}.hm-m.dots i:nth-child(3){animation-delay:.3s}
+@keyframes hmDot{40%{transform:translateY(-5px);opacity:.4}}@keyframes hmPop{from{opacity:0;transform:translateY(10px) scale(.94)}}
+.hm-m.t{align-self:stretch;max-width:none;background:var(--c-mint);border:1px solid color-mix(in srgb,var(--c-teal) 35%,transparent);display:flex;align-items:center;gap:10px}
+.hm-m.t i{font-size:22px;color:var(--c-teal)}.hm-m.t b{display:block;font-size:13px;color:var(--c-navy)}.hm-m.t small{color:var(--c-muted);font-size:11.5px}
+.hm-msgs.fade{opacity:0;transition:opacity .5s}
+.hm-scroll{position:absolute;inset-block-end:18px;inset-inline:0;margin:auto;width:26px;height:42px;border:2px solid var(--c-muted);border-radius:16px;opacity:.55;display:block}
+.hm-scroll::after{content:"";position:absolute;inset-block-start:8px;inset-inline:0;margin:auto;width:4px;height:8px;border-radius:3px;background:var(--c-teal);animation:hmWheel 1.6s infinite}@keyframes hmWheel{60%{transform:translateY(14px);opacity:0}}
+@keyframes hmUp{from{opacity:0;transform:translateY(28px)}}
+@media(max-width:960px){.hm-hero{align-items:flex-start}.hm-hero-wrap{grid-template-columns:1fr}.hm-visual{min-height:560px}.hm-px.p1{inset-inline-start:0}.hm-px.p2{display:none}.hm-px.p3{inset-inline-end:0}.hm-scroll{display:none}}
+@media(prefers-reduced-motion:reduce){.hm-hero *{animation:none!important;transition:none!important}.hm-ring .v{stroke-dashoffset:12}.hm-rot em:first-child{opacity:1;transform:none}}
+body{margin:0;font-family:Inter,"Segoe UI",Tahoma,sans-serif;background:var(--c-page)}</style></head><body><section id="home" class="hm-hero">
+    <div class="hm-hero-bg" aria-hidden="true"><i class="o o1"></i><i class="o o2"></i><i class="o o3"></i></div>
+    <div class="hm-hero-wrap">
+        <div class="hm-hero-copy">
+            <span class="hm-pill"><b></b>صيانة المنازل الذكية بقوة الذكاء الاصطناعي</span>
+            <h1>صيانة بيتك صارت <span class="hm-rot"><em class="on">أسهل.</em><em>أسرع.</em><em>أذكى.</em></span></h1>
+            <p class="hm-hero-sub">احكي مشكلتك للمساعد الذكي، خذ تشخيص آمن، واحجز الفني المناسب والموثوق. وكل صيانة بتنحفظ بمكان واحد.</p>
+            <div class="hm-cta">
+                <a class="hm-btn pri" href="#login?signup=true">ابدأ الآن <i class="bi bi-arrow-right"></i></a>
+                <a class="hm-btn sec" href="#how-it-works"><i class="bi bi-play-circle"></i> كيف يعمل</a>
+            </div>
+            <div class="hm-chips"><span><i class="bi bi-cpu"></i>تشخيص بالذكاء الاصطناعي</span><span><i class="bi bi-patch-check"></i>فنيون موثّقون</span><span><i class="bi bi-clock-history"></i>سجل صيانة كامل</span></div>
+        </div>
+        <div class="hm-visual" aria-hidden="true">
+            <div class="hm-px p1"><div class="hm-card"><div class="hm-ring"><svg viewBox="0 0 54 54"><circle class="t" cx="27" cy="27" r="24"/><circle class="v" cx="27" cy="27" r="24"/></svg><span>92%</span></div><div><b>صحة البيت</b><small>4 أجهزة تحت المراقبة</small></div></div></div>
+            <div class="hm-phone" data-u="غسالتي ما بتصرّف الماي. شو ممكن يكون السبب؟" data-a="غالباً فلتر التصريف مسدود. افصل الكهربا أول، وبعدين بنفحصه بأمان." data-tt="تم ترشيح فني" data-ts="معتمد، تقييم 4.9، على بعد 12 دقيقة">
+                <div class="hm-screen"><div class="hm-top"><span class="hm-av">H</span><div><b>HOMEmind AI</b><small>متصل</small></div></div><div class="hm-msgs"></div></div>
+            </div>
+            <div class="hm-px p2"><div class="hm-card"><span class="hm-ico"><i class="bi bi-person-badge"></i></span><div><b>الفني بالطريق</b><small>يصل خلال 12 دقيقة</small><div class="hm-bar"><i></i></div></div></div></div>
+            <div class="hm-px p3"><div class="hm-card"><span class="hm-ico"><i class="bi bi-check2-circle"></i></span><div><b>تمت الصيانة</b><small>انحفظت بسجلّك</small></div></div></div>
+        </div>
+    </div>
+    <a class="hm-scroll" href="#discover" aria-label="انزل للأسفل"></a>
+</section><script>(()=>{const hero=document.querySelector('.hm-hero');if(!hero)return;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* rotating headline word */
+const ems=[...hero.querySelectorAll('.hm-rot em')];let r=0;
+if(!still&&ems.length>1)setInterval(()=>{const a=ems[r];r=(r+1)%ems.length;const b=ems[r];a.classList.add('out');a.classList.remove('on');setTimeout(()=>{a.classList.remove('out');b.classList.add('on')},180)},2600);
+/* mouse parallax */
+if(!still&&matchMedia('(hover:hover)').matches)hero.addEventListener('pointermove',e=>{const b=hero.getBoundingClientRect();hero.style.setProperty('--mx',((e.clientX-b.left)/b.width-.5)*2);hero.style.setProperty('--my',((e.clientY-b.top)/b.height-.5)*2)});
+/* looping assistant conversation */
+const ph=hero.querySelector('.hm-phone'),box=hero.querySelector('.hm-msgs');if(!ph||!box)return;const d=ph.dataset;let vis=true,run=0;
+const add=(cls,html)=>{const e=document.createElement('div');e.className='hm-m '+cls;e.innerHTML=html;box.appendChild(e);return e};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function loop(id){while(id===run){box.classList.remove('fade');box.innerHTML='';
+if(still){add('u',d.u);add('a',d.a);add('t','<i class="bi bi-patch-check-fill"></i><div><b>'+d.tt+'</b><small>'+d.ts+'</small></div>');return}
+await wait(500);if(id!==run)return;add('u',d.u);await wait(900);const t=add('dots','<i></i><i></i><i></i>');await wait(1500);t.remove();add('a',d.a);await wait(1600);
+add('t','<i class="bi bi-patch-check-fill"></i><div><b>'+d.tt+'</b><small>'+d.ts+'</small></div>');await wait(3800);box.classList.add('fade');await wait(600);
+while(!vis&&id===run)await wait(400)}}
+new IntersectionObserver(e=>{vis=e[0].isIntersecting},{threshold:.1}).observe(hero);
+run++;loop(run)})();
+</script></body></html>

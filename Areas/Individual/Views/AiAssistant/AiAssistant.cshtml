@@ -13,6 +13,7 @@
 <link href="~/css/ai-photo-upload.css" rel="stylesheet" asp-append-version="true" />
 <link href="~/css/ai-chat-polish.css" rel="stylesheet" asp-append-version="true" />
 <link href="~/css/ai-chat.css" rel="stylesheet"/>
+<link href="~/css/ai-features-panel.css" rel="stylesheet"/>
 <link href="~/css/user-detail-popups.css" rel="stylesheet"/>
 <link href="~/css/animations.css" rel="stylesheet"/>
 <link href="~/css/app-shell.css" rel="stylesheet"/>
@@ -68,6 +69,7 @@ html.hm-ai-embedded .chat-hint{padding:8px 12px 10px;font-size:10px;}
   <div><p class="page-label">CHAT</p><h2>What is happening with your device?</h2><p>Describe the problem in your own words.</p></div>
   <button id="clearChat" class="clear-chat" type="button"><i class="bi bi-arrow-counterclockwise"></i> New chat</button>
 </section>
+<partial name="_AiFeaturesPanel" model="(HomeMindOrange1.ViewModels.AiFeaturesPanelModel)ViewBag.AiFeatures" />
 <section class="chat-card" aria-label="AI assistant conversation">
   <div id="aiSubscriptionStatus" data-url="@Url.Content("~/ai-assistant/subscription")" class="hm-ai-plan" aria-live="polite">
     <div class="hm-ai-plan-top"><strong data-plan>Loading AI plan...</strong><span data-access></span></div>

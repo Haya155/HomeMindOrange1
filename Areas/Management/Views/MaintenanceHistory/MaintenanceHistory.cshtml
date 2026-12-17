@@ -3,6 +3,12 @@
     var latest = Model.FirstOrDefault();
     var groups = Model.GroupBy(r => r.DeviceId).ToList();
     var total = Model.Sum(r => r.Invoice?.TotalAmount ?? 0m);
+    var latestNotes = (latest?.Invoice?.Notes ?? "No invoice notes recorded.")
+        .Replace("Reported issue:", "\nReported issue:")
+        .Replace("Customer follow-up:", "\nCustomer follow-up:")
+        .Replace("Parts replaced:", "\nParts replaced:")
+        .Replace("Work completed:", "\nWork completed:")
+        .Replace("Notes:", "\nNotes:");
     ViewData["Title"] = "Maintenance History | HOMEmind";
     ViewData["BodyClass"] = "app-page role-individual";
 }
@@ -128,56 +134,6 @@
         </section>
 
 
-        <!-- ================= DEVICE SUMMARY ================= -->
-
-        <section class="section-block">
-
-            <div class="section-heading">
-
-                <div>
-
-                    <p class="section-label">
-                        MAINTENANCE OVERVIEW
-                    </p>
-
-                    <h2>Device Maintenance Status</h2>
-
-                </div>
-
-            </div>
-
-
-            <div class="device-summary-grid">
-
-                @foreach (var group in groups)
-                {
-                    var record = group.First();
-                    <div class="device-summary-card">
-                        <div class="device-summary-top">
-                            <div class="device-icon ac-icon"><i class="bi bi-tools"></i></div>
-                            <span class="maintenance-status good">Service recorded</span>
-                        </div>
-                        <h3>@record.Device.Name</h3>
-                        <p>@record.Device.Manufacturer.Name · @record.Device.Location</p>
-                        <div class="device-summary-footer">
-                            <span>Last service</span>
-                            <strong>@(record.CompletedAt?.ToString("MMM dd, yyyy") ?? "Not recorded")</strong>
-                        </div>
-                        <div class="device-summary-footer">
-                            <span>Services recorded</span><strong>@group.Count()</strong>
-                        </div>
-                    </div>
-                }
-                @if (groups.Count == 0)
-                {
-                    <p>No completed services yet.</p>
-                }
-
-            </div>
-
-        </section>
-
-
         <!-- ================= HISTORY ================= -->
 
         <section class="section-block">
@@ -263,7 +219,7 @@
                 </div>
                 <div class="technician-note">
                     <div class="note-icon"><i class="bi bi-chat-left-text"></i></div>
-                    <div><strong>Service Notes</strong><p>@(latest.Invoice?.Notes ?? "No invoice notes recorded.")</p></div>
+                    <div><strong>Service Notes</strong><p class="maintenance-notes">@latestNotes.Trim()</p></div>
                 </div>
             </section>
         }

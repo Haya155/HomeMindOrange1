@@ -1,0 +1,88 @@
+<!doctype html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOMEmind Story</title><style>
+body{margin:0;font-family:Inter,"Segoe UI",Tahoma,sans-serif;background:transparent;text-align:center;overflow:hidden}
+svg{display:block;margin:auto;width:100%;max-width:900px;height:auto;border-radius:18px;font-weight:600}
+button{border:1px solid #cbd9e3;background:#fff;color:#123B5D;border-radius:20px;padding:6px 16px;margin:6px;cursor:pointer}
+.o{opacity:0;visibility:hidden;transition:.6s}.o.on{opacity:1;visibility:visible}
+.drop{animation:drop 1s ease-in infinite}@keyframes drop{to{transform:translateY(55px);opacity:0}}
+.pud{transform-origin:590px 380px;animation:pud 3s ease-out both}@keyframes pud{from{transform:scale(.2)}}
+.q{animation:bob 1.2s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-10px)}}
+.tech{transform:translateX(-520px);transition:2s}.tech.on{transform:none}
+.wr{transform-origin:505px 270px;animation:wr .5s ease-in-out infinite alternate}@keyframes wr{to{transform:rotate(25deg)}}
+.shake{animation:shake .18s linear infinite alternate}@keyframes shake{to{transform:translateX(3px)}}
+.spin,.blink,.pop{transform-box:fill-box;transform-origin:center}.spin{animation:spin 1.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.blink{animation:blink 3.5s infinite}@keyframes blink{95%{transform:scaleY(.1)}}
+.pop{animation:pop .9s ease-in-out infinite alternate}@keyframes pop{from{transform:scale(.5);opacity:.4}}
+.walking .leg{animation:leg .3s ease-in-out infinite alternate;transform-origin:462px 318px}@keyframes leg{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.dot{cursor:pointer;fill:#b8cdd6}.dot.on{fill:#2A9D8F}
+.paused *{animation-play-state:paused!important}
+</style></head><body>
+<svg id="s" viewBox="0 0 800 450" role="img" aria-label="HOMEmind story">
+<rect width="800" height="450" fill="#EAF4F8"/><rect y="360" width="800" height="90" fill="#d5e5ea"/>
+<path d="M0 90H800M0 180H800M0 270H800M100 0V360M300 0V360M500 0V360M700 0V360" stroke="#fff" stroke-width="2" opacity=".7"/>
+<g stroke="#fff" stroke-width="8"><rect x="45" y="60" width="100" height="120" rx="8" fill="#bfe3f2"/><path d="M95 60v120M45 120h100"/></g>
+<rect x="545" y="105" width="165" height="9" rx="4" fill="#9fc3cc"/><rect x="562" y="62" width="30" height="43" rx="7" fill="#2A9D8F"/><rect x="602" y="75" width="24" height="30" rx="6" fill="#123B5D"/>
+<path d="M682 105q-30-30-8-45q5 20 8 30q4-35 28-35q0 30-28 50" fill="#4f9d6f"/>
+<path d="M60 310h90l-12 70H72z" fill="#d9b98c"/><path d="M65 310q20-35 45-8q20-25 35 8" fill="#72D1C4"/>
+<!-- washer -->
+<g class="shake-me">
+<rect x="540" y="190" width="160" height="180" rx="14" fill="#fff" stroke="#123B5D" stroke-width="4"/>
+<circle cx="620" cy="292" r="52" fill="#bfe6df" stroke="#123B5D" stroke-width="8"/>
+<path class="spin" d="M590 292q30-35 60 0q-30 35-60 0" fill="#fff" opacity=".7"/><circle cx="572" cy="214" r="9" fill="#2A9D8F"/><rect x="630" y="206" width="50" height="16" rx="4" fill="#123B5D"/>
+</g>
+<g data-on="1,2,3,4,5" class="o" fill="#4aa8e0">
+<ellipse class="pud" cx="590" cy="382" rx="125" ry="17" opacity=".7"/>
+<path class="drop" d="M582 325q-12 18 0 20t0-20"/><path class="drop" style="animation-delay:.5s" d="M606 335q-12 18 0 20t0-20"/></g>
+<!-- girl --><rect x="190" y="345" width="90" height="40" rx="10" fill="#9fc3cc"/>
+<g stroke-linecap="round" fill="none">
+<path d="M230 340h85v45" stroke="#123B5D" stroke-width="28"/><path d="M225 330v-70" stroke="#2A9D8F" stroke-width="52"/>
+<circle cx="228" cy="205" r="34" fill="#f2c4a0"/><path d="M194 215q-5-52 38-48q32 2 32 30q-30 2-48-14q-2 22-22 32" fill="#4a2c22"/><circle cx="196" cy="180" r="17" fill="#4a2c22"/>
+<g fill="#123B5D"><ellipse class="blink" cx="240" cy="207" rx="3.5" ry="4.5"/><ellipse class="blink" cx="256" cy="207" rx="3.5" ry="4.5"/></g><circle cx="238" cy="219" r="6" fill="#ee9a8c" opacity=".5"/>
+<g data-on="1,2" class="o"><path d="M241 226q8-7 15 0" stroke="#123B5D" stroke-width="3"/><path d="M232 265l40 22l-12-48" stroke="#f2c4a0" stroke-width="14"/></g>
+<g data-on="3,4,5" class="o"><path d="M232 265l30 38l38-16" stroke="#f2c4a0" stroke-width="14"/><rect x="295" y="258" width="24" height="40" rx="5" fill="#123B5D"/></g>
+<g data-on="6" class="o"><path d="M240 223q9 10 17 0" stroke="#123B5D" stroke-width="3"/><path d="M232 265l36 15l22-36" stroke="#f2c4a0" stroke-width="14"/></g>
+</g>
+<g data-on="1" class="o"><g class="q" font-size="46" fill="#123B5D"><text x="165" y="140">؟</text><text x="275" y="135">؟</text></g></g>
+<!-- ad -->
+<g data-on="2" class="o" text-anchor="middle">
+<rect x="290" y="70" width="260" height="170" rx="20" fill="#123B5D"/>
+<text x="420" y="115" font-size="28" fill="#fff">HOME<tspan fill="#72D1C4">mind</tspan></text>
+<text x="420" y="153" font-size="18" fill="#fff" data-t="ad"></text>
+<rect x="345" y="178" width="150" height="38" rx="19" fill="#2A9D8F"/><text x="420" y="203" font-size="16" fill="#fff" data-t="try"></text></g>
+<!-- chat -->
+<g text-anchor="middle" font-size="16">
+<g data-on="3,4" class="o"><rect x="270" y="45" width="420" height="46" rx="18" fill="#fff"/><text x="480" y="74" fill="#123B5D" data-t="me"></text></g>
+<g data-on="3,4" class="o" style="transition-delay:1.2s"><rect x="240" y="100" width="420" height="46" rx="18" fill="#123B5D"/><text x="450" y="129" fill="#fff" data-t="ai"></text></g>
+<g data-on="4" class="o"><rect x="320" y="157" width="270" height="76" rx="16" fill="#E6F6F2" stroke="#2A9D8F" stroke-width="2"/><text x="455" y="186" fill="#123B5D" data-t="pro"></text><text x="455" y="216" fill="#2A9D8F" data-t="book"></text></g>
+</g>
+<g data-on="3" class="o" id="typing" fill="#2A9D8F"><circle class="pop" cx="330" cy="256" r="6"/><circle class="pop" style="animation-delay:.2s" cx="350" cy="256" r="6"/><circle class="pop" style="animation-delay:.4s" cx="370" cy="256" r="6"/></g>
+<g data-on="6" class="o" fill="#f4b942"><path class="pop" d="M545 160l7 16l16 7l-16 7l-7 16l-7-16l-16-7l16-7z"/><path class="pop" style="animation-delay:.4s" d="M710 215l6 13l13 6l-13 6l-6 13l-6-13l-13-6l13-6z"/></g>
+<!-- technician -->
+<g class="tech" data-on="5,6" id="tech"><g class="o" data-on="5,6" stroke-linecap="round" fill="none">
+<path class="leg" d="M458 320l-8 60" stroke="#123B5D" stroke-width="20"/><path class="leg" style="animation-delay:-.3s" d="M466 320l8 60" stroke="#123B5D" stroke-width="20"/><rect x="385" y="358" width="48" height="28" rx="5" fill="#d9534f"/><path d="M399 358v-8h20v8" stroke="#123B5D" stroke-width="4"/><path d="M462 315v-65" stroke="#2A9D8F" stroke-width="46"/>
+<circle cx="462" cy="200" r="30" fill="#d9a47c"/><path d="M431 192q4-38 34-34q28 3 29 28h12" fill="#123B5D" stroke="#123B5D" stroke-width="6"/><circle cx="476" cy="203" r="3" fill="#123B5D"/>
+<g data-on="5" class="o"><g class="wr"><path d="M470 255l35 18l30-4" stroke="#d9a47c" stroke-width="13"/><path d="M532 270l32-8" stroke="#5b6b7a" stroke-width="9"/><circle cx="570" cy="260" r="9" stroke="#5b6b7a" stroke-width="6"/></g></g>
+<g data-on="6" class="o"><path d="M470 255l34-8l8-36" stroke="#d9a47c" stroke-width="13"/></g></g></g>
+<g data-on="6" class="o"><circle cx="620" cy="140" r="34" fill="#2A9D8F"/><path d="M603 140l12 12l23-24" fill="none" stroke="#fff" stroke-width="8"/></g>
+<rect y="405" width="800" height="45" fill="#fff"/><text id="cap" x="400" y="434" font-size="20" text-anchor="middle" fill="#123B5D"></text>
+<g id="dots"><circle class="dot" cx="355" cy="18" r="5"/><circle class="dot" cx="373" cy="18" r="5"/><circle class="dot" cx="391" cy="18" r="5"/><circle class="dot" cx="409" cy="18" r="5"/><circle class="dot" cx="427" cy="18" r="5"/><circle class="dot" cx="445" cy="18" r="5"/></g>
+</svg>
+<div><button id="p">⏯</button><button id="r">↻</button></div>
+<script>
+const en=new URLSearchParams(location.search).get('lang')==='en';
+const T=en?{ad:'Appliance trouble? We can help',try:'Try it now',me:'My washer is leaking water!',ai:'Unplug it and close the water tap.',pro:'Suggested: washer technician',book:'Book a visit ✓',
+c:['Oh no, the washer is leaking!','Then she sees a HOMEmind ad','She asks the HOMEmind assistant','It suggests a technician','The technician fixes it','All fixed, with HOMEmind']}
+:{ad:'جهازك خربان؟ إحنا بنساعدك',try:'جرّب هلأ',me:'الغسالة بتسرّب مي، شو أعمل؟',ai:'افصلي الكهربا وسكّري محبس المي.',pro:'مقترح: فني غسالات',book:'احجزي زيارة ✓',
+c:['يا ويلي، الغسالة بتسرّب!','وبيطلعلها إعلان HOMEmind','بتحكي مع مساعد HOMEmind الذكي','وبيقترح عليها فني','الفني بيصلّح الغسالة','انحلّت المشكلة مع HOMEmind']};
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
+document.querySelectorAll('[direction],text').forEach(e=>e.setAttribute('direction',en?'ltr':'rtl'));
+const dur=[4000,4000,5000,4000,5000,4000];let n=0,timer,paused=false;
+function show(i){n=i;document.querySelectorAll('[data-on]').forEach(e=>e.classList.toggle('on',e.dataset.on.split(',').includes(String(i+1))));cap.textContent=T.c[i];clearTimeout(timer);
+document.querySelectorAll('.dot').forEach((d,k)=>d.classList.toggle('on',k===i));
+document.querySelector('.shake-me').classList.toggle('shake',i<2);
+tech.classList.toggle('walking',false);if(i===4){tech.classList.add('walking');setTimeout(()=>tech.classList.remove('walking'),2000)}if(!paused)timer=setTimeout(()=>show((i+1)%6),dur[i])}
+p.onclick=()=>{paused=!paused;s.classList.toggle('paused',paused);show(n)};
+r.onclick=()=>{paused=false;s.classList.remove('paused');show(0)};
+document.querySelectorAll('.dot').forEach((d,k)=>d.onclick=()=>show(k));
+show(0);
+</script></body></html>

@@ -1,0 +1,6 @@
+@{ var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar"; }
+<div class="hm-preferences"><form method="post" action="@Url.Content("~/preferences/language")">
+@Html.AntiForgeryToken()
+<input type="hidden" name="returnUrl" value="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)" />
+<button type="submit" name="culture" value="@(ar ? "en" : "ar")" class="hm-language" aria-label="@(ar ? "Switch to English" : "التبديل إلى العربية")">@(ar ? "English" : "العربية")</button>
+</form><button type="button" class="hm-theme-toggle hm-theme-icon" aria-pressed="false" data-light="@(ar ? "فاتح" : "Light")" data-dark="@(ar ? "داكن" : "Dark")">@(ar ? "المظهر" : "Theme")</button></div>

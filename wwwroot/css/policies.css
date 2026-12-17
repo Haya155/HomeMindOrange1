@@ -7,6 +7,10 @@ a { color: #17658a; text-underline-offset: 3px; }
 .policy-logo-icon { width: 38px; height: 38px; border-radius: 11px; background: #123b5d; color: #fff !important; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
 .policy-nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: .92rem; }
 .policy-nav-links a { text-decoration: none; font-weight: 600; }
+.policy-nav > .hm-preferences { display:flex; align-items:center; gap:7px; padding:0; background:transparent; }
+.policy-nav > .hm-preferences form { margin:0; }
+.policy-nav > .hm-preferences button { min-height:36px; padding:7px 11px; border:1px solid #e2eaf1; border-radius:999px; color:#123b5d; background:#fff; font:inherit; font-size:.78rem; font-weight:700; }
+.policy-nav > .hm-preferences button:hover { border-color:#b8d9d4; background:#f1faf8; }
 .policy-shell { width: min(980px, calc(100% - 32px)); margin: 42px auto 64px; }
 .policy-hero { padding: 34px 36px; background: linear-gradient(135deg,#123b5d,#1b6682); color: #fff; border-radius: 22px; margin-bottom: 24px; box-shadow: 0 14px 40px rgba(18,59,93,.12); }
 .policy-kicker { font-size: .76rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: #aee8dc; margin: 0 0 8px; }

@@ -19,6 +19,76 @@
     --c-shadow-hover: 0 16px 34px rgba(15, 41, 66, 0.12);
 }
 
+/* ---------- Shared light / dark palette ---------- */
+html[data-hm-theme="light"] {
+    color-scheme: light;
+    --bs-body-bg: var(--c-page);
+    --bs-body-color: var(--c-text);
+    --bs-border-color: var(--c-border);
+    --bs-primary: var(--c-teal);
+    --bs-link-color: var(--c-teal);
+}
+html[data-hm-theme="dark"] {
+    color-scheme: dark;
+    --c-page: #0B1625;
+    --c-white: #142538;
+    --c-text: #E8F1F8;
+    --c-muted: #AEC0D1;
+    --c-border: #294158;
+    --c-soft: #193248;
+    --c-mint: #123B3A;
+    --c-navy: #A9D7F7;
+    --c-navy-deep: #E8F1F8;
+    --c-teal: #5ED9C5;
+    --bs-body-bg: var(--c-page);
+    --bs-body-color: var(--c-text);
+    --bs-secondary-bg: var(--c-white);
+    --bs-tertiary-bg: var(--c-soft);
+    --bs-border-color: var(--c-border);
+    --bs-primary: var(--c-teal);
+    --bs-link-color: var(--c-teal);
+    --bs-table-bg: var(--c-white);
+    --bs-table-color: var(--c-text);
+    --bs-table-border-color: var(--c-border);
+}
+html[data-hm-theme="dark"] body,
+html[data-hm-theme="dark"] .dashboard-layout,
+html[data-hm-theme="dark"] .main-content,
+html[data-hm-theme="dark"] .page-stack {
+    background: var(--c-page);
+    color: var(--c-text);
+}
+html[data-hm-theme="dark"] :is(.app-nav, .home-navbar, .panel, .stat-card, .job-card, .site-card, .tech-card, .device-card, .hx-card, .card, .modal-content, .dropdown-menu, .app-drop-menu, .pp-card, .pp-nav, .auth-card, .form-card, .table-card) {
+    background-color: var(--c-white) !important;
+    color: var(--c-text);
+    border-color: var(--c-border) !important;
+}
+html[data-hm-theme="dark"] :is(h1, h2, h3, h4, h5, h6, p, label, th, td, .stat-label, .panel-eyebrow, .app-link, .app-drop-menu a, .app-menu-head, .text-muted) {
+    color: var(--c-text);
+}
+html[data-hm-theme="dark"] :is(input, select, textarea, .form-control, .form-select) {
+    background: var(--c-soft) !important;
+    color: var(--c-text) !important;
+    border-color: var(--c-border) !important;
+}
+html[data-hm-theme="dark"] :is(input, textarea)::placeholder { color: var(--c-muted) !important; }
+html[data-hm-theme="dark"] :is(.table, .table > :not(caption) > * > *, .list-group-item) {
+    --bs-table-bg: var(--c-white);
+    --bs-table-color: var(--c-text);
+    --bs-table-border-color: var(--c-border);
+    background-color: var(--c-white);
+    color: var(--c-text);
+    border-color: var(--c-border);
+}
+html[data-hm-theme="dark"] .app-footer,
+html[data-hm-theme="dark"] .home-footer { background: #07111D; }
+
+/* ---------- Arabic reading direction ---------- */
+html[dir="rtl"] body { font-family: Tahoma, Arial, sans-serif; text-align: right; }
+html[dir="rtl"] :is(input, textarea, select) { text-align: right; }
+html[dir="rtl"] :is(.app-nav-inner, .app-links, .app-actions, .panel-header, .form-grid, .stats-grid, .card-grid) { direction: rtl; }
+html[dir="rtl"] .app-drop-menu.right { right: auto; left: 0; }
+
 /* ---------- Footers use the root navy (no near-black) ---------- */
 .home-footer,
 .app-footer {
