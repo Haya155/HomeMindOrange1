@@ -10,12 +10,39 @@
   const first = document.getElementById('dispatchStepOne');
   const second = document.getElementById('providers');
   const send = document.getElementById('sendServiceRequest');
+  // Validate the selected appointment in Jordan time, including on final submit.
+  const date = form.querySelector('[name="PreferredDate"]');
+  const time = form.querySelector('[name="PreferredTime"]');
+  function validateAppointment() {
+    if (!date || !time) return true;
+    const ar = document.documentElement.lang.toLowerCase().startsWith('ar');
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Amman', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date()).map(p => [p.type, p.value]));
+    const today = `${parts.year}-${parts.month}-${parts.day}`;
+    const minutes = Number(parts.hour) * 60 + Number(parts.minute);
+    date.min = today;
+    date.setCustomValidity(date.value && date.value < today ? (ar ? 'اختاري تاريخ اليوم أو تاريخاً مستقبلياً.' : 'Choose today or a future date.') : '');
+    Array.from(time.options).forEach((option, index) => {
+      option.disabled = date.value === today && minutes >= (10 + index * 2) * 60;
+    });
+    const invalid = time.selectedOptions[0]?.disabled;
+    time.setCustomValidity(invalid ? (ar ? 'هذا الموعد بدأ بالفعل. اختاري موعداً مستقبلياً.' : 'This time slot has already started. Choose a future slot.') : '');
+    return date.checkValidity() && time.checkValidity();
+  }
+  if (date && time) {
+    date.addEventListener('change', validateAppointment);
+    time.addEventListener('change', validateAppointment);
+    validateAppointment();
+  }
   function selected() {
     const active = device.selectedOptions[0]?.dataset.warranty === 'active';
     return !!device.value && !!document.querySelector(`input[name="${active ? 'ServiceCenterId' : 'TechnicianId'}"]:checked`);
   }
   function refreshSend() { send.disabled = !selected(); }
   document.getElementById('continueDispatch').addEventListener('click', () => {
+    validateAppointment();
     if (!form.reportValidity()) return;
     first.hidden = true; second.hidden = false; refreshSend(); second.scrollIntoView({block:'start'});
   });
@@ -63,6 +90,9 @@
     refreshSend();
   }));
   form.addEventListener('submit', e => {
+    if (!validateAppointment()) {
+      e.preventDefault(); second.hidden = true; first.hidden = false; form.reportValidity(); return;
+    }
     const option = device.options[device.selectedIndex];
     const active = option && option.dataset.warranty === 'active';
     if (!device.value || !(active ? document.querySelector('input[name="ServiceCenterId"]:checked') : document.querySelector('input[name="TechnicianId"]:checked'))) {

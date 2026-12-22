@@ -61,9 +61,18 @@
         if (serviceCenterFields) serviceCenterFields.hidden = !isServiceCenter;
         const isCompany = type === 'company';
         if (companyFields) companyFields.hidden = !isCompany;
-        companyInputs.forEach(function (field) { field.required = isCompany; });
+        companyInputs.forEach(function (field) { field.required = isCompany; field.disabled = !isCompany; });
         techInputs.forEach(function (field) { field.required = isTechnician; });
-        centerInputs.forEach(function (field) { field.required = isServiceCenter; });
+        centerInputs.forEach(function (field) { field.required = isServiceCenter; field.disabled = !isServiceCenter; });
+        document.querySelectorAll('.brand-verification-row').forEach(function (row) {
+            const choice = row.querySelector('input[type=checkbox]');
+            const wrapper = row.querySelector('[data-brand-file]');
+            const file = wrapper.querySelector('input') || document.querySelector('input[name=brandDocument_' + choice.value + ']');
+            choice.required = false;
+            wrapper.hidden = !isServiceCenter || !choice.checked;
+            file.disabled = wrapper.hidden;
+            file.required = !wrapper.hidden;
+        });
         if (signupRoleName) signupRoleName.textContent = roleNames[type] || 'Individual';
     }
 
@@ -110,6 +119,7 @@
         if (loginRoleName) loginRoleName.textContent = roleNames[typeFromLink];
     }
     updateSignupFields();
+    document.querySelectorAll(".brand-verification-row input[type=checkbox]").forEach(function (field) { field.addEventListener("change", updateSignupFields); });
 
     // the animated panel on the left can also choose the role
     document.addEventListener('homemind:role', function (event) {
@@ -124,4 +134,106 @@
     });
 
     // Forms submit normally to ASP.NET Core Identity. No demo authentication.
+})();
+// Business registration: one form, three steps. Never disable fields just because a step is hidden.
+(function () {
+    const form = document.querySelector('.signup-view .auth-form');
+    if (!form) return;
+    const type = document.getElementById('accountType');
+    const account = document.getElementById('businessAccount');
+    const company = document.getElementById('companyFields');
+    const agent = document.getElementById('serviceCenterFields');
+    const docs = document.getElementById('businessDocuments');
+    const steps = document.getElementById('businessSteps');
+    const nav = document.getElementById('businessNavigation');
+    const next = document.getElementById('businessNext');
+    const back = document.getElementById('businessBack');
+    const final = [form.querySelector('.signup-commercial-note'), form.querySelector('.terms-container'), form.querySelector('button[type=submit]')];
+    const ar = document.documentElement.lang.startsWith('ar');
+    const tr = (en, arabic) => ar ? arabic : en;
+    let step = 0, lastRole = '';
+    const groups = [company, agent].map(panel => {
+        const fields = Array.from(panel.querySelectorAll('.form-group')).filter(g => g.querySelector('input[type=file]') && !g.querySelector('input[type=checkbox]'));
+        const box = document.createElement('div');
+        box.className = 'business-document-list';
+        docs.append(box);
+        fields.forEach(g => box.append(g));
+        return {panel, box, fields};
+    });
+    const brandRows = Array.from(agent.querySelectorAll('.brand-verification-row'));
+    const brandDocs = document.createElement('div');
+    brandDocs.className = 'business-document-list';
+    docs.append(brandDocs);
+    // Keep original brand-file wrappers in their rows for the existing change handler.
+    const brandFiles = brandRows.map(row => {
+        const source = row.querySelector('[data-brand-file]');
+        const slot = document.createElement('div');
+        slot.className = 'business-brand-document';
+        brandDocs.append(slot);
+        return {row, source, slot};
+    });
+    function render() {
+        const role = type.value;
+        const business = role === 'company' || role === 'service-center';
+        const lastStep = role === 'company' ? 1 : 2;
+        if (role !== lastRole) { step = 0; lastRole = role; }
+        form.classList.toggle('business-wizard', business);
+        steps.hidden = nav.hidden = !business;
+        account.hidden = business && step !== 0;
+        company.hidden = role !== 'company' || step !== 1;
+        agent.hidden = role !== 'service-center' || step !== 1;
+        docs.hidden = !business || step !== 2;
+        groups.forEach(g => {
+            const active = business && g.panel === (role === 'company' ? company : agent);
+            g.box.hidden = !active;
+            g.fields.forEach(field => field.querySelectorAll('input').forEach(input => { input.disabled = !active; input.required = active; }));
+        });
+        // Move the actual file input, not a clone, so selections survive Back/Continue.
+        brandFiles.forEach(({row, source, slot}) => {
+            const choice = row.querySelector('input[type=checkbox]');
+            const file = source.querySelector('input') || slot.querySelector('input');
+            const active = role === 'service-center' && choice.checked;
+            slot.hidden = !active;
+            file.disabled = !active; file.required = active;
+            if (active && step === 2) {
+                if (!slot.contains(file)) { slot.textContent = choice.parentElement.textContent.trim() + ' — ' + tr('Authorization certificate','شهادة الاعتماد'); slot.append(file); }
+            } else if (!source.contains(file)) source.append(file);
+            source.hidden = true;
+        });
+        brandDocs.hidden = role !== 'service-center';
+        final.forEach(el => el.hidden = business && step !== lastStep);
+        back.hidden = step === 0;
+        next.hidden = step === lastStep;
+        steps.querySelectorAll('span').forEach((el,i) => { el.hidden = i > lastStep; el.classList.toggle('current',i===step); el.classList.toggle('complete',i<step); });
+    }
+    // Existing role handler expects each brand file to be inside its row.
+    function restoreBrandFiles() { brandFiles.forEach(({source,slot}) => { const file=slot.querySelector('input'); if(file) source.append(file); }); }
+    document.addEventListener('change', restoreBrandFiles, true);
+    document.addEventListener('homemind:role', restoreBrandFiles, true);
+    document.addEventListener('change', render);
+    document.addEventListener('homemind:role', render);
+    function validate(panel) {
+        for (const input of panel.querySelectorAll('input,select,textarea')) {
+            if (input.type !== 'file' && !input.disabled && !input.checkValidity()) { input.reportValidity(); return false; }
+        }
+        return true;
+    }
+    next.addEventListener('click', () => {
+        if (step === 0 && !validate(account)) return;
+        if (step === 1) {
+            if (type.value === 'service-center' && !brandRows.some(row => row.querySelector('input[type=checkbox]').checked)) { alert(tr('Select at least one authorized brand.','اختر علامة تجارية معتمدة واحدة على الأقل.')); return; }
+            if (!validate(type.value === 'company' ? company : agent)) return;
+        }
+        step++; render(); steps.scrollIntoView({block:'nearest'});
+    });
+    back.addEventListener('click', () => { step--; render(); });
+    form.addEventListener('invalid', e => {
+        if (!form.classList.contains('business-wizard')) return;
+        if (account.contains(e.target)) step = 0;
+        else if (docs.contains(e.target)) step = 2;
+        else step = 1;
+        render();
+    }, true);
+    if(ar) { steps.children[0].textContent='1 · الحساب'; steps.children[1].textContent='2 · المنشأة'; steps.children[2].textContent='3 · الوثائق'; }
+    render();
 })();

@@ -38,6 +38,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddControllersWithViews(options =>
 {
+    options.Filters.Add<HomeMindOrange1.Filters.BusinessVerificationFilter>();
     options.Filters.Add<HomeMindOrange1.Filters.ServiceCenterSubscriptionFilter>();
 });
 builder.Services.AddHttpClient<OllamaService>();
@@ -253,6 +254,8 @@ else
 }
 
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
 
 app.UseRouting();
 app.UseRequestLocalization();

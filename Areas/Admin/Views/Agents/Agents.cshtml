@@ -11,12 +11,13 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="~/css/workspace.css" rel="stylesheet"/>
-<link href="~/css/mobile-menu.css" rel="stylesheet"/>
+<link href="~/css/mobile-menu.css" rel="stylesheet" asp-append-version="true"/>
   <link rel="stylesheet" href="~/css/global-polish.css">
-<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true">
 <link rel="stylesheet" href="~/css/workflow.css">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
+<link rel="stylesheet" href="~/css/admin-verification-polish.css" />
 }
 
 <div class="dashboard-layout">
@@ -56,21 +57,24 @@
 <span class="profile-copy"><strong>HOMEmind Admin</strong><small>Administrator</small></span></a>
 </div>
 </header>
-<div class="page-stack">
+<div class="page-stack hm-verification">
 <article class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">SERVICE CENTERS</p><h2>Registered agents</h2></div></div>
+<div class="panel-header mb-3 flex-wrap"><div><p class="panel-eyebrow">SERVICE CENTERS</p><h2>Registered agents</h2></div><a class="btn-outline-custom" href="~/admin-business-verification"><i class="bi bi-shield-check me-1"></i>Business verification</a></div>
 <form method="get" action="@Url.Content("~/admin-agents")" class="d-flex gap-2 mb-3">
 <input class="form-control" name="search" value="@ViewBag.Search" placeholder="Search by name or email" />
 <button class="btn-outline-custom" type="submit">Search</button>
 </form>
 <p>Total centers: @ViewBag.TotalCenters | Staff: @ViewBag.TotalStaff | Monthly plan: @ViewBag.PlanPrice</p>
-<div class="table-wrap"><table class="data-table"><thead><tr><th>Agent</th><th>Email</th><th>Brands</th><th>Staff</th><th>Subscription</th><th>Action</th></tr></thead><tbody>
+<div class="table-wrap"><table class="data-table"><thead><tr><th>Agent</th><th>Email</th><th>Brands</th><th>Staff</th><th>Subscription</th><th>Verification</th><th>Account</th><th>Action</th></tr></thead><tbody>
 @foreach (var row in Model)
 {
     var center = row.Center;
     var dialogId = "agent-" + center.ServiceCenterId;
-    <tr><td>@center.Name</td><td>@(center.User?.Email ?? "—")</td><td>@string.Join(", ", center.Brands.Select(b => b.Manufacturer.Name))</td><td>@center.Technicians.Count</td><td>@row.SubscriptionStatus<br /><span class="badge">@(center.IsRejected ? "Rejected" : center.IsApproved ? "Approved" : "Pending")</span></td><td>
-    <div class="d-flex gap-2 flex-wrap mb-2">
+    <tr><td>@center.Name</td><td>@(center.User?.Email ?? "—")</td><td>@string.Join(", ", center.Brands.Select(b => b.Manufacturer.Name))</td><td>@center.Technicians.Count</td><td>@row.SubscriptionStatus</td><td><span class="badge @(center.IsApproved ? "badge-paid" : center.IsRejected ? "badge-urgent" : "badge-pending")">@(center.IsRejected ? "Changes required" : center.IsApproved ? "Approved" : "Pending")</span></td><td>
+    @if (center.User != null) { var locked = center.User.LockoutEnabled && center.User.LockoutEnd > DateTimeOffset.UtcNow; <span class="badge @(locked ? "badge-urgent" : "badge-done")">@(locked ? "Suspended" : "Active")</span> } else { <span>—</span> }
+    </td><td>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+    @if (center.RequiresVerification) { <a class="btn-primary-custom" asp-area="Admin" asp-controller="BusinessVerification" asp-action="Review" asp-route-kind="agent" asp-route-id="@center.ServiceCenterId">Review documents</a> } else {
     <form method="post" action="@Url.Content("~/admin-agents/approval")">
     @Html.AntiForgeryToken()
     <input type="hidden" name="id" value="@center.ServiceCenterId" />
@@ -80,9 +84,10 @@
     @if (!center.IsApproved && !center.IsRejected) {
     <form method="post" action="@Url.Content("~/admin-agents/approval")">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@center.ServiceCenterId" /><input type="hidden" name="approve" value="false" /><button class="btn-outline-custom">Reject</button></form>
     }
+    }
     @if (center.User != null) {
  var suspended = center.User.LockoutEnabled && center.User.LockoutEnd > DateTimeOffset.UtcNow;
- <span class="badge">@(suspended ? "Suspended" : "Active")</span>
+
  <form method="post" action="@Url.Content("~/admin-users/status")">
  @Html.AntiForgeryToken()
  <input type="hidden" name="id" value="@center.User.Id" />
@@ -90,8 +95,8 @@
  <input type="hidden" name="suspend" value="@(suspended ? "false" : "true")" />
  <button class="btn-outline-custom" type="submit">@(suspended ? "Activate" : "Suspend")</button>
  </form>
- }</div><button type="button" class="btn-outline-custom" onclick="document.getElementById('@dialogId').showModal()">View Details</button>
-    <dialog id="@dialogId" style="border:1px solid #dce6ec;border-radius:16px;padding:24px;width: min(540px, 90vw);max-height:85vh;color:#123B5D;">
+ }<button type="button" class="btn-outline-custom" onclick="document.getElementById('@dialogId').showModal()">View Details</button></div>
+    <dialog id="@dialogId" style="border:1px solid var(--c-border);border-radius:16px;padding:24px;width: min(540px, 90vw);max-height:85vh;color:var(--c-text);background:var(--c-white);">
     <h2>@center.Name</h2><p>Authorized Service Center</p><hr />
     <p><strong>Account:</strong> @(center.User?.FullName ?? "No linked account")</p><p><strong>Email:</strong> @(center.User?.Email ?? "—")</p><p><strong>Phone:</strong> @center.PhoneNumber</p><p><strong>Address:</strong> @center.Address</p>
     <h5>Brands</h5>
@@ -102,7 +107,7 @@
     <form method="dialog"><button class="btn-outline-custom">Close</button></form>
     </dialog></td></tr>
 }
-@if (Model.Count == 0) { <tr><td colspan="6">No service centers found.</td></tr> }
+@if (Model.Count == 0) { <tr><td colspan="8">No service centers found.</td></tr> }
 </tbody></table></div></article></div>
 <partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
 </main>

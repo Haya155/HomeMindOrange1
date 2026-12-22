@@ -29,6 +29,15 @@ namespace HomeMindOrange1.Areas.ServiceCenter.Controllers
                 .FirstOrDefaultAsync(c => c.UserId == userId);
             if (center == null) return NotFound();
 
+            ViewBag.VerificationPending = center.RequiresVerification && (!center.IsApproved || center.IsRejected);
+            ViewBag.VerificationRejected = center.IsRejected;
+            if (ViewBag.VerificationPending == true)
+            {
+                ViewBag.CenterName = center.Name;
+                ViewBag.Address = center.Address;
+                ViewBag.Brands = string.Join(", ", center.Brands.Select(b => b.Manufacturer.Name));
+                return View(new List<HomeMindOrange1.Models.ServiceRequest>());
+            }
             var requests = _context.ServiceRequests.Where(r => r.ServiceCenterId == center.ServiceCenterId);
             var staff = _context.Technicians.Where(t => t.ServiceCenterId == center.ServiceCenterId);
             var now = DateTime.UtcNow;

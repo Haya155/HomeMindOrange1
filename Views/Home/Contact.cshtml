@@ -1,0 +1,40 @@
+@functions { string T(string en, string ar) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? ar : en; }
+@{
+    ViewData["PreferencesInNavbar"] = true;
+    ViewData["BodyClass"] = "hm-public-v5";
+    ViewData["PublicPage"] = "contact";
+    ViewData["Title"] = "Contact Us | HOMEmind";
+}
+
+@section Head {
+    <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml" />
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Home CSS -->
+    <link href="~/css/home.css" rel="stylesheet" />
+    <link href="~/css/ai-floating-assistant.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/theme.css" rel="stylesheet" />
+    <link href="~/css/logo.css" rel="stylesheet" />
+    
+    
+    
+    <link href="~/css/hm-support-motion.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/hm-public-v5.css" rel="stylesheet" asp-append-version="true" />
+}
+<partial name="_OriginalPublicNav" />
+<div class="hm-public-content">
+<main class="hm-info hm-contact"><section class="hm-contact-layout"><div class="hm-contact-story"><span class="hv-tag">@T("CONTACT US", "تواصل معنا")</span><h1>@T("Let’s talk.", "لنتحدث.")</h1><p>@T("Have a question about your home, your account or joining HOMEmind? We’d love to hear from you.", "هل لديك سؤال عن منزلك أو حسابك أو الانضمام إلى HOMEmind؟ يسعدنا سماعك.")</p><div class="hm-support-robot" data-state="idle" data-sent="@(TempData.Peek("ContactSent") != null ? "true" : "false")" data-idle="@T("How can we help you?", "كيف نساعدك؟")" data-name="@T("Hello", "مرحباً")" data-email="@T("Let's stay connected.", "لنبقَ على تواصل.")" data-subject="@T("What can we help with?", "بماذا يمكننا مساعدتك؟")" data-message="@T("I'm listening…", "أنا أستمع إليك…")" data-sending="@T("Sending your message…", "جارٍ إرسال رسالتك…")" data-sent-text="@T("Thank you! Message sent.", "شكراً! تم إرسال رسالتك.")">
+<svg viewBox="0 0 340 230" role="img" aria-label="@T("Interactive support robot", "روبوت الدعم التفاعلي")"><ellipse cx="170" cy="211" rx="76" ry="9" fill="#123B5D" opacity=".12"/><g class="hm-bot-body"><path d="M170 38V20" stroke="#123B5D" stroke-width="5" stroke-linecap="round"/><circle cx="170" cy="16" r="8" fill="#72D1C4"/><rect x="88" y="38" width="164" height="112" rx="43" fill="#2A9D8F"/><rect x="101" y="52" width="138" height="82" rx="32" fill="#123B5D"/><g class="hm-bot-eyes" fill="#C5FFF1"><ellipse cx="142" cy="87" rx="10" ry="13"/><ellipse cx="198" cy="87" rx="10" ry="13"/></g><path class="hm-bot-smile" d="M156 111 Q170 122 184 111" stroke="#C5FFF1" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="125" y="156" width="90" height="43" rx="20" fill="#123B5D"/><circle cx="170" cy="177" r="8" fill="#72D1C4"/><path class="hm-bot-arm" d="M218 173 Q260 175 266 144" stroke="#2A9D8F" stroke-width="14" fill="none" stroke-linecap="round"/></g><g class="hm-bot-symbol hm-bot-mail" transform="translate(260 67)"><rect width="54" height="38" rx="7" fill="white" stroke="#2A9D8F" stroke-width="2"/><path d="M3 4L27 23 51 4" fill="none" stroke="#2A9D8F" stroke-width="3"/></g><g class="hm-bot-symbol hm-bot-chat" transform="translate(255 60)"><rect width="65" height="45" rx="10" fill="white" stroke="#2A9D8F"/><path d="M12 13H53M12 22H53M12 31H40" stroke="#2A9D8F" stroke-width="3" stroke-linecap="round"/></g><g class="hm-bot-symbol hm-bot-check"><circle cx="281" cy="78" r="24" fill="#2A9D8F"/><path d="M269 78l8 8 15-18" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg><p class="hm-bot-caption" aria-live="polite">@T("How can we help you?", "كيف نساعدك؟")</p></div></div><form class="hm-contact-form" method="post" action="@Url.Content("~/contact-us")">@Html.AntiForgeryToken()
+@if (TempData["ContactSent"] != null) { <p role="status" class="hm-feedback">@T("Your message was sent.", "تم إرسال رسالتك.")</p> }
+@if (ViewData["ContactError"] != null) { <p role="alert" class="hm-feedback">@T("Unable to send your message. Check your details or try again later.", "تعذر إرسال الرسالة. تحقق من البيانات أو حاول لاحقاً.")</p> }<h2>@T("Send us a message", "أرسل لنا رسالة")</h2><label>@T("Full name", "الاسم الكامل")<input name="fullName" required maxlength="160" autocomplete="name" /></label><label>@T("Email address", "البريد الإلكتروني")<input name="email" type="email" required maxlength="254" autocomplete="email" /></label><label>@T("Subject", "الموضوع")<input name="subject" required maxlength="120" /></label><label>@T("Message", "الرسالة")<textarea name="message" required maxlength="2000" rows="5"></textarea></label><button class="hm-send" type="submit">@T("Send message", "أرسل الرسالة") <i class="bi bi-arrow-up-right"></i></button></form></section></main></div>
+<partial name="~/Views/Shared/_SharedHomeFooter_cd41246be4.cshtml" />
+@section Scripts {
+<script src="~/js/hm-support-motion.js" asp-append-version="true"></script>
+<script src="~/js/hm-public-v5.js" asp-append-version="true"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+}

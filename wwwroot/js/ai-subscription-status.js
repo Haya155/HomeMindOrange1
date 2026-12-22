@@ -36,9 +36,9 @@
      }
      const photoButton = document.getElementById('aiPhotoButton');
      if (photoButton) {
-       photoButton.disabled = !s.hasAdvancedAccess;
+       photoButton.disabled = !s.hasAdvancedAccess; if(document.getElementById('aiCameraButton'))document.getElementById('aiCameraButton').disabled = photoButton.disabled;
        document.getElementById('aiPhotoLock').hidden = !!s.hasAdvancedAccess;
-       document.getElementById('aiPhotoHint').textContent = s.hasAdvancedAccess ? 'JPG or PNG · up to 4 MB' : 'Upgrade to Premium to analyze photos.';
+       document.getElementById('aiPhotoHint').textContent = s.hasAdvancedAccess ? 'Choose an image or take a photo · automatic optimization' : 'Upgrade to Premium to analyze photos.';
      }
      const end = s.isTrial ? s.trialEndDate : s.isPremium ? s.paidUntil : null;
      const date = end ? new Date(/Z$|[+-]\d\d:\d\d$/.test(end) ? end : end+'Z') : null;
@@ -49,7 +49,7 @@
      panel.querySelector('[data-notice]').textContent = s.remaining === 0 ? 'Daily message limit reached. Your allowance resets tomorrow.' : '';
    } catch {
      if (request !== sequence) return;
-     const photoButton = document.getElementById('aiPhotoButton'); if(photoButton) {photoButton.disabled=true;document.getElementById('aiPhotoHint').textContent='Image access unavailable. Try again shortly.';}
+     const photoButton = document.getElementById('aiPhotoButton'); if(photoButton) {photoButton.disabled=true;if(document.getElementById('aiCameraButton'))document.getElementById('aiCameraButton').disabled=true;document.getElementById('aiPhotoHint').textContent='Image access unavailable. Try again shortly.';}
      expiry = null;
      panel.querySelector('[data-access]').textContent = '';
      panel.querySelector('[data-plan]').textContent = 'AI subscription';

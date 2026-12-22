@@ -21,9 +21,11 @@
         r.RequestStatus != "Cancelled").ToList();
 
     var now = DateTime.UtcNow;
+    var arHistory = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
 }
 
 @section Head {
+<link href="~/css/service-notification-polish.css" rel="stylesheet" asp-append-version="true"/>
     <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"
           rel="icon" type="image/svg+xml" />
 
@@ -31,12 +33,13 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" />
 
     <link rel="stylesheet" href="~/css/services-history.css" />
+<link rel="stylesheet" href="~/css/live-service-fix.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/user-detail-popups.css" />
     <link rel="stylesheet" href="~/css/service-tracking-view.css" />
     <link rel="stylesheet" href="~/css/service-flow.css" />
     <link rel="stylesheet" href="~/css/payments.css" />
     <link rel="stylesheet" href="~/css/animations.css" />
-    <link rel="stylesheet" href="~/css/app-shell.css" />
+    <link rel="stylesheet" href="~/css/app-shell.css" asp-append-version="true" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,7 +47,7 @@
 
     <link rel="stylesheet" href="~/css/global-polish.css" />
     <link rel="stylesheet" href="~/css/customer-service-requests.css" />
-    <link rel="stylesheet" href="~/css/ai-floating-assistant.css" />
+    <link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/workflow.css" />
     <link rel="stylesheet" href="~/css/theme.css" />
     <link rel="stylesheet" href="~/css/logo.css" />
@@ -221,8 +224,8 @@
 
                                     <h3>@request.Device?.Name</h3>
 
-                                    <span class="status @statusClass">
-                                        @request.RequestStatus
+                                    <span class="status hm-status-pill @statusClass">
+                                        <span data-live-status="@request.ServiceRequestId">@request.RequestStatus</span>
                                     </span>
 
                                 </div>
@@ -387,9 +390,10 @@
                                     Completed
                                 </span>
 
+                                <button type="button" class="view-all d-block mt-2 btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#requestDetails-@request.ServiceRequestId">View Details</button>
                                 @if (request.Invoice != null && request.Technician?.TechnicianType == "Independent")
                                 {
-                                    <a class="view-all d-block mt-2" href="@Url.Content("~/invoice-payment?id=" + request.ServiceRequestId)">@(request.Payment == null ? "Review Invoice" : "View Payment")</a>
+                                    <a class="view-all d-block mt-2" href="@Url.Content("~/invoice-payment?id=" + request.ServiceRequestId)">@(request.Payment == null ? "Review Invoice" : request.Payment.PaymentStatus == "Paid" ? "View Invoice & Receipt" : "View Payment")</a>
                                 }
                                 @if (request.Payment?.PaymentStatus == "Paid" && request.TechnicianId != null)
                                 {
@@ -472,7 +476,7 @@
                  tabindex="-1"
                  aria-hidden="true">
 
-                <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
 
                     <div class="modal-content">
 
@@ -490,7 +494,47 @@
 
                         </div>
 
-                        <div class="modal-body">
+                        <div class="modal-body" style="overflow-wrap:anywhere">
+<p><strong>Appointment:</strong> @request.PreferredDate?.ToString("yyyy-MM-dd") @request.PreferredTime</p><p><strong>Location:</strong> @request.ServiceLocation</p><p><strong>Service type:</strong> @request.ServiceType</p>
+@if (!string.IsNullOrWhiteSpace(request.ProblemPhotoPath)) { <a href="@request.ProblemPhotoPath" target="_blank" rel="noopener"><img src="@request.ProblemPhotoPath" alt="Problem photo" class="img-fluid rounded mb-3" style="max-height:240px" /></a> }
+
+                            <section class="rounded-3 border p-3 mb-3" style="background:var(--c-soft);color:var(--c-text)">
+                                <h6>@(arHistory ? "متابعة الصيانة" : "Service tracking")</h6>
+                                <p data-live-status="@request.ServiceRequestId">@request.RequestStatus</p>
+                                <ol class="hm-live-timeline" data-live-history="@request.ServiceRequestId">
+                                    @foreach (var entry in request.StatusHistory.OrderBy(h => h.ChangedAt))
+                                    {
+                                        <li>@entry.Status — @entry.ChangedAt.ToString("yyyy-MM-dd HH:mm") UTC</li>
+                                    }
+                                </ol>
+                            </section>
+                            @if (request.RequestStatus != "Completed" && request.RequestStatus != "Cancelled" && request.RequestStatus != "Pending" && request.RequestStatus != "Escalated")
+                            {
+                                var phone = request.Technician?.User?.PhoneNumber ?? request.ServiceCenter?.User?.PhoneNumber;
+                                if (!string.IsNullOrWhiteSpace(phone))
+                                {
+                                    <p><a class="btn btn-outline-secondary" href="tel:@phone"><i class="bi bi-telephone"></i> @(arHistory ? "تواصل مع مقدم الخدمة" : "Contact provider")</a></p>
+                                }
+                            }
+                            @if (request.Invoice != null)
+                            {
+                                <section class="border rounded-3 p-3 mb-3" id="invoice-@request.ServiceRequestId">
+                                    <h6>@(arHistory ? "فاتورة" : "Invoice") #@request.Invoice.ServiceInvoiceId</h6>
+                                    <p>@request.Invoice.Notes</p>
+                                    <div class="table-responsive"><table class="table"><thead><tr><th>Description</th><th>Qty</th><th>JOD</th></tr></thead><tbody>
+                                    @foreach (var item in request.Invoice.Items)
+                                    {
+                                        <tr><td>@item.Description</td><td>@item.Quantity</td><td>@item.UnitPrice.ToString("F2")</td></tr>
+                                    }
+                                    </tbody></table></div>
+                                    <strong>Total: @request.Invoice.TotalAmount.ToString("F2") JOD</strong>
+                                    <p>Payment: @(request.Payment?.PaymentStatus ?? "Unpaid")</p>
+                                    @if (request.Payment?.PaymentStatus == "Paid")
+                                    {
+                                        <a class="btn btn-outline-secondary" href="@Url.Content("~/services-history/invoice/" + request.ServiceRequestId)">@(arHistory ? "تنزيل الفاتورة" : "Download invoice")</a>
+                                    }
+                                </section>
+                            }
 
                             <p>
                                 <strong>Device:</strong>
@@ -504,7 +548,7 @@
 
                             <p>
                                 <strong>Status:</strong>
-                                @request.RequestStatus
+                                <span data-live-status="@request.ServiceRequestId">@request.RequestStatus</span>
                             </p>
 
                             <p>
@@ -661,5 +705,7 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/animations.js"></script>
+    <script src="~/js/service-history-live.js" asp-append-version="true"></script>
+<script>document.addEventListener('DOMContentLoaded',()=>{const id=new URLSearchParams(location.search).get('details');if(id&&/^\d+$/.test(id)){const el=document.getElementById('requestDetails-'+id);if(el)bootstrap.Modal.getOrCreateInstance(el).show();}});</script>
     <script src="~/js/ai-floating-assistant.js"></script>
 }

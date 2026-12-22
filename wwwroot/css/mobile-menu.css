@@ -2,7 +2,7 @@
    No JavaScript: a hidden checkbox opens the sidebar. Load this file LAST in every page. */
 .menu-toggle, .menu-burger, .menu-overlay { display: none; }
 
-@media (max-width: 991px) {
+@media (max-width: 1199px) {
 
     /* Burger button (top left) */
     .menu-burger {
@@ -59,3 +59,12 @@
         padding-top: 66px !important;
     }
 }
+
+@media(max-width:1199px){
+ .menu-burger { background:var(--c-white,#fff); color:var(--c-text,#0B2942); border-color:var(--c-border,#dfe7ef); }
+ .dashboard-layout > .main-content { min-width:0; box-sizing:border-box; }
+ html[dir=rtl] .menu-burger { left:auto; right:12px; }
+ html[dir=rtl] .dashboard-layout > .sidebar { left:auto; right:0; transform:translateX(105%); }
+ html[dir=rtl] .menu-toggle:checked ~ .sidebar { transform:none; }
+}
+

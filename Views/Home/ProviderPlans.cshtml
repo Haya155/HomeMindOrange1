@@ -52,15 +52,16 @@
     </div>
     <div class="pp-price">
       <strong>@price <small>/ month</small></strong>
-      @if (plan != null) { <span>after @plan.TrialDays free days</span> }
+      @if (plan != null && !paid && active != null) { <span>Free trial: @days days remaining</span> } else if (paid) { <span>Current paid plan</span> }
     </div>
-    @if (plan != null) {
+    @if (plan != null && !paid && active != null) {
       <ol class="pp-timeline">
         <li><b>Day 1</b><span>Free trial</span></li>
         <li><b>Day @(plan.TrialDays + 1)</b><span>@price</span></li>
         <li><b>Every month</b><span>@price</span></li>
       </ol>
     }
+    @if (paid) { <div class="pp-status success">@days days remaining in your paid subscription.</div> }
     <ul class="pp-features">
       @foreach (var feature in technician ? new[] { "Receive new service requests", "Manage active jobs and history", "Customers pay you directly" } : new[] { "Receive warranty requests for your brands", "Assign jobs to your own technicians", "Record every service report" }) {
         <li><i class="bi bi-check-circle-fill"></i>@feature</li>

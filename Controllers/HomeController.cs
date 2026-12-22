@@ -91,6 +91,36 @@ namespace HomeMindOrange1.Controllers
             return View();
         }
 
+        [HttpGet("about-us")]
+        public IActionResult About() => View();
+
+        [HttpGet("contact-us")]
+        public IActionResult Contact() => View();
+
+        [HttpPost("contact-us")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Contact(string? fullName, string? email, string? subject, string? message,
+            [FromServices] HomeMindOrange1.Services.IEmailService emailService)
+        {
+            if (string.IsNullOrWhiteSpace(fullName) || fullName.Length > 160 ||
+                string.IsNullOrWhiteSpace(email) || email.Length > 254 ||
+                !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email) ||
+                string.IsNullOrWhiteSpace(subject) || subject.Length > 120 || subject.Contains('\r') || subject.Contains('\n') ||
+                string.IsNullOrWhiteSpace(message) || message.Length > 2000)
+            {
+                ViewData["ContactError"] = true;
+                return View();
+            }
+            var body = $"<p>Name: {System.Net.WebUtility.HtmlEncode(fullName)}</p><p>Email: {System.Net.WebUtility.HtmlEncode(email)}</p><p>{System.Net.WebUtility.HtmlEncode(message)}</p>";
+            if (!await emailService.SendAsync("homemindadmin@gmail.com", "HOMEmind contact: " + subject, body))
+            {
+                ViewData["ContactError"] = true;
+                return View();
+            }
+            TempData["ContactSent"] = true;
+            return RedirectToAction(nameof(Contact));
+        }
+
         [HttpGet("services")]
         public IActionResult Services() => View();
 

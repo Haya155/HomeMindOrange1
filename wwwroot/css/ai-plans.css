@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-body{margin:0;background:#f7fafc;color:#123B5D;font-family:Inter,Arial,sans-serif}
+body{margin:0;background:var(--c-page);color:var(--c-text);font-family:Inter,Arial,sans-serif}
 .ai-plans{max-width:1000px;margin:auto;padding:32px 20px 48px}
 .plans-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;font-weight:700}
 .plans-header a{color:#176e65;text-decoration:none}
@@ -66,3 +66,5 @@ p{line-height:1.6}
 .is-embedded .plan-status{margin-top:0}
 .is-embedded .section-title{margin-top:24px}
 .is-embedded .attention .section-title{margin-top:0}
+
+.ai-plans{max-width:1100px;padding:48px 24px}.ai-plans .plan-status,.ai-plans .plan-card,.ai-plans .attention,.ai-plans .feature{background:var(--c-white);border-color:var(--c-border);color:var(--c-text)}.ai-plans .feature.locked{background:var(--c-soft)}.ai-plans .lead,.ai-plans .feature p,.ai-plans .status-count,.ai-plans .status-note,.ai-plans .footnote{color:var(--c-muted)}.ai-plans h1,.ai-plans h2,.ai-plans h3{color:var(--c-navy)}.ai-plans .plan-card.premium{border:2px solid var(--c-teal)}.ai-plans .plan-card{box-shadow:0 8px 24px rgba(18,59,93,.06)}.ai-plans .plan-button{min-height:44px}.ai-plans .plans-header{border-bottom:1px solid var(--c-border);padding-bottom:16px}.ai-plans .plans-header a{color:var(--c-teal)}

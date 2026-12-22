@@ -1,0 +1,32 @@
+.signup-view [hidden] { display:none !important; }
+.business-wizard .form-group { margin-bottom: 10px; }
+.business-wizard .business-account, .business-wizard .technician-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.business-wizard .form-group:has(.business-brand-grid), .business-wizard .form-group:has(input[name=companyName]), .business-wizard .form-group:has(input[name=centerName]), .business-wizard .form-group:has(input[name=email]) { grid-column:1/-1; }
+.business-steps { margin-block: 8px; }
+.business-steps span { padding:10px 5px; text-align:center; font-size:12px; border-bottom:3px solid var(--c-border,#E2E8F0); color:var(--c-muted,#64748B); }
+.business-steps .current { border-color:var(--c-teal,#2A9D8F); color:var(--c-navy,#123B5D); font-weight:700; }
+.business-steps .complete { border-color:var(--c-teal,#2A9D8F); }
+
+.business-brand-grid label { border:1px solid var(--c-border,#E2E8F0); border-radius:9px; padding:9px 6px; margin:0; font-size:12px; cursor:pointer; }
+.business-brand-grid label:has(input:checked) { border-color:var(--c-teal,#2A9D8F); background:var(--c-mint,#E6F6F2); }
+.business-brand-grid input { accent-color:#2A9D8F; }
+.business-document-list { display:grid; gap:12px; }
+.business-document-list .input-wrapper, .business-brand-document { border:1px dashed var(--c-teal,#2A9D8F); border-radius:12px; padding:12px; height:auto; background:var(--c-white,#fff); color:var(--c-text,#172033); }
+.business-document-list input[type=file] { display:block; width:100%; min-width:0; padding:6px 0; font-size:12px; }
+.business-document-list input::file-selector-button { border:0; border-radius:7px; background:var(--c-mint,#E6F6F2); color:var(--c-text,#172033); padding:8px; cursor:pointer; }
+
+#businessNavigation .login-button { flex:1; }
+.business-back { border:1px solid var(--c-border,#E2E8F0); border-radius:10px; background:var(--c-white,#fff); color:var(--c-text,#172033); padding:12px 20px; }
+@media(max-width:600px) { .business-wizard .business-account,.business-wizard .technician-fields { grid-template-columns:1fr; }  }
+
+/* Shared Bootstrap controls, scoped to the existing authentication forms. */
+.hm-auth-form .form-label { color:var(--c-text,#172033); font-weight:600; font-size:.85rem; margin-bottom:.4rem; }
+.hm-auth-form .form-control { background:var(--c-white,#fff); color:var(--c-text,#172033); border-color:var(--c-border,#E2E8F0); border-radius:.65rem; min-width:0; }
+.hm-auth-form .form-control::placeholder { color:var(--c-muted,#64748B); opacity:.85; }
+.hm-auth-form .form-control:focus { border-color:var(--c-teal,#2A9D8F); box-shadow:0 0 0 .2rem rgba(42,157,143,.12); }
+.hm-auth-form .input-wrapper input.form-control:not([type=file]) { padding-inline:2.75rem .85rem; }
+[dir=rtl] .hm-auth-form .input-wrapper > i { left:auto; right:16px; }
+.hm-auth-form .form-check-input:checked { background-color:#2A9D8F; border-color:#2A9D8F; }
+.hm-auth-form .form-control[type=file] { height:auto; padding:.5rem; font-size:.8rem; }
+.hm-auth-form .form-control[type=file]::file-selector-button { background:var(--c-mint,#E6F6F2); color:var(--c-text,#172033); }
+.hm-auth-form [hidden] { display:none!important; }

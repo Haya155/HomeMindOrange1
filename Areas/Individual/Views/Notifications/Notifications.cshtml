@@ -1,7 +1,7 @@
 @model List<HomeMindOrange1.Models.Notification>
 @{
     ViewData["Title"] = "Notifications | HOMEmind";
-    ViewData["BodyClass"] = "app-page role-individual";
+    ViewData["BodyClass"] = "app-page role-individual hm-notification-polish";
 }
 
 @section Head {
@@ -13,14 +13,15 @@
 
     <link rel="stylesheet" href="~/css/notifications.css">
     <link rel="stylesheet" href="~/css/animations.css">
-    <link rel="stylesheet" href="~/css/app-shell.css">
+    <link rel="stylesheet" href="~/css/app-shell.css" asp-append-version="true">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="~/css/global-polish.css">
-<link rel="stylesheet" href="~/css/ai-floating-assistant.css">
+<link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
+<link href="~/css/service-notification-polish.css" rel="stylesheet" asp-append-version="true"/>
 }
 
 <div class="dashboard-layout">
@@ -134,7 +135,7 @@
                 {
                     <p>No notifications yet.</p>
                 }
-                @foreach (var notification in Model)
+                @foreach (var notification in Model.OrderByDescending(n => n.CreatedAt))
                 {
                     <article class="notification-card @(!notification.IsRead ? "unread" : "")">
                         <div class="notification-icon service-notification"><i class="bi bi-bell"></i></div>
@@ -143,7 +144,7 @@
                                 <h3>@notification.Title</h3>
                                 @if (!notification.IsRead) { <span class="unread-dot"></span> }
                             </div>
-                            <p>@notification.Message</p>
+                            <p class="hm-notification-message">@notification.Message</p>
                             <div class="notification-meta">@notification.CreatedAt.ToString("dd MMM yyyy HH:mm") UTC</div>
                         </div>
                         <form method="post" action="@Url.Content("~/notifications/read")">
@@ -151,7 +152,7 @@
                             <input type="hidden" name="id" value="@notification.NotificationId" />
                             @if (Url.IsLocalUrl(notification.TargetUrl))
                             {
-                                <button class="notification-action" name="open" value="true">View details</button>
+                                <button type="submit" class="notification-action hm-notification-open" name="open" value="true">View details</button>
                             }
                             @if (!notification.IsRead)
                             {

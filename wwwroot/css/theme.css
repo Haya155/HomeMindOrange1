@@ -170,3 +170,45 @@ html[dir="rtl"] .app-drop-menu.right { right: auto; left: 0; }
 .room-heading { margin: 26px 0 12px; }
 /* Roles on home: keep the price pill on one line */
 .hx-role .price { white-space: nowrap; font-size: 11.5px; }
+
+/* Shared narrow-screen sizing; keep desktop layout and table scrolling intact. */
+@media (max-width: 1099px) {
+  .dashboard-layout, .main-content, .page-stack, .chat-main { min-width:0; max-width:100%; box-sizing:border-box; }
+  :is(.main-content,.page-stack,.panel,.card,.form-grid,.stats-grid,.content-grid,.dashboard-grid,.devices-grid,.card-grid,.chat-card) > * { min-width:0; }
+  :is(.table-wrap,.table-responsive,.table-card) { max-width:100%; min-width:0; overflow-x:auto; }
+  :is(.main-content,.chat-main) :is(input,select,textarea,canvas,img,video) { max-width:100%; box-sizing:border-box; }
+  :is(.main-content,.chat-main) :is(p,h1,h2,h3,td,th,.badge,.chat-bubble) { overflow-wrap:anywhere; }
+  .hm-preferences { flex-wrap:wrap; }
+}
+@media (max-width: 575px) {
+  :is(.main-content,.chat-main) :is(.form-grid,.content-grid,.dashboard-grid,.devices-grid,.card-grid,.two-col,.profile-layout,.quick-links-grid) { grid-template-columns:minmax(0,1fr); }
+  :is(.main-content,.chat-main) .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  :is(.main-content,.chat-main) :is(.filter-bar,.panel-header,.request-actions) { flex-wrap:wrap; min-width:0; }
+  .main-content .filter-bar input { min-width:0; }
+  .main-content .request-actions :is(.btn-primary-custom,.btn-outline-custom) { min-width:0; max-width:100%; white-space:normal; }
+  .modal-dialog { max-width:calc(100% - 16px); margin-inline:auto; }
+  .modal-content { max-height:calc(100dvh - 16px); }
+  .modal-body { min-height:0; overflow-y:auto; }
+  .home-navbar .navbar-actions { flex-wrap:wrap; max-width:100%; }
+  .home-navbar .navbar-collapse { min-width:0; }
+}
+@media (max-width: 359px) { .main-content .stats-grid { grid-template-columns:minmax(0,1fr); } }
+
+
+/* Shared small-screen form and content sizing. */
+@media(max-width:991px){
+ .login-page {display:block!important;min-height:100dvh;}
+ .login-page .login-branding {display:none!important;}
+ .login-page .login-section {width:100%;min-height:100dvh;align-items:flex-start;padding:76px 24px 32px;}
+ .login-page .auth-wrapper {width:100%;max-width:540px;min-width:0;}
+ .login-page .mobile-login-logo {display:flex;}
+}
+@media(max-width:575px){
+ .login-page .login-section {padding:76px 18px 24px;}
+ .login-page .mobile-login-logo {margin-bottom:24px;}
+ .login-page input:not([type=checkbox]):not([type=radio]),.login-page select {font-size:16px;}
+ .main-content :is(input,select,textarea) {max-width:100%;}
+ .main-content :is(.panel,.card,.form-card,.table-card) {min-width:0;max-width:100%;}
+}
+
+@media(max-width:1199px){body.hm-burger-ready .hm-ai-float{bottom:calc(16px + env(safe-area-inset-bottom,0px));inset-inline-end:14px;inset-inline-start:auto;}body.hm-burger-ready .hm-ai-float__label{display:none;}body.hm-burger-ready .app-footer-bottom{padding-bottom:24px;}body.hm-burger-ready .app-footer{padding-bottom:0;}}

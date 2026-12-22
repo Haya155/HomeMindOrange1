@@ -1109,3 +1109,22 @@ main.services-history-page .view-all-group .view-all:hover {
     background: #F0F8F7;
     color: #176B61;
 }
+
+/* Preserve complete service text on narrow screens. */
+.services-history-page .service-card,.services-history-page .service-main,.services-history-page .service-info{min-width:0;max-width:100%;}
+.services-history-page .service-title-row,.services-history-page .service-meta,.services-history-page .service-card{flex-wrap:wrap;}
+.services-history-page .service-info h3,.services-history-page .service-info p,.services-history-page .service-meta span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;}
+
+
+/* service-notification-polish.css */
+.hm-active-polish .active-summary .badge,.hm-active-polish .job-card .badge,.hm-status-pill,.hm-status-pill [data-live-status]{display:inline-flex!important;align-items:center;vertical-align:middle;line-height:1.45!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;white-space:normal!important;}
+.hm-active-polish .active-summary .badge,.hm-active-polish .job-card .badge,.hm-status-pill{padding:5px 10px!important;border-radius:999px;font-size:12px;font-weight:600;}
+.hm-active-polish .badge-warning{color:var(--c-text,#172033)!important;background:var(--c-soft,#EAF4F8)!important;border:1px solid var(--c-border,#E2E8F0);}
+.hm-active-polish .job-card h3{line-height:1.6!important;overflow:visible!important;}
+.hm-active-polish .job-actions{flex-wrap:wrap;}
+.hm-status-pill{background:var(--c-soft,#EAF4F8)!important;color:var(--c-navy,#123B5D)!important;}
+
+
+/* live-service-fix.css */
+.modal[id^="requestDetails-"]{z-index:1060}.modal[id^="requestDetails-"] .modal-content{background:var(--c-white);color:var(--c-text);border-radius:16px}.modal[id^="requestDetails-"] .modal-body{overflow-wrap:anywhere}.modal[id^="requestDetails-"] .modal-header,.modal[id^="requestDetails-"] .modal-footer{border-color:var(--c-border)}
+

@@ -20,11 +20,30 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
             _context = context;
         }
 
+        [HttpPost("technician-active-services/visit"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> Visit(int id, string stage)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            var request = await _context.ServiceRequests.Include(r => r.StatusHistory)
+                .SingleOrDefaultAsync(r => r.ServiceRequestId == id && r.Technician != null && r.Technician.UserId == userId && r.Technician.IsApproved && !r.Technician.IsRejected);
+            if (request == null) return NotFound();
+            if (request.RequestStatus != "Assigned" && request.RequestStatus != "WaitingApproval" && request.RequestStatus != "InProgress") return BadRequest();
+            var history = request.StatusHistory;
+            var expected = !history.Any(h => h.Status == "OnTheWay") ? "OnTheWay" : !history.Any(h => h.Status == "Arrived") ? "Arrived" : "RepairStarted";
+            if (stage != expected || history.Any(h => h.Status == stage) || (stage == "RepairStarted" && request.RequestStatus != "InProgress")) return BadRequest();
+            _context.RequestStatusHistories.Add(new RequestStatusHistory { ServiceRequestId = id, Status = stage, ChangedAt = DateTime.UtcNow });
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return RedirectToAction(nameof(ActiveServices));
+        }
+
         [HttpGet("technician-active-services")]
         public async Task<IActionResult> ActiveServices()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var requests = await _context.ServiceRequests
+                .Include(r => r.StatusHistory)
                 .Include(r => r.User)
                 .Include(r => r.Device)
                 .Where(r => r.Technician != null && r.Technician.UserId == userId &&

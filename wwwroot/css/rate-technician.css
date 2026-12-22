@@ -39,6 +39,7 @@
 .star-rating {
     display: inline-flex;
     flex-direction: row-reverse;
+    direction: ltr;
     gap: 6px;
 }
 
@@ -58,10 +59,14 @@
     cursor: pointer;
 }
 
-.star-rating input:checked ~ label,
-.star-rating label:hover,
-.star-rating label:hover ~ label {
+.star-rating input:checked ~ label {
     color: #F5A524;
+}
+
+.star-rating label:hover {
+    outline: 1px solid #F5A524;
+    outline-offset: 2px;
+    border-radius: 4px;
 }
 
 .star-rating input:focus-visible + label {

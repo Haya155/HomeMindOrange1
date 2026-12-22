@@ -20,6 +20,13 @@ namespace HomeMindOrange1.Areas.Company.Controllers
             if (userId == null) return Challenge();
             var company = await _context.Companies.FirstOrDefaultAsync(c => c.UserId == userId);
             if (company == null) return NotFound();
+            ViewBag.VerificationPending = company.RequiresVerification && (!company.IsApproved || company.IsRejected);
+            ViewBag.VerificationRejected = company.IsRejected;
+            if (ViewBag.VerificationPending == true)
+            {
+                ViewBag.CompanyName = company.Name;
+                return View();
+            }
             var id = company.CompanyId;
             var devices = _context.Devices.Where(d => d.CompanyId == id);
             var requests = _context.ServiceRequests.Where(r => r.Device.CompanyId == id);

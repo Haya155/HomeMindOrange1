@@ -1,0 +1,40 @@
+@functions { string T(string en, string ar) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? ar : en; }
+<nav class="navbar navbar-expand-xl home-navbar">
+    <div class="container">
+        <!-- LOGO -->
+        <a class="navbar-brand home-logo" href="~/home">
+            <div class="logo-icon">
+                <svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round" /><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F" /><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2" /><rect x="25" y="19" width="14" height="6.5" rx="1.5" /></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2" /><circle cx="32" cy="21.5" r="5.2" /><circle cx="32" cy="53" r="4.4" /></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none" /><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none" /></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8" /><rect x="28.8" y="30" width="6.4" height="24" rx="3.2" /></g></svg>
+            </div>
+            <span class="logo-text">
+                HOME<span>mind</span>
+            </span>
+        </a>
+        <!-- MOBILE BUTTON -->
+        <button class="navbar-toggler" data-bs-target="#mainNavbar" data-bs-toggle="collapse" type="button">
+            <i aria-hidden="true" class="bi bi-list"></i>
+        </button>
+        <!-- NAVIGATION -->
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav mx-auto mb-2 mb-xl-0">
+                <li class="nav-item"><a class="nav-link" href="~/home">@T("Home", "الرئيسية")</a></li>
+                <li class="nav-item"><a class="nav-link" href="~/services">@T("Services", "الخدمات")</a></li>
+                <li class="nav-item"><a class="nav-link" href="~/home#how-it-works">@T("How It Works", "كيف يعمل")</a></li>
+                <li class="nav-item"><a class="nav-link" href="~/home#roles">@T("Join Us", "انضم إلينا")</a></li>
+                <li class="nav-item"><a class="nav-link" href="~/company-plans">@T("For Companies", "للشركات")</a></li>
+                <li class="nav-item"><a class="nav-link" href="~/about-us">@T("About Us", "من نحن")</a></li><li class="nav-item"><a class="nav-link" href="~/contact-us">@T("Contact Us", "تواصل معنا")</a></li>
+            </ul>
+            <!-- NAV BUTTONS -->
+            <div class="navbar-actions">
+                <partial name="~/Views/Shared/_HmPreferences.cshtml" />
+                <a class="login-link" href="~/login">
+                    @T("Login", "تسجيل الدخول")
+                </a>
+                <a class="btn-primary-custom hero-btn" href="~/login?signup=true">
+                    @T("Get Started", "ابدأ الآن")
+                    <i aria-hidden="true" class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>

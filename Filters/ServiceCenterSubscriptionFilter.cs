@@ -30,7 +30,14 @@ public class ServiceCenterSubscriptionFilter : IAsyncActionFilter
 
         var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
         var center = await _db.ServiceCenters.AsNoTracking().FirstOrDefaultAsync(c => c.UserId == userId);
-        if (center == null || center.IsRejected) { context.Result = new ForbidResult(); return; }
+        if (center == null || (center.IsRejected && !center.RequiresVerification)) { context.Result = new ForbidResult(); return; }
+        if (center.RequiresVerification && (!center.IsApproved || center.IsRejected))
+        {
+            if (context.Controller is Areas.ServiceCenter.Controllers.DashboardController && context.ActionDescriptor.RouteValues["action"] == "Dashboard" ||
+                context.Controller is Areas.ServiceCenter.Controllers.ProfileController && context.ActionDescriptor.RouteValues["action"] == "Profile")
+            { await next(); return; }
+            context.Result = new RedirectResult("/service-center-dashboard"); return;
+        }
         if (!center.IsApproved)
         {
             if (context.Controller is Areas.ServiceCenter.Controllers.ProfileController or Areas.ServiceCenter.Controllers.SubscriptionController || context.ActionDescriptor.RouteValues.TryGetValue("action", out var action) && action == "PendingApproval") { await next(); return; }

@@ -1113,3 +1113,77 @@ body.app-page :is(.primary-action, .primary-button, .btn-primary-custom, .btn-ou
         animation: none;
     }
 }
+
+/* Keep mobile navigation, account actions and floating assistant separate. */
+@media(max-width:1099px){
+ .app-nav-inner,.app-actions,.app-logo { min-width:0; }
+ .app-actions { flex-shrink:0; }
+ .app-user-copy { display:none; }
+ .app-tabbar .tab { min-width:0; text-align:center; overflow-wrap:anywhere; line-height:1.15; }
+ .more-sheet { max-height:84dvh; }
+ body.app-page:has(.app-tabbar) .hm-ai-float__label { display:none; }
+}
+@media(max-width:575px){
+ .app-nav-inner { padding-inline:10px; gap:8px; }
+ .app-actions { gap:6px; }
+ .app-logo-text { font-size:16px; }
+ .app-bell + .app-drop { padding-inline-start:6px; }
+ .app-drop-menu { max-width:calc(100vw - 24px); }
+ .app-tabbar .tab { font-size:10px; }
+ .app-footer-inner { gap:20px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+
+/* Responsive navigation: reuse the real role-specific links, not duplicate routes. */
+.hm-nav-burger { display:none; }
+@media(max-width:1199px){
+ .app-nav-inner {height:64px;gap:10px;padding-inline:14px;}
+ .app-nav-inner .hm-nav-burger {display:grid;place-items:center;flex:0 0 44px;height:44px;border:1px solid var(--c-border);border-radius:10px;background:var(--c-white);color:var(--c-text);cursor:pointer;}
+ .hm-nav-burger svg {width:24px;height:24px;}
+ .app-nav-inner .app-links {display:none;position:absolute;inset-inline:0;top:100%;padding:12px;max-height:calc(100dvh - 72px);overflow:auto;flex-direction:column;align-items:stretch;background:var(--c-white);border-bottom:1px solid var(--c-border);box-shadow:0 12px 24px #0002;}
+ .app-nav-inner .app-links.hm-nav-open {display:flex;}
+ .app-links::before {display:none;}
+ .app-links .app-link {width:100%;min-height:44px;height:auto;justify-content:flex-start;white-space:normal;text-align:start;padding:10px 12px;}
+ .app-links .app-drop {width:100%;}
+ .app-links .app-drop-menu {position:static;transform:none;min-width:0;width:100%;max-width:100%;box-shadow:none;}
+ .app-links .app-drop-menu a {white-space:normal;}
+ .app-nav-inner .app-user-copy {display:none;}
+ .app-actions {margin-inline-start:auto;margin-inline-end:0;gap:6px;}
+ .app-nav-inner .app-cta {display:flex;width:40px;min-width:40px;padding:0;justify-content:center;}
+ .app-nav-inner .app-cta span {display:none;}
+}
+@media(max-width:575px){
+ .app-nav-inner {gap:6px;padding-inline:8px;}
+ .app-nav-inner .app-logo {gap:4px;}
+ .app-nav-inner .app-logo-text {font-size:15px;}
+ .app-nav-inner .app-logo-icon {width:30px;height:30px;}
+ .app-nav-inner .app-actions .app-cta {width:34px;min-width:34px;}
+ .app-nav-inner .app-bell + .app-drop {padding-inline-start:0;}
+ .app-nav-inner .app-user-chevron {display:none;}
+ .app-nav-inner .app-avatar-btn {padding:4px;}
+}
+@media(min-width:1200px) and (max-width:1399px){
+ .app-nav-inner {gap:12px;padding-inline:16px;}
+ .app-links {gap:2px;padding-inline-start:12px;}
+ .app-link {padding-inline:8px;}
+ .app-user-copy {display:none;}
+}
+
+@media(max-width:1199px){
+ body.hm-burger-ready :is(.app-tabbar,.more-toggle,.more-overlay,.more-sheet){display:none!important;}
+ .app-nav-inner .app-links.hm-nav-open{overscroll-behavior:contain;}
+ .app-links .app-drop-menu{display:block;visibility:visible;opacity:1;pointer-events:auto;transform:none;}
+ .app-links .app-drop-menu a{min-height:44px;display:flex;align-items:center;}
+ .app-links .app-drop > button .caret{display:none;}
+}
+@media(max-width:575px){
+ body.role-company .welcome-section > .d-flex{display:grid!important;grid-template-columns:minmax(0,1fr);width:100%;gap:8px!important;}
+ body.role-company .welcome-section > .d-flex > a{width:100%;min-width:0;justify-content:center;text-align:center;}
+ body.role-company .main-content .page-stack{gap:16px;}
+ body.role-company .main-content .stats-grid{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));}
+ body.role-company .main-content .stat-card{min-width:0;overflow-wrap:anywhere;}
+}
+@media(max-width:359px){body.role-company .main-content .stats-grid{grid-template-columns:1fr;}}
+
+.hm-mobile-extra{display:none;}
+@media(max-width:1199px){.app-links .hm-mobile-extra{display:flex;}}

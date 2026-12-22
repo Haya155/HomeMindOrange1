@@ -33,6 +33,8 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             ViewBag.MyServiceDevices = await _context.Devices.AsNoTracking()
                 .Include(d => d.Manufacturer).Include(d => d.Category)
                 .Where(d => d.UserId == userId).OrderBy(d => d.Name).ToListAsync();
+            ViewBag.ActiveRequests = await _context.ServiceRequests.AsNoTracking().Include(r => r.Device).Include(r => r.Technician).ThenInclude(t => t!.User).Include(r => r.ServiceCenter).Include(r => r.Payment).Where(r => r.UserId == userId && r.RequestStatus != "Cancelled" && (r.RequestStatus != "Completed" || (r.Payment != null && r.Payment.PaymentStatus != "Paid"))).OrderByDescending(r => r.CreatedAt).ToListAsync();
+            ViewBag.PublicReviews = await _context.Reviews.AsNoTracking().Where(r => r.ServiceRequest.Payment != null && r.ServiceRequest.Payment.PaymentStatus == "Paid").Select(r => new HomeMindOrange1.ViewModels.PublicProviderReview(r.ServiceRequest.TechnicianId, r.ServiceRequest.ServiceCenterId, r.Rating, r.Comment)).ToListAsync();
             var now = DateTime.UtcNow;
             ViewBag.LiveTechnicians = await _context.Technicians.AsNoTracking()
                 .Include(t => t.User).Include(t => t.Categories)
@@ -228,7 +230,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                 throw;
             }
             TempData["Success"] = "Service request HM-" + request.ServiceRequestId + " submitted successfully.";
-            return RedirectToAction("ServicesHistory", "ServicesHistory");
+            return RedirectToAction(nameof(LiveDispatch));
         }
     }
 }

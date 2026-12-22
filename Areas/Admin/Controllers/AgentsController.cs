@@ -57,6 +57,7 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
         {
             var center = await _db.ServiceCenters.FindAsync(id);
             if (center == null) return NotFound();
+            if (center.RequiresVerification) return RedirectToAction("Review", "BusinessVerification", new { area = "Admin", kind = "agent", id });
             center.IsApproved = approve;
             center.IsRejected = !approve;
             await _db.SaveChangesAsync();

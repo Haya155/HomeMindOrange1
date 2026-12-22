@@ -71,6 +71,8 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
         public async Task<IActionResult> AddDevice(DeviceFormViewModel form)
         {
             await ValidateForm(form);
+            var mindo = Request.Headers["X-Mindo"] == "1";
+            if (mindo && !ModelState.IsValid) return BadRequest(ModelState);
             if (!ModelState.IsValid) { await PopulateLists(); return View("~/Areas/Individual/Views/Devices/AddDevice.cshtml", form); }
             var device = new Device { UserId = _userManager.GetUserId(User) };
             Map(form, device);
@@ -84,6 +86,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                 _context.Devices.Add(device);
                 await _context.SaveChangesAsync();
             }
+            catch (InvalidDataException) { foreach (var file in files) DeleteFile(file); if (mindo) return BadRequest(new { error = "Invalid uploaded file." }); throw; }
             catch { foreach (var file in files) DeleteFile(file); throw; }
             await _notificationService.CreateAsync(
             device.UserId!,
@@ -92,6 +95,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             "/my-devices"
         );
 
+            if (mindo) return Json(new { device.DeviceId, device.Name });
             TempData["Success"] = "Device added successfully.";
 
             return RedirectToAction(nameof(MyDevices));

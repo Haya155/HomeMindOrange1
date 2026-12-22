@@ -37,6 +37,8 @@ else { <span class="app-avatar">@initials</span> }<span class="app-user-copy"><s
 <div class="app-drop-menu right">
 <div class="app-menu-head"><strong>@centerName</strong><small>@subtitle</small></div>
 
+<partial name="~/Views/Shared/_HmPreferences.cshtml" />
+
 <a href="~/service-center-profile"><i aria-hidden="true" class="bi bi-building"></i>Agent Profile</a>
 <a href="~/provider-plans?type=service-center"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i>Subscription @if (plan != null) { <span class="sub-pill">@plan.MonthlyPrice.ToString("0.##") @plan.Currency</span> }</a>
 <a href="~/service-center-notifications"><i aria-hidden="true" class="bi bi-bell"></i>Notifications</a>

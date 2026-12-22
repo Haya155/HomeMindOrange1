@@ -2,6 +2,9 @@
 @{
     ViewData["Title"] = "AI Plans | HOMEmind";
     var status = Model.Status;
+    var provider = User.IsInRole("Technician") || User.IsInRole("ServiceCenter");
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    string T(string en, string arabic) => ar ? arabic : en;
     var chatUrl = User.IsInRole("Individual") ? "~/ai-assistant" : User.IsInRole("CompanyAdmin") ? "~/company-ai-assistant" : "~/provider-ai-assistant";
     var unlocked = status.HasAdvancedAccess;
     var planName = status.IsPremium ? "Premium" : status.IsTrial ? "Premium (free trial)" : "Free";
@@ -10,14 +13,14 @@
     var insights = Model.Insights;
 }
 @section Head {
-    <link rel="stylesheet" href="~/css/ai-plans.css" />
+    <link rel="stylesheet" href="~/css/ai-plans.css" asp-append-version="true" />
     <script>if (window.self !== window.top) document.documentElement.classList.add("is-embedded");</script>
 }
 <main class="ai-plans">
     <header class="plans-header"><a href="@Url.Content(chatUrl)">← Back to AI Assistant</a><span>HOMEmind</span></header>
     <p class="eyebrow">SMART ASSISTANCE</p>
     <h1>@(unlocked ? "Your AI features" : "Choose your AI plan")</h1>
-    <p class="lead">@(unlocked ? "Everything below is active on your account." : "Get the right level of assistance for your home and equipment.")</p>
+    <p class="lead">@(unlocked ? "Everything below is active on your account." : (provider ? T("AI support for your professional workspace.", "دعم ذكي لمساحة عملك المهنية.") : "Get the right level of assistance for your home and equipment."))</p>
 
     <section class="plan-status @(unlocked ? "is-active" : "")">
         <div class="status-top">
@@ -85,17 +88,17 @@
     <div class="plan-grid @(status.IsPremium ? "single" : "")">
         @if (!status.IsPremium)
         {
-            <section class="plan-card"><h2>Free</h2><div class="price">@Model.Free.MonthlyPrice.ToString("0.##") JOD <small>/ month</small></div><p>Everyday device assistance. All advanced features are unlocked for the first @Model.Premium.TrialDays days.</p>
-                <ul><li>@Model.Free.DailyMessageLimit messages per day</li><li>General device questions</li><li>Preventive maintenance advice</li><li>Basic diagnosis</li><li>Request a technician</li></ul>
+            <section class="plan-card"><h2>Free</h2><div class="price">@Model.Free.MonthlyPrice.ToString("0.##") JOD <small>/ month</small></div><p>@(provider ? T("General technical assistance and basic diagnosis.", "مساعدة فنية عامة وتشخيص أساسي.") : T("Everyday device assistance.", "مساعدة يومية للأجهزة.")) @if (status.TrialAvailable) { <span>@T("Free full access for", "وصول كامل مجاني لمدة") @Model.Premium.TrialDays @T("days.", "أيام.")</span> }</p>
+                <ul><li>@Model.Free.DailyMessageLimit messages per day</li><li>General device questions</li><li>Preventive maintenance advice</li><li>Basic diagnosis</li>@if (User.IsInRole("Individual")) { <li>Request a technician</li> }</ul>
                 <a class="plan-button secondary" href="@Url.Content(chatUrl)">Continue with Free</a>
             </section>
         }
         <section class="plan-card premium"><h2>Premium</h2><div class="price">@Model.Premium.MonthlyPrice.ToString("0.##") JOD <small>/ month</small></div><p>@(status.IsPremium ? "Thank you for subscribing." : "Keep advanced features after your free full-access period ends.")</p>
-            <ul><li>@Model.Premium.DailyMessageLimit messages per day</li><li>All Free features</li><li>Smart warranty, maintenance and repair-or-replace alerts</li><li>Advanced diagnosis and fault photo analysis</li><li>Device model-specific diagnosis</li></ul>
+            <ul><li>@Model.Premium.DailyMessageLimit messages per day</li><li>All Free features</li>@if (Model.ShowDeviceInsights) { <li>Smart warranty, maintenance and repair-or-replace alerts</li> }<li>Advanced diagnosis and fault photo analysis</li><li>Device model-specific diagnosis</li></ul>
             @if (canPay)
             {
-                <a class="plan-button" href="/subscription-checkout">@(status.IsPremium ? "Renew with PayPal (Sandbox)" : "Subscribe with PayPal (Sandbox)")</a>
-                <small>Secure payment with PayPal. Test mode only.</small>
+                <a class="plan-button" href="/subscription-checkout">@(status.IsPremium ? T("Renew subscription", "تجديد الاشتراك") : T("Subscribe now", "اشترك الآن"))</a>
+                <small>@T("Secure PayPal checkout · Test payment, no real charge.", "دفع آمن عبر PayPal · دفع تجريبي دون خصم حقيقي.")</small>
             }
             else
             {
@@ -104,5 +107,5 @@
             }
         </section>
     </div>
-    <p class="footnote">After the initial free full-access period, advanced features require Premium. When a paid subscription ends, you return to Free automatically. Safety guidance and technician requests remain available.</p>
+    <p class="footnote">After the initial free full-access period, advanced features require Premium. When a paid subscription ends, you return to Free automatically. Safety guidance remains available.</p>
 </main>

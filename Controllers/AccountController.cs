@@ -92,13 +92,16 @@ namespace HomeMindOrange1.Controllers
             var result = await _signInManager.CheckPasswordSignInAsync(
                 user, model.Password, lockoutOnFailure: true);
 
-            if (!result.Succeeded)
+            if (result.IsNotAllowed)
             {
-                if (result.IsLockedOut)
-                    return LoginError("Account temporarily locked. Try later.");
+                if (!user.EmailConfirmed &&
+                    await _userManager.CheckPasswordAsync(user, model.Password))
+                {
+                    ViewData["NeedsConfirmation"] = user.Email;
 
-                if (result.IsNotAllowed)
-                    return LoginError("This account is not allowed to sign in.");
+                    return LoginError(
+                        "Please confirm your email first.");
+                }
 
                 return LoginError("Invalid email or password.");
             }
@@ -141,7 +144,7 @@ namespace HomeMindOrange1.Controllers
 
             }
 
-            if (selectedRole == "ServiceCenter" && !await _context.ServiceCenters.AnyAsync(c => c.UserId == user.Id && !c.IsRejected))
+            if (selectedRole == "ServiceCenter" && !await _context.ServiceCenters.AnyAsync(c => c.UserId == user.Id && (!c.IsRejected || c.RequiresVerification)))
                 return LoginError("Service center account is unavailable or rejected.");
 
             HttpContext.Session.Remove("HOMEmind.AIChatSession");
@@ -177,6 +180,7 @@ namespace HomeMindOrange1.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
+        [RequestSizeLimit(75 * 1024 * 1024)]
         public async Task<IActionResult> Register(
             RegisterViewModel model,
             string? accountType,
@@ -185,9 +189,10 @@ namespace HomeMindOrange1.Controllers
             string? serviceArea,
             int? yearsOfExperience,
             string? centerName,
-            string? authorizedBrand,
+            int[]? authorizedBrandIds,
             string? agentServiceArea,
-            string? companyName)
+            string? companyName,
+            IFormFile? registrationDocument, IFormFile? authorizationDocument, IFormFile? licenseDocument)
         {
             ViewData["ShowSignup"] = true;
             ViewData["AccountType"] = accountType;
@@ -258,12 +263,14 @@ namespace HomeMindOrange1.Controllers
                 }
             }
 
+            var brandIds = (authorizedBrandIds ?? Array.Empty<int>()).Distinct().ToArray();
+            var manufacturers = await _context.Manufacturers.Where(m => brandIds.Contains(m.ManufacturerId)).ToListAsync();
             if (registrationRole == "ServiceCenter")
             {
                 if (string.IsNullOrWhiteSpace(centerName))
                     return ShowError("Please enter the agent name.");
 
-                if (string.IsNullOrWhiteSpace(authorizedBrand))
+                if (brandIds.Length == 0 || brandIds.Length > 10 || manufacturers.Count != brandIds.Length)
                     return ShowError("Please enter the authorized brand.");
 
                 if (string.IsNullOrWhiteSpace(agentServiceArea))
@@ -273,6 +280,40 @@ namespace HomeMindOrange1.Controllers
             if (registrationRole == "CompanyAdmin" && (string.IsNullOrWhiteSpace(companyName) || companyName.Length > 200))
                 return ShowError("Please enter the company name.");
 
+            var documents = new List<BusinessVerificationDocument>();
+            if (registrationRole == "CompanyAdmin")
+            {
+                if (string.IsNullOrWhiteSpace(model.BusinessRegistrationNumber) || string.IsNullOrWhiteSpace(model.AuthorizedRepresentative) || string.IsNullOrWhiteSpace(model.RepresentativeJobTitle) || string.IsNullOrWhiteSpace(model.BusinessType))
+                    return ShowError("Complete the company and representative details.");
+            }
+            if (registrationRole == "ServiceCenter")
+            {
+                if (string.IsNullOrWhiteSpace(model.BusinessRegistrationNumber) || string.IsNullOrWhiteSpace(model.AuthorizedRepresentative) || string.IsNullOrWhiteSpace(model.RepresentativeJobTitle))
+                    return ShowError("Complete the business registration and representative details.");
+                if (registrationRole == "ServiceCenter" && string.IsNullOrWhiteSpace(model.BusinessLicenseNumber))
+                    return ShowError("Enter the business license number.");
+                var uploads = new List<(string Kind, IFormFile? File)> { ("BusinessRegistration", registrationDocument), ("RepresentativeAuthorization", authorizationDocument) };
+                if (registrationRole == "ServiceCenter") { uploads.Add(("BusinessLicense", licenseDocument)); foreach (var id in brandIds) { var file = Request.Form.Files.GetFile($"brandDocument_{id}"); uploads.Add(($"BrandAuthorization:{id}", file)); } }
+                foreach (var upload in uploads)
+                {
+                    var file = upload.File;
+                    if (file == null || file.Length <= 0 || file.Length > 5 * 1024 * 1024)
+                        return ShowError("Each required document must be between 1 byte and 5 MB.");
+                    using var stream = new MemoryStream();
+                    await file.CopyToAsync(stream);
+                    var bytes = stream.ToArray();
+                    var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+                    var mime = ext switch {
+                        ".pdf" when bytes.AsSpan().StartsWith("%PDF-"u8) => "application/pdf",
+                        ".png" when bytes.AsSpan().StartsWith(new byte[] {137,80,78,71,13,10,26,10}) => "image/png",
+                        ".jpg" or ".jpeg" when bytes.AsSpan().StartsWith(new byte[] {255,216,255}) => "image/jpeg",
+                        _ => null
+                    };
+                    if (mime == null) return ShowError("Upload valid PDF, JPG or PNG documents only.");
+                    var name = Path.GetFileName(file.FileName);
+                    documents.Add(new BusinessVerificationDocument { Kind = upload.Kind.Split(':')[0], ManufacturerId = upload.Kind.StartsWith("BrandAuthorization:") ? int.Parse(upload.Kind.Split(':')[1]) : null, FileName = name.Length > 255 ? name[..255] : name, ContentType = mime, Content = bytes });
+                }
+            }
             // ---- Check email ----
 
             string email = model.Email.Trim();
@@ -309,7 +350,13 @@ namespace HomeMindOrange1.Controllers
                     var company = new Company
                     {
                         Name = companyName!.Trim(),
+                        RequiresVerification = false,
+                        IsApproved = true,
                         ContactEmail = user.Email,
+                        BusinessRegistrationNumber = model.BusinessRegistrationNumber?.Trim(),
+                        AuthorizedRepresentative = model.AuthorizedRepresentative?.Trim(),
+                        RepresentativeJobTitle = model.RepresentativeJobTitle?.Trim(),
+                        BusinessType = model.BusinessType?.Trim(),
                         UserId = user.Id
                     };
 
@@ -341,25 +388,28 @@ namespace HomeMindOrange1.Controllers
 
                 if (registrationRole == "ServiceCenter")
                 {
-                    string brandName = authorizedBrand!.Trim();
-
-                    var manufacturer = await _context.Manufacturers
-                        .FirstOrDefaultAsync(m => m.Name == brandName)
-                        ?? new Manufacturer { Name = brandName };
-
                     var center = new ServiceCenter
                     {
                         Name = centerName!.Trim(),
+                        RequiresVerification = true,
                         Address = agentServiceArea!.Trim(),
+                        BusinessRegistrationNumber = model.BusinessRegistrationNumber?.Trim(),
+                        BusinessLicenseNumber = model.BusinessLicenseNumber?.Trim(),
+                        AuthorizedRepresentative = model.AuthorizedRepresentative?.Trim(),
+                        RepresentativeJobTitle = model.RepresentativeJobTitle?.Trim(),
                         UserId = user.Id
                     };
 
-                    center.Brands.Add(new ServiceCenterBrand { Manufacturer = manufacturer });
+                    foreach (var manufacturer in manufacturers)
+                        center.Brands.Add(new ServiceCenterBrand { ManufacturerId = manufacturer.ManufacturerId });
 
                     _context.ServiceCenters.Add(center);
                     await _context.SaveChangesAsync();
 
-                    await AddSubscriptionAsync("ServiceCenter", serviceCenterId: center.ServiceCenterId);
+                    foreach (var document in documents) { document.ServiceCenterId = center.ServiceCenterId;  }
+                    _context.BusinessVerificationDocuments.AddRange(documents);
+                    await _context.SaveChangesAsync();
+                    // Trial starts after approval.
                 }
 
                 await transaction.CommitAsync();

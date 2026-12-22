@@ -1,0 +1,1 @@
+(function(){var b=document.getElementById('hm-demo-next'),a=document.getElementById('hm-demo-answer');if(!b||!a)return;b.addEventListener('click',function(){a.textContent=b.dataset.next;b.disabled=true;b.hidden=true;});})();

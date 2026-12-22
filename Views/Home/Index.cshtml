@@ -1,696 +1,86 @@
 @functions { string T(string en, string ar) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? ar : en; }
 @{
     ViewData["PreferencesInNavbar"] = true;
+    ViewData["PublicPage"] = "home";
     ViewData["Title"] = "HOMEmind - Smart Home Maintenance";
 }
 
 @section Head {
-    <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml" />
-    <!-- Google Font -->
+    <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <!-- Home CSS -->
     <link href="~/css/home.css" rel="stylesheet" />
     <link href="~/css/global-polish.css" rel="stylesheet" />
     <link href="~/css/home-lean.css" rel="stylesheet" />
-    <!-- Hero Animation CSS (inline, no extra file needed) -->
-    <style>
-        /* HOMEmind full-hero animation (inline SVG, everything scoped under .hm-anim / .hm-bg) */
-        .hm-story {
-            display: block;
-            width: 100%;
-            aspect-ratio: 800/500;
-            border: 0
-        }
-
-        .hm-anim, .hm-anim svg {
-            display: block;
-            width: 100%;
-            height: 100%
-        }
-
-        @@media (prefers-reduced-motion:reduce) {
-            .hm-anim svg * {
-                animation-play-state: paused !important
-            }
-        }
-
-        .hm-anim svg {
-            font-family: inherit
-        }
-
-            .hm-anim svg * {
-                transform-box: fill-box;
-                transform-origin: center
-            }
-
-        .hm-anim .hm-px {
-            transition: transform .5s ease-out
-        }
-
-        .hm-anim .hm-px-back {
-            transform: translate(calc(var(--mx,0) * -6px),calc(var(--my,0) * -4px))
-        }
-
-        .hm-anim .hm-px-front {
-            transform: translate(calc(var(--mx,0) * -16px),calc(var(--my,0) * -10px))
-        }
-
-        .hm-anim .fl {
-            animation: hm-fl 4s ease-in-out infinite alternate
-        }
-
-        @@keyframes hm-fl {
-            from {
-                transform: translateY(-6px)
-            }
-
-            to {
-                transform: translateY(6px)
-            }
-        }
-
-        .hm-anim .pa {
-            animation: hm-pa 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-pa {
-            50% {
-                transform: translate(-8px,4px)
-            }
-        }
-
-        .hm-anim .pb {
-            animation: hm-pb 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-pb {
-            50% {
-                transform: translate(4px,-2px)
-            }
-        }
-
-        .hm-anim .dash {
-            stroke-dasharray: 6 10;
-            animation: hm-dd 2s linear infinite
-        }
-
-        @@keyframes hm-dd {
-            to {
-                stroke-dashoffset: -32
-            }
-        }
-
-        .hm-anim .pul {
-            animation: hm-pr 2s ease-out infinite
-        }
-
-        @@keyframes hm-pr {
-            from {
-                transform: scale(1);
-                opacity: .7
-            }
-
-            to {
-                transform: scale(2.6);
-                opacity: 0
-            }
-        }
-
-        .hm-anim .spin {
-            animation: hm-sp 4s linear infinite
-        }
-
-        .hm-anim .spin8 {
-            animation: hm-sp 8s linear infinite
-        }
-
-        @@keyframes hm-sp {
-            to {
-                transform: rotate(360deg)
-            }
-        }
-
-        .hm-anim .blk {
-            animation: hm-bl 2s ease-in-out infinite
-        }
-
-        @@keyframes hm-bl {
-            50% {
-                opacity: .25
-            }
-        }
-
-        .hm-anim .eq {
-            transform-origin: 50% 100%;
-            animation: hm-eq 2s ease-in-out infinite
-        }
-
-        @@keyframes hm-eq {
-            0%, 100% {
-                transform: scaleY(.35)
-            }
-
-            50% {
-                transform: scaleY(1)
-            }
-        }
-
-        .hm-anim .b {
-            transform-origin: 0 50%
-        }
-
-        .hm-anim .wr {
-            animation: hm-wr 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-wr {
-            0%, 21% {
-                opacity: 0;
-                transform: scale(.5)
-            }
-
-            25%, 78% {
-                opacity: 1;
-                transform: scale(1)
-            }
-
-            82%, 100% {
-                opacity: 0;
-                transform: scale(.5)
-            }
-        }
-
-        .hm-anim .ok {
-            animation: hm-ok 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-ok {
-            0%, 80% {
-                opacity: 0;
-                transform: scale(.4)
-            }
-
-            86%, 93% {
-                opacity: 1;
-                transform: scale(1)
-            }
-
-            98%, 100% {
-                opacity: 0;
-                transform: scale(1)
-            }
-        }
-
-        .hm-anim .ai {
-            animation: hm-ai 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-ai {
-            0%, 27% {
-                opacity: 0;
-                transform: translate(-24px,16px) scale(.9)
-            }
-
-            32%, 49% {
-                opacity: 1;
-                transform: none
-            }
-
-            54%, 100% {
-                opacity: 0;
-                transform: translate(0,12px) scale(.95)
-            }
-        }
-
-        .hm-anim .sv {
-            animation: hm-sv 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-sv {
-            0%, 52% {
-                opacity: 0;
-                transform: translate(-24px,16px) scale(.9)
-            }
-
-            57%, 92% {
-                opacity: 1;
-                transform: none
-            }
-
-            97%, 100% {
-                opacity: 0;
-                transform: translate(0,12px) scale(.95)
-            }
-        }
-
-        .hm-anim .s1 {
-            animation: hm-s1 18s infinite
-        }
-
-        .hm-anim .s2 {
-            animation: hm-s2 18s infinite
-        }
-
-        .hm-anim .s3 {
-            animation: hm-s3 18s infinite
-        }
-
-        @@keyframes hm-s1 {
-            0%, 31% {
-                opacity: .3
-            }
-
-            34%, 51% {
-                opacity: 1
-            }
-
-            54%, 100% {
-                opacity: .3
-            }
-        }
-
-        @@keyframes hm-s2 {
-            0%, 38% {
-                opacity: .3
-            }
-
-            41%, 51% {
-                opacity: 1
-            }
-
-            54%, 100% {
-                opacity: .3
-            }
-        }
-
-        @@keyframes hm-s3 {
-            0%, 44% {
-                opacity: .3
-            }
-
-            47%, 51% {
-                opacity: 1
-            }
-
-            54%, 100% {
-                opacity: .3
-            }
-        }
-
-        .hm-anim .ap {
-            animation: hm-ap 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-ap {
-            0%, 32% {
-                transform: scaleX(0)
-            }
-
-            48%, 51% {
-                transform: scaleX(1)
-            }
-
-            54%, 100% {
-                transform: scaleX(0)
-            }
-        }
-
-        .hm-anim .t1 {
-            animation: hm-t1 18s infinite
-        }
-
-        .hm-anim .t2 {
-            animation: hm-t2 18s infinite
-        }
-
-        .hm-anim .t3 {
-            animation: hm-t3 18s infinite
-        }
-
-        @@keyframes hm-t1 {
-            0%, 55% {
-                opacity: .3
-            }
-
-            58%, 93% {
-                opacity: 1
-            }
-
-            97%, 100% {
-                opacity: .3
-            }
-        }
-
-        @@keyframes hm-t2 {
-            0%, 61% {
-                opacity: .3
-            }
-
-            64%, 93% {
-                opacity: 1
-            }
-
-            97%, 100% {
-                opacity: .3
-            }
-        }
-
-        @@keyframes hm-t3 {
-            0%, 81% {
-                opacity: .3
-            }
-
-            84%, 93% {
-                opacity: 1
-            }
-
-            97%, 100% {
-                opacity: .3
-            }
-        }
-
-        .hm-anim .sp {
-            animation: hm-sp2 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-sp2 {
-            0%, 56% {
-                transform: scaleX(0)
-            }
-
-            82%, 93% {
-                transform: scaleX(1)
-            }
-
-            97%, 100% {
-                transform: scaleX(0)
-            }
-        }
-
-        .hm-anim .van {
-            animation: hm-van 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-van {
-            0%, 50% {
-                transform: translateX(-420px)
-            }
-
-            70%, 88% {
-                transform: translateX(1010px)
-            }
-
-            100% {
-                transform: translateX(1760px)
-            }
-        }
-
-        .hm-anim .tl {
-            animation: hm-tl 18s infinite
-        }
-
-        @@keyframes hm-tl {
-            0%, 69% {
-                opacity: 0
-            }
-
-            72%, 84% {
-                opacity: 1
-            }
-
-            88%, 100% {
-                opacity: 0
-            }
-        }
-
-        .hm-anim .bd {
-            animation: hm-bd 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-bd {
-            0%, 70% {
-                opacity: 0;
-                transform: translate(0,0)
-            }
-
-            72% {
-                opacity: 1;
-                transform: translate(0,0)
-            }
-
-            78%, 83% {
-                opacity: 1;
-                transform: translate(0,-285px)
-            }
-
-            86%, 100% {
-                opacity: 0;
-                transform: translate(0,-285px)
-            }
-        }
-
-        .hm-anim .gr {
-            animation: hm-gr 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-gr {
-            0%, 76% {
-                opacity: 0
-            }
-
-            79%, 83% {
-                opacity: 1
-            }
-
-            86%, 100% {
-                opacity: 0
-            }
-        }
-
-        .hm-anim .hb {
-            animation: hm-hb 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-hb {
-            0%, 22% {
-                fill: #2A9D8F;
-                transform: scaleX(1)
-            }
-
-            30%, 78% {
-                fill: #f97316;
-                transform: scaleX(.5)
-            }
-
-            88%, 100% {
-                fill: #2A9D8F;
-                transform: scaleX(1)
-            }
-        }
-
-        .hm-anim .md {
-            animation: hm-md 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-md {
-            0%, 24% {
-                fill: #2A9D8F
-            }
-
-            30%, 78% {
-                fill: #f97316
-            }
-
-            86%, 100% {
-                fill: #2A9D8F
-            }
-        }
-
-        .hm-anim .hi {
-            animation: hm-hi 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-hi {
-            0%, 86% {
-                opacity: 0;
-                transform: scale(.3)
-            }
-
-            90%, 96% {
-                opacity: 1;
-                transform: scale(1)
-            }
-
-            100% {
-                opacity: 0;
-                transform: scale(1)
-            }
-        }
-
-        .hm-anim .wb {
-            animation: hm-wb 18s ease-in-out infinite
-        }
-
-        @@keyframes hm-wb {
-            50% {
-                transform: scaleX(.95)
-            }
-        }
-    </style>
-    <link href="~/css/ai-floating-assistant.css" rel="stylesheet" />
+    <link href="~/css/ai-floating-assistant.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/theme.css" rel="stylesheet" />
     <link href="~/css/logo.css" rel="stylesheet" />
-    <link href="~/css/home-premium.css" rel="stylesheet" />
-    <link href="~/css/hero-motion.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/hm-home-features.css" rel="stylesheet" asp-append-version="true" />
     <style>
-        .s3d {
-            background: linear-gradient(160deg,#F7FAFC,#E6F6F2);
-            color: #123B5D
-        }
+/* HOMEmind full-hero animation (inline SVG, everything scoped under .hm-anim / .hm-bg) */
+.hero-section{position:relative;overflow:hidden}
+.hero-section .container{position:relative;z-index:2}
+.hm-bg{position:absolute;inset:0;z-index:1;pointer-events:none}
+.hm-anim,.hm-anim svg{display:block;width:100%;height:100%}
+.hero-content{position:relative}
+.hero-content::before{content:"";position:absolute;z-index:-1;inset:-36px -70px -36px -90px;border-radius:44px;background:radial-gradient(ellipse at 38% 50%,rgba(247,250,252,.92) 0,rgba(247,250,252,.7) 48%,rgba(247,250,252,0) 74%)}
+.hero-content>*{animation:hm-in .8s cubic-bezier(.2,.7,.2,1) both}
+.hero-content>*:nth-child(2){animation-delay:.08s}.hero-content>*:nth-child(3){animation-delay:.16s}.hero-content>*:nth-child(4){animation-delay:.24s}.hero-content>*:nth-child(5){animation-delay:.32s}
+@@keyframes hm-in{from{opacity:0;transform:translateY(16px)}}
+@@media (prefers-reduced-motion:reduce){.hero-content>*{animation:none}.hm-anim svg *{animation-play-state:paused!important}}
+@@media (max-width:991px){.hm-bg{opacity:.3}.hero-content::before{inset:-20px -20px}}
+.hm-anim svg{font-family:inherit}
+.hm-anim svg *{transform-box:fill-box;transform-origin:center}
+.hm-anim .hm-px{transition:transform .5s ease-out}
+.hm-anim .hm-px-back{transform:translate(calc(var(--mx,0) * -6px),calc(var(--my,0) * -4px))}
+.hm-anim .hm-px-front{transform:translate(calc(var(--mx,0) * -16px),calc(var(--my,0) * -10px))}
+.hm-anim .fl{animation:hm-fl 4s ease-in-out infinite alternate}
+@@keyframes hm-fl{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+.hm-anim .pa{animation:hm-pa 8s ease-in-out infinite}@@keyframes hm-pa{50%{transform:translate(-8px,4px)}}
+.hm-anim .pb{animation:hm-pb 8s ease-in-out infinite}@@keyframes hm-pb{50%{transform:translate(4px,-2px)}}
+.hm-anim .dash{stroke-dasharray:6 10;animation:hm-dd 2s linear infinite}@@keyframes hm-dd{to{stroke-dashoffset:-32}}
+.hm-anim .pul{animation:hm-pr 2s ease-out infinite}@@keyframes hm-pr{from{transform:scale(1);opacity:.7}to{transform:scale(2.6);opacity:0}}
+.hm-anim .spin{animation:hm-sp 4s linear infinite}.hm-anim .spin8{animation:hm-sp 8s linear infinite}@@keyframes hm-sp{to{transform:rotate(360deg)}}
+.hm-anim .blk{animation:hm-bl 2s ease-in-out infinite}@@keyframes hm-bl{50%{opacity:.25}}
+.hm-anim .eq{transform-origin:50% 100%;animation:hm-eq 2s ease-in-out infinite}@@keyframes hm-eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.hm-anim .b{transform-origin:0 50%}
+.hm-anim .wr{animation:hm-wr 8s ease-in-out infinite}
+@@keyframes hm-wr{0%,21%{opacity:0;transform:scale(.5)}25%,78%{opacity:1;transform:scale(1)}82%,100%{opacity:0;transform:scale(.5)}}
+.hm-anim .ok{animation:hm-ok 8s ease-in-out infinite}
+@@keyframes hm-ok{0%,80%{opacity:0;transform:scale(.4)}86%,93%{opacity:1;transform:scale(1)}98%,100%{opacity:0;transform:scale(1)}}
+.hm-anim .ai{animation:hm-ai 8s ease-in-out infinite}
+@@keyframes hm-ai{0%,27%{opacity:0;transform:translate(-24px,16px) scale(.9)}32%,49%{opacity:1;transform:none}54%,100%{opacity:0;transform:translate(0,12px) scale(.95)}}
+.hm-anim .sv{animation:hm-sv 8s ease-in-out infinite}
+@@keyframes hm-sv{0%,52%{opacity:0;transform:translate(-24px,16px) scale(.9)}57%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:translate(0,12px) scale(.95)}}
+.hm-anim .s1{animation:hm-s1 8s infinite}.hm-anim .s2{animation:hm-s2 8s infinite}.hm-anim .s3{animation:hm-s3 8s infinite}
+@@keyframes hm-s1{0%,31%{opacity:.3}34%,51%{opacity:1}54%,100%{opacity:.3}}
+@@keyframes hm-s2{0%,38%{opacity:.3}41%,51%{opacity:1}54%,100%{opacity:.3}}
+@@keyframes hm-s3{0%,44%{opacity:.3}47%,51%{opacity:1}54%,100%{opacity:.3}}
+.hm-anim .ap{animation:hm-ap 8s ease-in-out infinite}
+@@keyframes hm-ap{0%,32%{transform:scaleX(0)}48%,51%{transform:scaleX(1)}54%,100%{transform:scaleX(0)}}
+.hm-anim .t1{animation:hm-t1 8s infinite}.hm-anim .t2{animation:hm-t2 8s infinite}.hm-anim .t3{animation:hm-t3 8s infinite}
+@@keyframes hm-t1{0%,55%{opacity:.3}58%,93%{opacity:1}97%,100%{opacity:.3}}
+@@keyframes hm-t2{0%,61%{opacity:.3}64%,93%{opacity:1}97%,100%{opacity:.3}}
+@@keyframes hm-t3{0%,81%{opacity:.3}84%,93%{opacity:1}97%,100%{opacity:.3}}
+.hm-anim .sp{animation:hm-sp2 8s ease-in-out infinite}
+@@keyframes hm-sp2{0%,56%{transform:scaleX(0)}82%,93%{transform:scaleX(1)}97%,100%{transform:scaleX(0)}}
+.hm-anim .van{animation:hm-van 8s ease-in-out infinite}
+@@keyframes hm-van{0%,50%{transform:translateX(-420px)}70%,88%{transform:translateX(1010px)}100%{transform:translateX(1760px)}}
+.hm-anim .tl{animation:hm-tl 8s infinite}@@keyframes hm-tl{0%,69%{opacity:0}72%,84%{opacity:1}88%,100%{opacity:0}}
+.hm-anim .bd{animation:hm-bd 8s ease-in-out infinite}
+@@keyframes hm-bd{0%,70%{opacity:0;transform:translate(0,0)}72%{opacity:1;transform:translate(0,0)}78%,83%{opacity:1;transform:translate(0,-285px)}86%,100%{opacity:0;transform:translate(0,-285px)}}
+.hm-anim .gr{animation:hm-gr 8s ease-in-out infinite}@@keyframes hm-gr{0%,76%{opacity:0}79%,83%{opacity:1}86%,100%{opacity:0}}
+.hm-anim .hb{animation:hm-hb 8s ease-in-out infinite}
+@@keyframes hm-hb{0%,22%{fill:#2A9D8F;transform:scaleX(1)}30%,78%{fill:#f97316;transform:scaleX(.5)}88%,100%{fill:#2A9D8F;transform:scaleX(1)}}
+.hm-anim .md{animation:hm-md 8s ease-in-out infinite}
+@@keyframes hm-md{0%,24%{fill:#2A9D8F}30%,78%{fill:#f97316}86%,100%{fill:#2A9D8F}}
+.hm-anim .hi{animation:hm-hi 8s ease-in-out infinite}
+@@keyframes hm-hi{0%,86%{opacity:0;transform:scale(.3)}90%,96%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.hm-anim .wb{animation:hm-wb 8s ease-in-out infinite}@@keyframes hm-wb{50%{transform:scaleX(.95)}}
 
-        .s3d-stage {
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            height: 100svh
-        }
-
-            .s3d-stage canvas {
-                width: 100%;
-                height: 100%;
-                display: block
-            }
-
-        .s3d-steps {
-            position: relative;
-            margin-top: -100vh;
-            margin-top: -100svh;
-            pointer-events: none
-        }
-
-        .s3d-step {
-            height: 100vh;
-            height: 100svh;
-            display: flex;
-            align-items: center;
-            padding: 0 6vw
-        }
-
-        .s3d-card {
-            pointer-events: auto;
-            max-width: 400px;
-            padding: 28px;
-            border-radius: 22px;
-            background: rgba(255,255,255,.92);
-            box-shadow: 0 18px 50px rgba(18,59,93,.16);
-            opacity: 0;
-            transform: translateY(30px);
-            transition: .5s
-        }
-
-        .s3d-step.on .s3d-card {
-            opacity: 1;
-            transform: none
-        }
-
-        .s3d-card h1, .s3d-card h2 {
-            font-size: clamp(26px,3vw,40px);
-            font-weight: 800
-        }
-
-        .s3d-card small {
-            color: #2A9D8F;
-            font-weight: 700
-        }
-
-        .s3d-hud {
-            position: absolute;
-            bottom: 20px;
-            inset-inline-end: 20px;
-            width: 190px;
-            padding: 12px 16px;
-            border-radius: 14px;
-            background: #fff;
-            font-size: 13px
-        }
-
-            .s3d-hud i {
-                display: block;
-                height: 8px;
-                border-radius: 8px;
-                background: #dfe9ee;
-                margin-top: 6px;
-                overflow: hidden
-            }
-
-            .s3d-hud em {
-                display: block;
-                height: 100%;
-                width: 20%;
-                transition: .5s
-            }
-
-        @@media(max-width:900px) {
-            .s3d-step {
-                align-items: flex-end;
-                padding: 0 16px 100px
-            }
-
-            .s3d-card {
-                padding: 18px;
-                max-width: none
-            }
-        }
-    </style>
-    <style>
-        .s3d {
-            position: relative
-        }
-
-            .s3d::after {
-                content: "";
-                position: absolute;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                height: 35vh;
-                background: linear-gradient(transparent,#F7FAFC);
-                pointer-events: none
-            }
-
-        .s3d-card {
-            border-top: 5px solid #2A9D8F
-        }
-
-        .s3d-btn {
-            display: inline-block;
-            padding: 12px 26px;
-            border-radius: 12px;
-            background: #2A9D8F;
-            color: #fff;
-            font-weight: 700;
-            text-decoration: none
-        }
-
-        .s3d-skip {
-            position: absolute;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            padding: 8px 18px;
-            border-radius: 30px;
-            background: #fff;
-            color: #123B5D;
-            font-size: 13px;
-            white-space: nowrap;
-            text-decoration: none
-        }
-
-        body .home-navbar.home-navbar.navbar.navbar-expand-xl {
+/* Existing project navigation styling */
+body .home-navbar.home-navbar.navbar.navbar-expand-xl {
             top: 10px;
             left: 12px;
             right: 12px;
@@ -698,163 +88,235 @@
             border-radius: 22px;
             background: rgba(255,255,255,.93) !important
         }
-
-        html {
+html {
             scroll-behavior: smooth
         }
-
-        @@media(max-width:900px) {
-            .s3d-skip {
-                bottom: 90px
-            }
-        }
-    </style>
-    <style>
-        body .home-navbar.home-navbar.navbar.navbar-expand-xl {
+body .home-navbar.home-navbar.navbar.navbar-expand-xl {
             position: fixed !important;
             top: 10px;
             z-index: 1030 !important;
             box-shadow: 0 10px 30px rgba(4,16,32,.18) !important
         }
-
-        html {
+html {
             scroll-padding-top: 100px
         }
-
-            html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar {
+html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar {
                 background: rgba(22,38,56,.96) !important;
                 color: #e8eef5 !important
             }
-
-                html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar :is(.nav-link,.login-link,.navbar-brand,.hm-preferences button) {
+html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar :is(.nav-link,.login-link,.navbar-brand,.hm-preferences button) {
                     color: #e8eef5 !important
                 }
-
-                html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar .navbar-actions > a:last-child {
+html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar .navbar-actions > a:last-child {
                     background: #2A9D8F !important;
                     color: #fff !important
                 }
-
-                html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar .navbar-toggler-icon {
+html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar .navbar-toggler-icon {
                     filter: invert(1)
                 }
-
-                html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar .navbar-collapse {
+html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar .navbar-collapse {
                     background: transparent
                 }
-
-        .s3d-card :is(h1,h2,p), .s3d-hud, .s3d-skip {
-            color: #123B5D !important
-        }
-
-        .s3d::after {
-            background: linear-gradient(transparent,var(--c-page,#F7FAFC))
-        }
-    </style>
-    <style>
-        html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar {
+html[data-hm-theme=dark] body .home-navbar.home-navbar.navbar {
             background: #1d334a !important;
             border: 1px solid #3d566e !important
         }
-
-        html[data-hm-theme=dark] .home-navbar .navbar-brand, html[data-hm-theme=dark] .home-navbar .navbar-brand :not(i):not(svg):not(path):not(img) {
+html[data-hm-theme=dark] .home-navbar .navbar-brand, html[data-hm-theme=dark] .home-navbar .navbar-brand :not(i):not(svg):not(path):not(img) {
             color: #f2f7fb !important;
             -webkit-text-fill-color: currentColor
         }
-
-        html[data-hm-theme=dark] .hx-link {
+html[data-hm-theme=dark] .hx-link {
             color: #5ed9c5 !important
         }
     </style>
-    <link href="~/css/home-sections.css" rel="stylesheet" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/home.js" asp-append-version="true"></script>
+    <script src="~/js/hm-home-features.js" asp-append-version="true"></script>
+    <script src="~/js/demo-auth.js"></script>
+    <script src="~/js/ai-floating-assistant.js"></script>
 }
 
 <!-- =====================================================
      NAVBAR
 ===================================================== -->
-<nav class="navbar navbar-expand-xl home-navbar">
-    <div class="container">
-        <!-- LOGO -->
-        <a class="navbar-brand home-logo" href="~/home">
-            <div class="logo-icon">
-                <svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round" /><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F" /><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2" /><rect x="25" y="19" width="14" height="6.5" rx="1.5" /></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2" /><circle cx="32" cy="21.5" r="5.2" /><circle cx="32" cy="53" r="4.4" /></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none" /><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none" /></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8" /><rect x="28.8" y="30" width="6.4" height="24" rx="3.2" /></g></svg>
-            </div>
-            <span class="logo-text">
-                HOME<span>mind</span>
-            </span>
-        </a>
-        <!-- MOBILE BUTTON -->
-        <button class="navbar-toggler" data-bs-target="#mainNavbar" data-bs-toggle="collapse" type="button">
-            <i aria-hidden="true" class="bi bi-list"></i>
-        </button>
-        <!-- NAVIGATION -->
-        <div class="collapse navbar-collapse" id="mainNavbar">
-            <ul class="navbar-nav mx-auto mb-2 mb-xl-0">
-                <li class="nav-item"><a class="nav-link active" href="#home">@T("Home", "الرئيسية")</a></li>
-                <li class="nav-item"><a class="nav-link" href="#services">@T("Services", "الخدمات")</a></li>
-                <li class="nav-item"><a class="nav-link" href="#how-it-works">@T("How It Works", "كيف يعمل")</a></li>
-                <li class="nav-item"><a class="nav-link" href="#roles">@T("Join Us", "انضم إلينا")</a></li>
-                <li class="nav-item"><a class="nav-link" href="~/company-plans">@T("For Companies", "للشركات")</a></li>
-                <li class="nav-item"><a class="nav-link" href="#contact">@T("Contact", "تواصل معنا")</a></li>
-            </ul>
-            <!-- NAV BUTTONS -->
-            <div class="navbar-actions">
-                <partial name="~/Views/Shared/_HmPreferences.cshtml" />
-                <a class="login-link" href="~/login">
-                    @T("Login", "تسجيل الدخول")
-                </a>
-                <a class="btn-primary-custom hero-btn" href="~/login?signup=true">
-                    @T("Get Started", "ابدأ الآن")
-                    <i aria-hidden="true" class="bi bi-arrow-right"></i>
-                </a>
-            </div>
-        </div>
-    </div>
-</nav>
+<partial name="_OriginalPublicNav" />
 <!-- =====================================================
      HERO
 ===================================================== -->
-<section id="home" class="hm-hero">
-    <div class="hm-hero-bg" aria-hidden="true"><i class="o o1"></i><i class="o o2"></i><i class="o o3"></i></div>
-    <div class="hm-hero-wrap">
-        <div class="hm-hero-copy">
-            <span class="hm-pill"><b></b>@T("Smart home maintenance, powered by AI", "صيانة المنازل الذكية بقوة الذكاء الاصطناعي")</span>
-            <h1>@T("Home repairs made", "صيانة بيتك صارت") <span class="hm-rot"><em class="on">@T("simple.", "أسهل.")</em><em>@T("faster.", "أسرع.")</em><em>@T("smarter.", "أذكى.")</em></span></h1>
-            <p class="hm-hero-sub">@T("Describe the problem to our AI assistant, get a safe diagnosis, and book the right verified technician. Every repair is tracked in one place.", "احكي مشكلتك للمساعد الذكي، خذ تشخيص آمن، واحجز الفني المناسب والموثوق. وكل صيانة بتنحفظ بمكان واحد.")</p>
-            <div class="hm-cta">
-                <a class="hm-btn pri" href="~/login?signup=true">@T("Get started", "ابدأ الآن") <i class="bi bi-arrow-right"></i></a>
-                <a class="hm-btn sec" href="#how-it-works"><i class="bi bi-play-circle"></i> @T("How it works", "كيف يعمل")</a>
-            </div>
-            <div class="hm-chips"><span><i class="bi bi-cpu"></i>@T("AI diagnosis", "تشخيص بالذكاء الاصطناعي")</span><span><i class="bi bi-patch-check"></i>@T("Verified technicians", "فنيون موثّقون")</span><span><i class="bi bi-clock-history"></i>@T("Full repair history", "سجل صيانة كامل")</span></div>
-        </div>
-        <div class="hm-visual" aria-hidden="true">
-            <div class="hm-px p1"><div class="hm-card"><div class="hm-ring"><svg viewBox="0 0 54 54"><circle class="t" cx="27" cy="27" r="24"/><circle class="v" cx="27" cy="27" r="24"/></svg><span>92%</span></div><div><b>@T("Home health", "صحة البيت")</b><small>@T("4 devices monitored", "4 أجهزة تحت المراقبة")</small></div></div></div>
-            <div class="hm-phone" data-u="@T("My washing machine is not draining. What could be wrong?", "غسالتي ما بتصرّف الماي. شو ممكن يكون السبب؟")" data-a="@T("Most likely a clogged drain filter. Unplug the machine first, then we will check it safely.", "غالباً فلتر التصريف مسدود. افصل الكهربا أول، وبعدين بنفحصه بأمان.")" data-tt="@T("Technician matched", "تم ترشيح فني")" data-ts="@T("Certified, 4.9 rating, 12 min away", "معتمد، تقييم 4.9، على بعد 12 دقيقة")">
-                <div class="hm-screen"><div class="hm-top"><span class="hm-av">H</span><div><b>HOMEmind AI</b><small>@T("Online", "متصل")</small></div></div><div class="hm-msgs"></div></div>
-            </div>
-            <div class="hm-px p2"><div class="hm-card"><span class="hm-ico"><i class="bi bi-person-badge"></i></span><div><b>@T("Technician on the way", "الفني بالطريق")</b><small>@T("Arrives in 12 min", "يصل خلال 12 دقيقة")</small><div class="hm-bar"><i></i></div></div></div></div>
-            <div class="hm-px p3"><div class="hm-card"><span class="hm-ico"><i class="bi bi-check2-circle"></i></span><div><b>@T("Repair completed", "تمت الصيانة")</b><small>@T("Saved to your history", "انحفظت بسجلّك")</small></div></div></div>
-        </div>
-    </div>
-    <a class="hm-scroll" href="#discover" aria-label="@T("Scroll down", "انزل للأسفل")"></a>
-</section>
-<section id="discover" class="hv-sec"><div class="hv-wrap hv-split media-wide"><div class="hv-media"><img class="ph hv" src="~/images/home/discover.svg" data-photo="~/images/home/discover.webp" alt="@T("A person managing home maintenance", "شخص يدير صيانة منزله")" loading="lazy"></div><div class="hv-copy"><h2 class="hv">@Html.Raw(T("When something breaks, <em>know where to start.</em>", "لما يتعطل إشي، <em>بتعرف من وين تبدأ.</em>"))</h2><p class="hv">@T("HOMEmind brings intelligent diagnosis, professional maintenance, and smarter decisions together in one place.", "HOMEmind بيجمع التشخيص الذكي والصيانة المحترفة والقرارات الأذكى بمكان واحد.")</p><a class="hv-btn" href="#services">@T("Explore services", "استكشف الخدمات")</a></div></div></section>
-<section class="hv-statement"><p>@T("Your home deserves...", "بيتك بيستاهل...")</p><div class="hv-rotor"><span class=on>@T("Smarter Care.", "عناية أذكى.")</span><span>@T("Better Protection.", "حماية أفضل.")</span><span>@T("Less Worry.", "قلق أقل.")</span><span>@T("More Peace of Mind.", "راحة بال أكبر.")</span></div></section>
-<section id="services" class="hv-sec">
-    <div class="hv-wrap hv-split flip"><div class="hv-media"><div class="hv-chat hv"><b>HOMEmind AI</b><p class="me">@T("My washing machine is not draining. What could be wrong?", "غسالتي ما بتصرّف المي، شو ممكن يكون؟")</p><p>@T("It may be a blocked filter or drain hose. Unplug it first, then let’s check safely.", "ممكن يكون الفلتر أو خرطوم التصريف مسدود. افصل الكهربا أول، وبعدين بنفحص بأمان.")</p><small>@T("AI guidance is not a confirmed diagnosis.", "إرشاد الذكاء الاصطناعي ليس تشخيصاً مؤكداً.")</small></div></div><div class="hv-copy"><span class="hv-tag">@T("AI-Powered Diagnosis", "التشخيص بالذكاء الاصطناعي")</span><h2 class="hv">@T("Know what’s wrong before you call.", "اعرف شو المشكلة قبل ما تتصل.")</h2><p class="hv">@T("Describe the fault or attach a photo, and get likely causes and next steps.", "اوصف العطل أو أرفق صورة، وخذ الأسباب المحتملة والخطوات التالية.")</p><a class="hv-link" href="~/login?serviceKey=ai-troubleshooting">@T("Ask the assistant", "اسأل المساعد")</a></div></div><div class="hv-wrap hv-split "><div class="hv-media"><img class="ph hv" src="~/images/home/technician.svg" data-photo="~/images/home/technician.webp" alt="@T("Technician repairing an appliance", "فني يصلح جهازاً منزلياً")" loading="lazy"></div><div class="hv-copy"><span class="hv-tag">@T("Professional Maintenance", "الصيانة المحترفة")</span><h2 class="hv">@T("The right expert, when you need one.", "الخبير المناسب وقت ما تحتاجه.")</h2><p class="hv">@T("An independent technician or an authorized center, based on your device and warranty.", "فني مستقل أو مركز معتمد، حسب حالة جهازك وكفالته.")</p><a class="hv-link" href="~/login?serviceKey=technician-services">@T("Request service", "اطلب صيانة")</a></div></div><div class="hv-wrap hv-split flip"><div class="hv-media"><img class="ph hv" src="~/images/home/decision.svg" data-photo="~/images/home/decision.webp" alt="@T("Repair or replace recommendation", "توصية إصلاح أو استبدال")" loading="lazy"></div><div class="hv-copy"><span class="hv-tag">@T("Smart Decisions", "قرارات ذكية")</span><h2 class="hv">@T("Repair or replace? Make the smarter choice.", "تصلّح ولا تبدّل؟ اختار صح.")</h2><p class="hv">@T("AI weighs your device details and maintenance history to guide the decision.", "الذكاء الاصطناعي بيحلل معلومات الجهاز وسجل صيانته ليساعدك تقرر.")</p><a class="hv-link" href="~/login?serviceKey=device-management">@T("Manage my devices", "إدارة أجهزتي")</a></div></div>
-</section>
-<section id="how-it-works" class="hv-sec hv-soft"><div class="hv-wrap"><h2 class="hv">@T("How it works", "كيف يعمل")</h2><ol class="hv-steps"><li><i>1</i><h3>@T("Add your devices", "أضف أجهزتك")</h3><p>@T("Brand, model and warranty.", "الماركة والموديل والكفالة.")</p></li><li><i>2</i><h3>@T("Describe the problem", "صف المشكلة")</h3><p>@T("Get AI guidance.", "خذ إرشاد الذكاء الاصطناعي.")</p></li><li><i>3</i><h3>@T("Get the right provider", "اختر المزود المناسب")</h3><p>@T("Agent or technician, by warranty.", "وكيل أو فني حسب الكفالة.")</p></li><li><i>4</i><h3>@T("Keep your history", "احتفظ بالسجل")</h3><p>@T("Every job saved to the device.", "كل صيانة محفوظة على الجهاز.")</p></li></ol></div></section>
-<section class="hv-cine"><img class="bg hv" src="~/images/home/living.svg" data-photo="~/images/home/living.webp" alt="@T("A calm modern home", "منزل عصري ومريح")" loading="lazy"><div><h2 class="hv">@T("Less worry. More living.", "قلق أقل. حياة أكثر.")</h2><p class="hv">@T("Take care of your home without the stress.", "اعتنِ ببيتك بدون توتر.")</p></div></section>
-<section class="hv-sec hv-showcase" hidden><div class="hv-wrap"><h2 class="hv">@T("Everything you need. All in one place.", "كل ما تحتاجه، بمكان واحد.")</h2><div class="hv-screens"><figure class="laptop" hidden><img data-shot="~/images/home/shot-dashboard.webp" alt="Individual Dashboard"></figure><figure class="phone" hidden><img data-shot="~/images/home/shot-ai.webp" alt="AI Assistant"></figure><figure class="laptop" hidden><img data-shot="~/images/home/shot-devices.webp" alt="My Devices"></figure><figure class="phone" hidden><img data-shot="~/images/home/shot-tracking.webp" alt="Service Request Tracking"></figure></div></div></section>
-<section id="roles" class="hv-sec"><div class="hv-wrap hv-split "><div class="hv-media"><img class="ph hv" src="~/images/home/partner.svg" data-photo="~/images/home/partner.webp" alt="@T("Maintenance professional at work", "فني صيانة أثناء العمل")" loading="lazy"></div><div class="hv-copy"><h2 class="hv">@T("Your expertise. More opportunities.", "خبرتك، وفرص أكثر.")</h2><p class="hv">@T("Reach customers, manage service requests and keep your work organized.", "أوصل لعملاء، أدر طلبات الصيانة، ونظّم شغلك.")</p><a class="hv-btn" href="~/login?signup=true&amp;type=technician">@T("Become a Partner", "انضم كشريك")</a><a class="hv-link" href="~/login?signup=true&amp;type=service-center">@T("Register a service center", "سجّل مركز صيانة")</a></div></div></section>
-<section class="hv-sec hv-soft"><div class="hv-wrap hv-split flip company"><div class="hv-media"><figure class="laptop" hidden><img data-shot="~/images/home/shot-company.webp" alt="Company Dashboard"></figure></div><div class="hv-copy"><h2 class="hv">@T("Smarter maintenance for smarter businesses.", "صيانة أذكى لأعمال أذكى.")</h2><p class="hv">@T("Organize maintenance across branches, follow your equipment and decide with better information.", "نظّم الصيانة بكل الفروع، تابع معداتك، وقرر بمعلومات أوضح.")</p><a class="hv-btn" href="~/company-plans">@T("Explore Business Solutions", "استكشف حلول الأعمال")</a></div></div></section>
-<section class="hv-final"><h2 class="hv">@T("A smarter home starts here.", "البيت الأذكى بيبدأ من هون.")</h2><p>@T("Take control of your home maintenance with HOMEmind.", "تحكّم بصيانة بيتك مع HOMEmind.")</p><a class="hv-btn" href="~/login?signup=true">@T("Get Started for Free", "ابدأ مجاناً")</a></section>
-<partial name="~/Views/Shared/_SharedHomeFooter_cd41246be4.cshtml" />
+<section class="hero-section" id="home">
+<!-- Animated hero background (full section, fades out on the text side) -->
+<div class="hm-bg">
+<div class="hm-anim">
+<svg aria-label="HOMEmind connects your home equipment to AI troubleshooting and technician service" preserveaspectratio="xMaxYMid slice" role="img" viewbox="-800 -60 2400 820" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="hm-g1" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#123B5D"></stop><stop offset="1" stop-color="#2A9D8F"></stop></lineargradient>
+<lineargradient id="hm-g2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#EDF3F8"></stop></lineargradient>
+<lineargradient id="hm-g3" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#EAF4F8"></stop><stop offset="1" stop-color="#DDF1EE"></stop></lineargradient>
+<lineargradient gradientunits="userSpaceOnUse" id="hm-st" x1="-500" x2="900" y1="0" y2="0"><stop offset="0" stop-color="#2A9D8F" stop-opacity="0"></stop><stop offset="1" stop-color="#2A9D8F" stop-opacity=".8"></stop></lineargradient>
+<lineargradient gradientunits="userSpaceOnUse" id="hm-gf" x1="-100" x2="1000" y1="0" y2="0"><stop offset="0" stop-color="#262626"></stop><stop offset="1" stop-color="#fff"></stop></lineargradient>
+<mask height="820" id="hm-gm" maskunits="userSpaceOnUse" width="2800" x="-900" y="-60"><rect fill="url(#hm-gf)" height="820" width="2800" x="-900" y="-60"></rect></mask>
+<radialgradient id="hm-o1"><stop offset="0" stop-color="#2A9D8F" stop-opacity=".17"></stop><stop offset="1" stop-color="#2A9D8F" stop-opacity="0"></stop></radialgradient>
+<radialgradient id="hm-o2"><stop offset="0" stop-color="#123B5D" stop-opacity=".09"></stop><stop offset="1" stop-color="#123B5D" stop-opacity="0"></stop></radialgradient>
+<pattern height="38" id="hm-dots" patternunits="userSpaceOnUse" width="38"><circle cx="2" cy="2" fill="#123B5D" fill-opacity=".2" r="1.5"></circle></pattern>
+<filter height="160%" id="hm-sh" width="140%" x="-20%" y="-20%"><fedropshadow dx="0" dy="10" flood-color="#123B5D" flood-opacity=".14" stddeviation="12"></fedropshadow></filter>
+</defs>
+<!-- AMBIENT: spans the whole hero -->
+<circle cx="1250" cy="330" fill="url(#hm-o1)" r="560"></circle><circle cx="820" cy="640" fill="url(#hm-o2)" r="320"></circle>
+<rect fill="url(#hm-dots)" height="820" mask="url(#hm-gm)" width="2800" x="-900" y="-60"></rect>
+<g fill="none" stroke="url(#hm-st)" stroke-linecap="round" stroke-width="2.2">
+<path class="dash" d="M-800 300 C-100 300 300 250 940 332"></path><path class="dash" d="M-800 455 C-50 455 450 430 940 430" style="animation-delay:-.7s"></path><path class="dash" d="M-800 585 C-100 600 400 560 940 520" style="animation-delay:-1.4s"></path></g>
+<g fill="#2A9D8F"><circle cx="940" cy="332" r="4.5"></circle><circle cx="940" cy="430" r="4.5"></circle><circle cx="940" cy="520" r="4.5"></circle><circle class="pul" cx="940" cy="430" r="5"></circle></g>
+<rect fill="#E6EEF5" height="40" width="2800" x="-900" y="640"></rect><line class="dash" stroke="#fff" stroke-dasharray="16 16" stroke-width="3" style="animation-duration:1.2s" x1="-900" x2="1800" y1="660" y2="660"></line>
+<!-- HOUSE -->
+<g class="hm-px hm-px-back"><g class="pb">
+<ellipse cx="1220" cy="606" fill="#123B5D" opacity=".08" rx="360" ry="16"></ellipse>
+<rect fill="url(#hm-g2)" filter="url(#hm-sh)" height="345" rx="14" stroke="#d3deec" stroke-width="2" width="560" x="940" y="255"></rect>
+<rect fill="#DFE9F2" height="40" width="560" x="940" y="560"></rect>
+<g stroke="#d3deec" stroke-width="2"><line x1="1080" x2="1080" y1="262" y2="560"></line><line x1="1220" x2="1220" y1="262" y2="560"></line><line x1="1360" x2="1360" y1="262" y2="560"></line></g>
+<polygon fill="#E4EEF4" points="915,257 1215,158 1525,257" stroke="#123B5D" stroke-linejoin="round" stroke-width="7"></polygon>
+<!-- AC -->
+<rect fill="#fff" height="42" rx="12" stroke="#cfdbea" stroke-width="2" width="104" x="958" y="292"></rect><rect fill="#e3ebf5" height="5" rx="2.5" width="84" x="968" y="322"></rect><rect fill="#d6e2f2" height="6" rx="3" width="36" x="968" y="301"></rect><circle class="blk" cx="1046" cy="304" fill="#2A9D8F" r="3.5"></circle>
+<g opacity=".6" stroke="#5FB3A9" stroke-linecap="round" stroke-width="3"><line class="dash" x1="976" x2="976" y1="344" y2="372"></line><line class="dash" style="animation-delay:-.7s" x1="1010" x2="1010" y1="344" y2="372"></line><line class="dash" style="animation-delay:-1.3s" x1="1044" x2="1044" y1="344" y2="372"></line></g>
+<g transform="translate(1010,313)"><g class="gr"><circle class="spin8" fill="none" r="40" stroke="#2A9D8F" stroke-dasharray="9 9" stroke-width="3" style="animation-duration:3s"></circle></g></g>
+<!-- Fridge -->
+<rect fill="#fff" height="225" rx="13" stroke="#cfdbea" stroke-width="2" width="90" x="1105" y="335"></rect><line stroke="#d6e2f2" stroke-width="3" x1="1105" x2="1195" y1="412" y2="412"></line><rect fill="#b7c8de" height="36" rx="3" width="6" x="1176" y="360"></rect><rect fill="#b7c8de" height="54" rx="3" width="6" x="1176" y="430"></rect><circle class="blk" cx="1121" cy="352" fill="#2A9D8F" r="4" style="animation-delay:-1s"></circle>
+<!-- Washer -->
+<rect fill="#fff" height="110" rx="13" stroke="#cfdbea" stroke-width="2" width="100" x="1240" y="450"></rect><rect fill="#eef3fa" height="12" rx="6" width="78" x="1251" y="461"></rect><circle cx="1264" cy="467" fill="#7FBFB6" r="3.5"></circle><circle class="blk" cx="1316" cy="467" fill="#2A9D8F" r="3" style="animation-delay:-.5s"></circle>
+<circle cx="1290" cy="518" fill="#eef3fa" r="31" stroke="#b7c8de" stroke-width="4"></circle><g class="spin"><circle cx="1290" cy="518" fill="url(#hm-g3)" r="22"></circle><path d="M1290 498a20 20 0 0 1 20 20" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5"></path><circle cx="1281" cy="527" fill="#fff" opacity=".8" r="3.5"></circle></g>
+<!-- TV -->
+<rect fill="#fff" height="64" rx="8" stroke="#b7c8de" stroke-width="3" width="100" x="1380" y="398"></rect><rect fill="url(#hm-g3)" height="52" rx="5" width="88" x="1386" y="404"></rect>
+<g fill="url(#hm-g1)" opacity=".85"><rect class="eq" height="28" rx="3" width="9" x="1400" y="424"></rect><rect class="eq" height="28" rx="3" style="animation-delay:-.5s" width="9" x="1416" y="424"></rect><rect class="eq" height="28" rx="3" style="animation-delay:-1s" width="9" x="1432" y="424"></rect><rect class="eq" height="28" rx="3" style="animation-delay:-1.5s" width="9" x="1448" y="424"></rect></g>
+<rect fill="#cfdbea" height="18" width="16" x="1422" y="462"></rect><rect fill="#fff" height="80" rx="11" stroke="#cfdbea" stroke-width="2" width="110" x="1375" y="480"></rect><rect fill="#e3ebf5" height="7" rx="3.5" width="76" x="1392" y="500"></rect>
+</g></g>
+<!-- FRONT: dashboard, connections, panels -->
+<g class="hm-px hm-px-front">
+<g class="pa" fill="none" opacity=".8" stroke="#2A9D8F" stroke-linecap="round" stroke-width="2.2">
+<path class="dash" d="M1010 290 C1010 230 990 200 990 152"></path><path class="dash" d="M1150 335 C1150 250 1130 200 1130 152" style="animation-delay:-.5s"></path><path class="dash" d="M1290 450 C1290 300 1270 200 1270 152" style="animation-delay:-1s"></path><path class="dash" d="M1430 398 C1430 300 1410 200 1410 152" style="animation-delay:-1.5s"></path></g>
+<g transform="translate(1066,292)"><g class="wr"><circle class="pul" fill="#f97316" r="11"></circle><circle fill="#f97316" r="11"></circle><line stroke="#fff" stroke-linecap="round" stroke-width="2.6" x1="0" x2="0" y1="-5" y2="1"></line><circle cy="6" fill="#fff" r="1.6"></circle></g>
+<g class="ok"><circle fill="url(#hm-g1)" r="14"></circle><path d="M-5 0l4 4 7-8" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path></g></g>
+<g class="pa"><g class="fl"><g transform="translate(940,40)"><rect fill="#fff" filter="url(#hm-sh)" height="112" rx="22" stroke="#e1e9f4" stroke-width="2" width="580"></rect>
+<circle cx="30" cy="24" fill="url(#hm-g1)" r="9"></circle><text fill="#123B5D" font-size="13" font-weight="700" x="46" y="29">HOMEmind</text>
+<g fill="#2A9D8F"><rect class="eq" height="20" rx="2" width="5" x="520" y="14"></rect><rect class="eq" height="20" rx="2" style="animation-delay:-.6s" width="5" x="531" y="14"></rect><rect class="eq" height="20" rx="2" style="animation-delay:-1.2s" width="5" x="542" y="14"></rect><rect class="eq" height="20" rx="2" style="animation-delay:-.3s" width="5" x="553" y="14"></rect></g>
+<g transform="translate(16,46)"><rect fill="#F4F8FB" height="56" rx="14" width="129"></rect><circle cx="26" cy="28" fill="#EAF4F8" r="13"></circle><path d="M17 28h5l3-6 4 11 3-5h4" fill="none" stroke="#123B5D" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><rect fill="#d6e2f2" height="6" rx="3" width="50" x="50" y="13"></rect><rect fill="#e1e9f3" height="8" rx="4" width="64" x="50" y="34"></rect><rect class="b hb" height="8" rx="4" width="64" x="50" y="34"></rect></g><g transform="translate(157,46)"><rect fill="#F4F8FB" height="56" rx="14" width="129"></rect><circle cx="26" cy="28" fill="#EAF4F8" r="13"></circle><path d="M26 21l7 3v5c0 4-3 6-7 8-4-2-7-4-7-8v-5z" fill="none" stroke="#123B5D" stroke-linejoin="round" stroke-width="2"></path><rect fill="#d6e2f2" height="6" rx="3" width="50" x="50" y="13"></rect><rect fill="#e1e9f3" height="8" rx="4" width="64" x="50" y="34"></rect><rect class="b wb" fill="#3E7CA6" height="8" rx="4" transform="scale(.74 1)" width="64" x="50" y="34"></rect></g><g transform="translate(298,46)"><rect fill="#F4F8FB" height="56" rx="14" width="129"></rect><circle cx="26" cy="28" fill="#EAF4F8" r="13"></circle><g class="spin8"><circle cx="26" cy="28" fill="none" r="6" stroke="#123B5D" stroke-dasharray="4 3" stroke-width="2.4"></circle></g><rect fill="#d6e2f2" height="6" rx="3" width="50" x="50" y="13"></rect><rect fill="#e1e9f3" height="8" rx="4" width="64" x="50" y="34"></rect><rect class="b" fill="#5FB3A9" height="8" rx="4" transform="scale(.58 1)" width="64" x="50" y="34"></rect><circle class="md" cx="112" cy="16" r="4"></circle></g><g transform="translate(439,46)"><rect fill="#F4F8FB" height="56" rx="14" width="129"></rect><circle cx="26" cy="28" fill="#EAF4F8" r="13"></circle><circle cx="26" cy="28" fill="none" r="7" stroke="#123B5D" stroke-width="2"></circle><path d="M26 24v4l3 2" fill="none" stroke="#123B5D" stroke-linecap="round" stroke-width="2"></path><rect fill="#d6e2f2" height="6" rx="3" width="50" x="50" y="13"></rect><rect fill="#e1e9f3" height="8" rx="4" width="64" x="50" y="34"></rect><g fill="#7FBFB6"><circle cx="54" cy="38" r="4"></circle><circle cx="72" cy="38" r="4"></circle><circle cx="90" cy="38" r="4"></circle></g><circle class="hi" cx="108" cy="38" fill="#2A9D8F" r="5"></circle></g></g></g></g>
+<g class="pa"><g class="fl" style="animation-delay:-2s"><g transform="translate(1100,446)"><g class="ai"><rect fill="#fff" filter="url(#hm-sh)" height="160" rx="20" stroke="#e1e9f4" width="270"></rect>
+<circle cx="28" cy="26" fill="#2A9D8F" r="8"></circle><rect fill="#d6e2f2" height="8" rx="4" width="70" x="46" y="22"></rect>
+<rect fill="#e1e9f3" height="4" rx="2" width="140" x="65" y="68"></rect><rect class="b ap" fill="url(#hm-g1)" height="4" rx="2" width="140" x="65" y="68"></rect><g class="s1"><circle cx="45" cy="70" fill="#ffedd5" r="20"></circle><line stroke="#f97316" stroke-linecap="round" stroke-width="3.4" x1="45" x2="45" y1="62" y2="71"></line><circle cx="45" cy="78" fill="#f97316" r="2.2"></circle></g>
+<g class="s2"><circle cx="135" cy="70" fill="#DDF1EE" r="20"></circle><g class="spin8"><circle cx="135" cy="70" fill="none" r="8" stroke="#1F7A70" stroke-dasharray="5 3.5" stroke-width="3.4"></circle></g><circle cx="135" cy="70" fill="#1F7A70" r="2.6"></circle></g><g class="s3"><circle cx="225" cy="70" fill="url(#hm-g1)" r="20"></circle><path d="M216 70l6 6 11-12" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"></path></g><g fill="#7FBFB6"><rect class="eq" height="34" rx="4" width="8" x="40" y="108"></rect><rect class="eq" height="34" rx="4" style="animation-delay:-.4s" width="8" x="62" y="108"></rect><rect class="eq" height="34" rx="4" style="animation-delay:-1.1s" width="8" x="84" y="108"></rect><rect class="eq" height="34" rx="4" style="animation-delay:-.7s" width="8" x="106" y="108"></rect><rect class="eq" height="34" rx="4" style="animation-delay:-1.5s" width="8" x="128" y="108"></rect></g><rect fill="#d6e2f2" height="8" rx="4" width="70" x="160" y="118"></rect><rect fill="#e8eef7" height="8" rx="4" width="46" x="160" y="132"></rect></g></g><g transform="translate(1100,446)"><g class="sv"><rect fill="#fff" filter="url(#hm-sh)" height="160" rx="20" stroke="#e1e9f4" width="270"></rect>
+<circle cx="28" cy="26" fill="#123B5D" r="8"></circle><rect fill="#d6e2f2" height="8" rx="4" width="70" x="46" y="22"></rect>
+<rect fill="#e1e9f3" height="4" rx="2" width="140" x="65" y="68"></rect><rect class="b sp" fill="url(#hm-g1)" height="4" rx="2" width="140" x="65" y="68"></rect><g class="t1"><circle cx="45" cy="70" fill="#EAF4F8" r="20"></circle><rect fill="none" height="21" rx="3" stroke="#123B5D" stroke-width="2.4" width="18" x="36" y="60"></rect><line stroke="#123B5D" stroke-linecap="round" stroke-width="2" x1="40" x2="50" y1="67" y2="67"></line><line stroke="#123B5D" stroke-linecap="round" stroke-width="2" x1="40" x2="48" y1="73" y2="73"></line></g>
+<g class="t2"><circle cx="135" cy="70" fill="#DDF1EE" r="20"></circle><path d="M127 78l11-11" stroke="#1F7A70" stroke-linecap="round" stroke-width="4"></path><circle cx="141" cy="64" fill="none" r="5.5" stroke="#1F7A70" stroke-width="3"></circle></g><g class="t3"><circle cx="225" cy="70" fill="url(#hm-g1)" r="20"></circle><path d="M216 70l6 6 11-12" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"></path></g><rect fill="#eef3fa" height="10" rx="5" width="190" x="40" y="112"></rect><rect fill="#f4f7fb" height="10" rx="5" width="120" x="40" y="132"></rect></g></g></g></g>
+<line class="tl dash" stroke="#123B5D" stroke-linecap="round" stroke-width="2.6" x1="1010" x2="1010" y1="334" y2="610"></line>
+<g transform="translate(1010,622)"><g class="bd"><circle fill="url(#hm-g1)" filter="url(#hm-sh)" r="16"></circle><path d="M-6 6l9-9" stroke="#fff" stroke-linecap="round" stroke-width="4"></path><circle cx="5" cy="-5" fill="none" r="4.5" stroke="#fff" stroke-width="2.6"></circle></g></g>
+</g>
+<!-- TECHNICIAN VAN: drives across the whole hero -->
+<g transform="translate(0,636)"><g class="van">
+<rect fill="#fff" height="38" rx="9" stroke="#123B5D" stroke-width="2.5" width="80" x="-46" y="-36"></rect><path d="M34 -28h14q8 0 11 8l3 12v10H34z" fill="#123B5D"></path><path d="M40 -22h8q4 0 6 5l2 6H40z" fill="#EAF4F8"></path>
+<rect fill="#2A9D8F" height="6" width="80" x="-46" y="-12"></rect><path d="M-26 -22l9-9" stroke="#123B5D" stroke-linecap="round" stroke-width="4"></path><circle cx="-14" cy="-30" fill="none" r="5" stroke="#123B5D" stroke-width="3"></circle>
+<g fill="#123B5D"><circle cx="-24" cy="4" r="9"></circle><circle cx="40" cy="4" r="9"></circle></g><g fill="#fff"><circle cx="-24" cy="4" r="3.5"></circle><circle cx="40" cy="4" r="3.5"></circle></g></g></g>
+</svg>
+</div>
+</div><!-- /hm-bg -->
+<div class="container">
+<div class="row align-items-center hero-row">
+<!-- HERO TEXT -->
+<div class="col-lg-6">
+<div class="hero-content">
+<span class="hero-badge">
+<i aria-hidden="true" class="bi bi-stars"></i>
 
-@section Scripts {
-    <script src="~/js/home-sections.js" asp-append-version="true"></script>
-    <script src="~/js/hero-motion.js" asp-append-version="true"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/home-premium.js"></script>
-    <script src="~/js/demo-auth.js"></script><script src="~/js/ai-floating-assistant.js"></script>
-}
+                        @T("Smart Home Maintenance", "صيانة المنازل الذكية")
+
+                    </span>
+<h1>@T("Your Home.", "بيتك.")<br>@T("Understood.", "مفهوم.")<br>@T("Always Maintained.", "وصيانته دايماً مضبوطة.")</h1>
+<p class="hero-description">@T("Manage devices, warranties, and maintenance in one place.", "أدر أجهزتك وكفالاتك وصيانتك من مكان واحد.")</p>
+<div class="hero-buttons">
+<a class="btn-primary-custom hero-btn" href="~/login">
+
+                            @T("Get Started", "ابدأ الآن")
+
+                            <i aria-hidden="true" class="bi bi-arrow-right"></i>
+</a>
+<a class="btn-outline-custom hero-btn" href="#how-it-works">
+<i aria-hidden="true" class="bi bi-play-circle"></i>
+
+                            @T("See How It Works", "شوف كيف يعمل")
+
+                        </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="hx-section hm-feature" id="home-memory"><div class="container hm-split"><div class="hx-reveal"><span class="hx-eyebrow">@T("Your home's memory", "ذاكرة منزلك")</span><h2>@T("Your home has a story. We remember every detail.", "لكل جهاز قصة، ونحن نحفظ تفاصيلها.")</h2><p>@T("From purchase day to the latest repair, keep your device information together.", "من يوم الشراء وحتى آخر إصلاح، احتفظ بمعلومات أجهزتك في مكان واحد.")</p><div class="hm-tags"><span><i class="bi bi-calendar-check"></i> @T("Purchase date", "تاريخ الشراء")</span><span><i class="bi bi-shield-check"></i> @T("Warranty", "الكفالة")</span><span><i class="bi bi-clock-history"></i> @T("Maintenance history", "سجل الصيانة")</span></div></div><div class="hm-photo hx-reveal"><img src="~/images/home/maintenance-selected.webp" alt="@T("Technician diagnosing a washing machine", "فني يشخص عطل غسالة")" loading="lazy" /></div></div></section><section class="hx-section alt" id="services"><div class="container">
+<div class="hx-head"><span class="hx-eyebrow">@T("Services", "الخدمات")</span><h2>@T("Four ways to care for your home", "أربع خدمات للعناية بمنزلك")</h2></div>
+<div class="hx-grid cols-4 hm-core-grid">
+<a class="hx-card hx-reveal" href="~/login?serviceKey=device-management">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-cpu-fill"></i></span>
+<h3>@T("Device Management", "إدارة الأجهزة")</h3><p>@T("Devices, warranties and maintenance history in one place.", "الأجهزة والكفالات وسجل الصيانة في مكان واحد.")</p>
+<span class="hx-link">@T("Manage", "إدارة") <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-reveal" href="~/login?serviceKey=ai-troubleshooting">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-stars"></i></span>
+<h3>@T("AI Troubleshooting", "تشخيص الأعطال بالذكاء الاصطناعي")</h3><p>@T("Describe a fault and get safe first checks.", "اوصف العطل واحصل على فحوصات أولية آمنة.")</p>
+<span class="hx-link">@T("Ask AI", "اسأل الذكاء") <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-reveal" href="~/login?serviceKey=technician-services">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-tools"></i></span>
+<h3>@T("Connected Maintenance", "خدمات الصيانة المتكاملة")</h3><p>@T("Connect with technicians and agents and track your service.", "تواصل مع الفنيين والوكلاء وتابع الصيانة.")</p>
+<span class="hx-link">@T("Request", "اطلب") <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-reveal" href="~/login?serviceKey=repair-vs-replace">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-arrow-left-right"></i></span>
+<h3>@T("Repair or Replace", "إصلاح أم استبدال")</h3><p>@T("Compare repair cost with replacement.", "قارن تكلفة الإصلاح مع الاستبدال.")</p>
+<span class="hx-link">@T("Compare", "قارن") <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a></div><div class="hm-more"><a class="hm-action" href="~/services">@T("Explore all services", "استكشف جميع الخدمات") <i class="bi bi-arrow-right"></i></a></div></div></section>
+<section class="hx-section hm-feature" id="ai-experience"><div class="container hm-split"><div class="hm-panel hx-reveal"><div class="hm-chat-head"><i class="bi bi-stars"></i><strong>HOMEmind AI</strong><small>@T("Demo", "عرض تجريبي")</small></div><div class="hm-bubble user">@T("My washing machine isn't draining properly.", "الغسالة لا تصرّف المياه بشكل صحيح.")</div><div class="hm-bubble answer" id="hm-demo-answer" aria-live="polite">@T("A drainage issue may have several causes. Turn off the appliance and check the manufacturer's guidance before attempting any inspection.", "قد تكون هناك عدة أسباب لمشكلة التصريف. أوقف تشغيل الجهاز وراجع تعليمات الشركة المصنعة قبل أي فحص.")</div><button type="button" class="hm-action" id="hm-demo-next" data-next="@T("If the issue persists, request a qualified technician through HOMEmind.", "إذا استمرت المشكلة، اطلب فنياً مختصاً عبر HOMEmind.")">@T("Continue demo", "تابع العرض")</button></div><div class="hx-reveal"><span class="hx-eyebrow">@T("AI assistance", "المساعد الذكي")</span><h2>@T("Understand the problem before the repair.", "افهم المشكلة قبل الإصلاح.")</h2><p>@T("Describe a fault and explore safe next steps with HOMEmind AI.", "صف العطل واستكشف الخطوات الآمنة التالية مع مساعد HOMEmind.")</p><a class="hm-action" href="~/login?serviceKey=ai-troubleshooting">@T("Try AI assistant", "جرّب المساعد الذكي")</a></div></div></section><section class="hx-section alt hm-feature" id="smart-decision"><div class="container hm-split"><div class="hx-reveal"><span class="hx-eyebrow">@T("Repair or Replace", "إصلاح أم استبدال")</span><h2>@T("Make a more informed decision.", "اتخذ قراراً مدروساً.")</h2><p>@T("Compare repair and replacement costs alongside device age and expected lifespan.", "قارن تكاليف الإصلاح والاستبدال مع عمر الجهاز وعمره المتوقع.")</p><a class="hm-action" href="~/login?serviceKey=repair-vs-replace">@T("Compare your options", "قارن خياراتك")</a></div><div class="hm-panel hx-reveal"><small>@T("Illustrative example · Washing machine", "مثال توضيحي · غسالة")</small><div class="hm-cost"><span>@T("Repair", "الإصلاح")</span><strong>45 JD</strong></div><div class="hm-track"><span style="--amount:15%"></span></div><div class="hm-cost"><span>@T("Replacement", "الاستبدال")</span><strong>300 JD</strong></div><div class="hm-track replacement"><span style="--amount:100%"></span></div><p>@T("Cost is only one factor in the decision.", "التكلفة عامل واحد فقط في اتخاذ القرار.")</p></div></div></section><section class="hx-section" id="how-it-works"><div class="container">
+<div class="hx-head center"><span class="hx-eyebrow">@T("How it works", "كيف يعمل")</span><h2>@T("Four simple steps", "أربع خطوات بسيطة")</h2></div>
+<div class="hx-grid cols-4 hx-steps">
+<div class="hx-step hx-reveal"><span class="num">1</span><h3>@T("Add your devices", "أضف أجهزتك")</h3><p>@T("Brand, model and warranty.", "الماركة والموديل والكفالة.")</p></div>
+<div class="hx-step hx-reveal"><span class="num">2</span><h3>@T("Describe the problem", "صف المشكلة")</h3><p>@T("Get instant AI guidance.", "احصل على إرشاد فوري من الذكاء الاصطناعي.")</p></div>
+<div class="hx-step hx-reveal"><span class="num">3</span><h3>@T("Get the right provider", "اختر المزود المناسب")</h3><p>@T("Agent or technician, by warranty.", "وكيل أو فني حسب الكفالة.")</p></div>
+<div class="hx-step hx-reveal"><span class="num">4</span><h3>@T("Keep your history", "احتفظ بالسجل")</h3><p>@T("Every job saved to the device.", "كل صيانة محفوظة على الجهاز.")</p></div>
+</div></div></section>
+
+<section class="hx-section hm-feature" id="ecosystem"><div class="container"><div class="hx-head center"><span class="hx-eyebrow">@T("Connected ecosystem", "منظومة متكاملة")</span><h2>@T("One platform. Connected everyone.", "منصة واحدة تجمع الجميع.")</h2></div><div class="hm-network hx-reveal"><div class="hm-network-node"><i class="bi bi-house-heart"></i>@T("Homeowners", "الأفراد")</div><div class="hm-network-node"><i class="bi bi-tools"></i>@T("Technicians", "الفنيون")</div><div class="hm-network-center">HOMEmind</div><div class="hm-network-node"><i class="bi bi-patch-check"></i>@T("Service centers", "الوكلاء")</div><div class="hm-network-node"><i class="bi bi-buildings"></i>@T("Companies", "الشركات")</div></div></div></section>
+<section class="hx-section alt" id="roles"><div class="container">
+<div class="hx-head center"><span class="hx-eyebrow">@T("Join us", "انضم إلينا")</span><h2>@T("Built for every role", "مصمّم لكل دور")</h2></div>
+<div class="hx-grid cols-4">
+<a class="hx-card hx-role hx-reveal" href="~/login?signup=true&amp;type=individual">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-house-heart"></i></span>
+<h3>@T("Individuals", "الأفراد")</h3><p>@T("Manage your devices", "أدر أجهزتك")</p>
+<span class="price none" style="margin-top:14px">@T("Free for homeowners.", "مجاني لأصحاب البيوت.")</span>
+<span class="hx-link" style="padding-top:6px">@T("Get started", "ابدأ الآن") <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-role hx-reveal" href="~/login?signup=true&amp;type=technician">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-tools"></i></span>
+<h3>@T("Technicians", "الفنيون")</h3><p>@T("Grow your service work", "طوّر شغلك بالصيانة")</p>
+<span class="price " style="margin-top:14px">@T("30 days free · 20 JOD/mo", "30 يوم مجاناً · 20 د.أ/شهر")</span>
+<span class="hx-link" style="padding-top:6px">@T("Join as technician", "انضم كفني") <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-role hx-reveal" href="~/login?signup=true&amp;type=service-center">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-patch-check"></i></span>
+<h3>@T("Brand agents", "وكلاء العلامات")</h3><p>@T("Receive warranty requests", "استقبل طلبات الكفالة")</p>
+<span class="price " style="margin-top:14px">@T("30 days free · 30 JOD/mo", "30 يوم مجاناً · 30 د.أ/شهر")</span>
+<span class="hx-link" style="padding-top:6px">@T("Join as agent", "انضم كوكيل") <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+<a class="hx-card hx-role hx-reveal" href="~/login?signup=true&amp;type=company">
+<span class="hx-icon"><i aria-hidden="true" class="bi bi-buildings"></i></span>
+<h3>@T("Companies", "الشركات")</h3><p>@T("Run equipment at scale", "أدر معداتك على نطاق واسع")</p>
+<span class="price none" style="margin-top:14px">@T("Manage every site in one place.", "أدر كل المواقع من مكان واحد.")</span>
+<span class="hx-link" style="padding-top:6px">@T("Get started", "ابدأ الآن") <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
+</a>
+</div></div></section>
+
+<section class="hx-cta"><div class="container"><div class="hx-cta-box">
+<h2>@T("Take better care of your equipment.", "اعتنِ بمعداتك بشكل أفضل.")</h2>
+<a class="btn-cta" href="~/login?signup=true">@T("Get Started", "ابدأ الآن") <i aria-hidden="true" class="bi bi-arrow-right"></i></a>
+</div></div></section>
+
+<partial name="~/Views/Shared/_SharedHomeFooter_cd41246be4.cshtml" />

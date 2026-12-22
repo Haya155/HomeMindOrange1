@@ -14,6 +14,7 @@
     <link href="~/css/theme.css" rel="stylesheet" />
     <link href="~/css/auth-v2.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/logo.css" rel="stylesheet" />
+    <link href="~/css/business-signup.css" rel="stylesheet" asp-append-version="true" />
 }
 
 <main class="login-page">
@@ -55,7 +56,7 @@
                     <h2>Welcome back</h2>
                     <p>Sign in with your email. We open the right dashboard for your account automatically.</p>
                 </div>
-                <form action="/Account/Login" class="auth-form" method="post">
+                <form action="/Account/Login" class="auth-form hm-auth-form" method="post">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
                     @if (ViewData["LoginNotice"] != null)
@@ -73,22 +74,22 @@
                     }
 
                     <!-- Email -->
-                    <div class="form-group">
-                        <label for="loginEmail">Email address</label>
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="loginEmail">Email address</label>
                         <div class="input-wrapper">
                             <i aria-hidden="true" class="bi bi-envelope"></i>
-                            <input autocomplete="email" id="loginEmail" name="email" placeholder="Enter your email" required="" type="email" />
+                            <input class="form-control" autocomplete="email" id="loginEmail" name="email" placeholder="Enter your email" required="" type="email" />
                         </div>
                     </div>
                     <!-- Password -->
-                    <div class="form-group">
+                    <div class="form-group mb-3">
                         <div class="password-label">
-                            <label for="loginPassword">Password</label>
+                            <label class="form-label" for="loginPassword">Password</label>
                             <a class="forgot-password-link" href="~/forgot-password">Forgot password?</a>
                         </div>
                         <div class="input-wrapper">
                             <i aria-hidden="true" class="bi bi-lock"></i>
-                            <input autocomplete="current-password" id="loginPassword" name="Password" placeholder="Enter your password" required="" type="password" />
+                            <input class="form-control" autocomplete="current-password" id="loginPassword" name="Password" placeholder="Enter your password" required="" type="password" />
                         </div>
                     </div>
                     <div class="login-options">
@@ -98,7 +99,7 @@
                             Remember me
                         </label>
                     </div>
-                    <button class="login-button" type="submit"><span>Sign in</span><i aria-hidden="true" class="bi bi-arrow-right"></i></button>
+                    <button class="login-button btn" type="submit"><span>Sign in</span><i aria-hidden="true" class="bi bi-arrow-right"></i></button>
                 </form>
                 <div class="security-note">
                     <i aria-hidden="true" class="bi bi-shield-lock-fill"></i>
@@ -112,7 +113,7 @@
                     <h2>Create your account</h2>
                     <p>Choose your account type, then fill in your details.</p>
                 </div>
-                <form action="/Account/Register" class="auth-form" method="post">
+                <form action="/Account/Register" class="auth-form hm-auth-form" method="post" enctype="multipart/form-data">
                     @Html.AntiForgeryToken()
                     @if (ViewData["RegisterError"] != null)
                     {
@@ -124,70 +125,95 @@
                         <label class="role-option" data-scene-hover="company"><input type="radio" name="signupRole" value="company"><span class="role-face"><i aria-hidden="true" class="bi bi-buildings"></i><b>Company</b></span></label>
                         <label class="role-option" data-scene-hover="service-center"><input type="radio" name="signupRole" value="service-center"><span class="role-face"><i aria-hidden="true" class="bi bi-patch-check"></i><b>Agent</b></span></label>
                     </div>
+                    <div id="businessSteps" hidden class="business-steps row g-2 mx-0"><span class="col" data-step-indicator="0">1 · Account</span><span class="col" data-step-indicator="1">2 · Business</span><span class="col" data-step-indicator="2">3 · Documents</span></div>
                     <input id="accountType" name="accountType" type="hidden" value="individual" />
 
                     <div class="technician-fields" hidden="" id="companyFields">
-                        <div class="form-group"><label for="companyNameSignup">Company Name</label><div class="input-wrapper"><i class="bi bi-buildings"></i><input id="companyNameSignup" maxlength="200" name="companyName" placeholder="Enter company name" type="text" /></div></div>
+                        <div class="form-group mb-3"><label class="form-label" for="companyNameSignup">Company Name</label><div class="input-wrapper"><i class="bi bi-buildings"></i><input class="form-control" id="companyNameSignup" maxlength="200" name="companyName" placeholder="Enter company name" type="text" /></div></div>
+<div class="form-group mb-3"><label class="form-label" for="companyBusinessRegistrationNumber">Business registration number</label><div class="input-wrapper"><i class="bi bi-card-text" aria-hidden="true"></i><input class="form-control" id="companyBusinessRegistrationNumber" name="BusinessRegistrationNumber" type="text" maxlength="100" placeholder="Enter registration number" /></div></div>
+<div class="form-group mb-3"><label class="form-label" for="companyAuthorizedRepresentative">Authorized representative</label><div class="input-wrapper"><i class="bi bi-person" aria-hidden="true"></i><input class="form-control" id="companyAuthorizedRepresentative" name="AuthorizedRepresentative" type="text" maxlength="100" placeholder="Enter representative name" /></div></div>
+<div class="form-group mb-3"><label class="form-label" for="companyRepresentativeJobTitle">Representative job title</label><div class="input-wrapper"><i class="bi bi-briefcase" aria-hidden="true"></i><input class="form-control" id="companyRepresentativeJobTitle" name="RepresentativeJobTitle" type="text" maxlength="100" placeholder="e.g. General Manager" /></div></div>
+<div class="form-group mb-3"><label class="form-label" for="companyBusinessType">Business type</label><div class="input-wrapper"><i class="bi bi-buildings" aria-hidden="true"></i><input class="form-control" id="companyBusinessType" name="BusinessType" type="text" maxlength="100" placeholder="e.g. Retail or Education" /></div></div>
                     </div>
+                    <div id="businessAccount" class="business-account">
                     <!-- Full Name -->
-                    <div class="form-group">
-                        <label for="fullName">Full name</label>
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="fullName">Full name</label>
                         <div class="input-wrapper">
                             <i aria-hidden="true" class="bi bi-person"></i>
-                            <input autocomplete="name" id="fullName" name="fullName" placeholder="Enter your full name" required="" type="text" />
+                            <input class="form-control" autocomplete="name" id="fullName" name="fullName" placeholder="Enter your full name" required="" type="text" />
                         </div>
                     </div>
                     <!-- Email -->
-                    <div class="form-group">
-                        <label for="signupEmail">Email address</label>
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="signupEmail">Email address</label>
                         <div class="input-wrapper">
                             <i aria-hidden="true" class="bi bi-envelope"></i>
-                            <input autocomplete="email" id="signupEmail" name="email" placeholder="Enter your email" required="" type="email" />
+                            <input class="form-control" autocomplete="email" id="signupEmail" name="email" placeholder="Enter your email" required="" type="email" />
                         </div>
                     </div>
                     <!-- Password -->
-                    <div class="form-group">
-                        <label for="signupPassword">Password</label>
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="signupPassword">Password</label>
                         <div class="input-wrapper">
                             <i aria-hidden="true" class="bi bi-lock"></i>
-                            <input autocomplete="new-password" id="signupPassword" name="Password" placeholder="Create a password" required="" type="password" />
+                            <input class="form-control" autocomplete="new-password" id="signupPassword" name="Password" placeholder="Create a password" required="" type="password" />
                         </div>
                     </div>
                     <!-- Confirm Password -->
-                    <div class="form-group">
-                        <label for="confirmPassword">Confirm password</label>
+                    <div class="form-group mb-3">
+                        <label class="form-label" for="confirmPassword">Confirm password</label>
                         <div class="input-wrapper">
                             <i aria-hidden="true" class="bi bi-lock-fill"></i>
-                            <input autocomplete="new-password" id="confirmPassword" name="ConfirmPassword" placeholder="Confirm your password" required="" type="password" />
+                            <input class="form-control" autocomplete="new-password" id="confirmPassword" name="ConfirmPassword" placeholder="Confirm your password" required="" type="password" />
                         </div>
+                    </div>
                     </div>
                     <!-- Technician details (shown only when account type is Technician) -->
                     <div class="technician-fields" hidden="" id="technicianFields">
-                        <div class="form-group">
-                            <label>Specialty</label>
+                        <div class="form-group mb-3">
+                            <label class="form-label">Specialty</label>
                             @await Html.PartialAsync("~/Views/Shared/_SpecialtyPicker.cshtml", ViewData["SelectedCategoryIds"] as int[] ?? Array.Empty<int>())
                         </div>
-                        <div class="form-group">
-                            <label for="techArea">Service Area</label>
+                        <div class="form-group mb-3">
+                            <label class="form-label" for="techArea">Service Area</label>
                             <div class="input-wrapper">
                                 <i aria-hidden="true" class="bi bi-geo-alt"></i>
-                                <input id="techArea" name="serviceArea" placeholder="Example: Amman" type="text" />
+                                <input class="form-control" id="techArea" name="serviceArea" placeholder="Example: Amman" type="text" />
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label for="techExperience">Years of Experience</label>
+                        <div class="form-group mb-3">
+                            <label class="form-label" for="techExperience">Years of Experience</label>
                             <div class="input-wrapper">
                                 <i aria-hidden="true" class="bi bi-award"></i>
-                                <input id="techExperience" min="0" name="yearsOfExperience" placeholder="Example: 5" type="number" />
+                                <input class="form-control" id="techExperience" min="0" name="yearsOfExperience" placeholder="Example: 5" type="number" />
                             </div>
                         </div>
                     </div>
                     <div class="technician-fields" hidden="" id="serviceCenterFields">
-                        <div class="form-group"><label for="centerNameSignup">Agent Name</label><div class="input-wrapper"><i class="bi bi-building"></i><input id="centerNameSignup" name="centerName" placeholder="Enter agent name" type="text" /></div></div>
-                        <div class="form-group"><label for="centerBrandSignup">Authorized Brand</label><div class="input-wrapper"><i class="bi bi-patch-check"></i><input id="centerBrandSignup" name="authorizedBrand" placeholder="Example: LG" type="text" /></div></div>
-                        <div class="form-group"><label for="centerAreaSignup">Service Area</label><div class="input-wrapper"><i class="bi bi-geo-alt"></i><input id="centerAreaSignup" name="agentServiceArea" placeholder="Example: Amman" type="text" /></div></div>
+                        <div class="form-group mb-3"><label class="form-label" for="centerNameSignup">Agent Name</label><div class="input-wrapper"><i class="bi bi-building"></i><input class="form-control" id="centerNameSignup" name="centerName" placeholder="Enter agent name" type="text" /></div></div>
+                        <div class="form-group mb-3"><label class="form-label">Authorized brands</label>
+                        <div class="business-brand-grid row row-cols-2 row-cols-sm-3 g-2">
+                        @foreach (var brand in Db.Manufacturers.OrderBy(m => m.Name).ToList())
+                        {
+                            <div class="brand-verification-row col">
+                                <label class="form-label d-flex align-items-center gap-2 mb-0"><input class="form-check-input" type="checkbox" name="authorizedBrandIds" value="@brand.ManufacturerId" /> @brand.Name</label>
+                                <div hidden data-brand-file><label class="form-label">Authorization certificate</label><input class="form-control" type="file" name="brandDocument_@brand.ManufacturerId" accept=".pdf,.jpg,.jpeg,.png" disabled /></div>
+                            </div>
+                        }
+                        </div></div>
+                        <div class="form-group mb-3"><label class="form-label" for="centerAreaSignup">Service Area</label><div class="input-wrapper"><i class="bi bi-geo-alt"></i><input class="form-control" id="centerAreaSignup" name="agentServiceArea" placeholder="Example: Amman" type="text" /></div></div>
+<div class="form-group mb-3"><label class="form-label" for="agentBusinessRegistrationNumber">Business registration number</label><div class="input-wrapper"><i class="bi bi-card-text" aria-hidden="true"></i><input class="form-control" id="agentBusinessRegistrationNumber" name="BusinessRegistrationNumber" type="text" maxlength="100" placeholder="Enter registration number" /></div></div>
+<div class="form-group mb-3"><label class="form-label" for="agentAuthorizedRepresentative">Authorized representative</label><div class="input-wrapper"><i class="bi bi-person" aria-hidden="true"></i><input class="form-control" id="agentAuthorizedRepresentative" name="AuthorizedRepresentative" type="text" maxlength="100" placeholder="Enter representative name" /></div></div>
+<div class="form-group mb-3"><label class="form-label" for="agentRepresentativeJobTitle">Representative job title</label><div class="input-wrapper"><i class="bi bi-briefcase" aria-hidden="true"></i><input class="form-control" id="agentRepresentativeJobTitle" name="RepresentativeJobTitle" type="text" maxlength="100" placeholder="e.g. General Manager" /></div></div>
+<div class="form-group mb-3"><label class="form-label" for="agentBusinessLicenseNumber">Business license number</label><div class="input-wrapper"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><input class="form-control" id="agentBusinessLicenseNumber" name="BusinessLicenseNumber" type="text" maxlength="100" placeholder="Enter license number" /></div></div>
+<div class="form-group mb-3"><label class="form-label" for="agentregistrationDocument">Business registration document</label><div class="input-wrapper"><input class="form-control" id="agentregistrationDocument" name="registrationDocument" type="file" accept=".pdf,.jpg,.jpeg,.png" /></div></div>
+<div class="form-group mb-3"><label class="form-label" for="agentauthorizationDocument">Representative authorization</label><div class="input-wrapper"><input class="form-control" id="agentauthorizationDocument" name="authorizationDocument" type="file" accept=".pdf,.jpg,.jpeg,.png" /></div></div>
+<div class="form-group mb-3"><label class="form-label" for="agentlicenseDocument">Business license document</label><div class="input-wrapper"><input class="form-control" id="agentlicenseDocument" name="licenseDocument" type="file" accept=".pdf,.jpg,.jpeg,.png" /></div></div>
                     </div>
 
+                    <div id="businessDocuments" hidden></div>
+                    <div id="businessNavigation" class="d-flex gap-2 align-items-center" hidden><button type="button" id="businessBack" class="business-back btn btn-outline-secondary">Back</button><button type="button" id="businessNext" class="login-button btn">Continue <i class="bi bi-arrow-right"></i></button></div>
                     <!-- Commercial terms shown before account creation -->
                     <div class="signup-commercial-note">
                         @foreach (var plan in Db.ProviderPlans.Where(p => p.IsActive).OrderBy(p => p.ProviderType).ToList())
@@ -215,7 +241,7 @@
                             </span>
                         </label>
                     </div>
-                    <button class="login-button" type="submit"><span>Create <span id="signupRoleName">Individual</span> account</span><i aria-hidden="true" class="bi bi-arrow-right"></i></button>
+                    <button class="login-button btn" type="submit"><span>Create <span id="signupRoleName">Individual</span> account</span><i aria-hidden="true" class="bi bi-arrow-right"></i></button>
                 </form>
                 <div class="security-note">
                     <i aria-hidden="true" class="bi bi-shield-lock-fill"></i>

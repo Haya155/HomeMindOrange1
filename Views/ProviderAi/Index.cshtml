@@ -1,6 +1,9 @@
 @model HomeMindOrange1.Models.AIConversation
 @{
     Layout = null;
+    var work = ViewBag.WorkMode is true;
+    var role = ViewBag.RoleName as string;
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
 }
 <!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name" dir="@(System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
@@ -11,8 +14,8 @@
     <title>HOMEmind AI</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link href="~/css/ai-assistant.css" rel="stylesheet" />
-    <link href="~/css/ai-chat.css" rel="stylesheet" />
+    <link href="~/css/ai-assistant.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/ai-chat.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/theme.css" rel="stylesheet" />
     <style>
             * {
@@ -141,12 +144,13 @@
                 padding: 8px 12px;
                 font-size: 12px
             }
-    </style>
+
+ </style>
 </head>
-<body>
+<body class="@(work ? "provider-work-chat" : "")">
     <main class="chat-main">
         <section class="chat-card" aria-label="AI assistant conversation">
-  @if ((ViewBag.RoleName as string) != "Admin")
+  @if (!work && role != "Admin")
   {
   <div id="aiSubscriptionStatus" data-url="@Url.Content("~/provider-ai-assistant/subscription")" style="padding:10px 16px;border-bottom:1px solid #dce8e8;flex-shrink:0;font-size:12px;color:#123B5D;background:#f5faf9;" aria-live="polite">
     <strong data-plan>Loading AI plan...</strong>
@@ -157,16 +161,16 @@
   </div>
   }
             <div class="chat-device-row">
-                <form method="post" action="@Url.Content("~/provider-ai-assistant/new")">
+                <form method="post" action="@Url.Content(work ? "~/provider-ai-assistant/new?mode=work" : "~/provider-ai-assistant/new")">
                     @Html.AntiForgeryToken()
-                    <button class="clear-chat" type="submit"><i class="bi bi-arrow-counterclockwise"></i> New chat</button>
+                    <button class="clear-chat" type="submit"><i class="bi bi-arrow-counterclockwise"></i> @(ar ? "محادثة جديدة" : "New chat")</button>
                 </form>
             </div>
             <div class="chat-messages" id="chatMessages" aria-live="polite">
-                <div class="chat-message assistant"><div class="chat-avatar"><span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span></div><div class="chat-bubble"><strong>HOMEmind AI</strong><p>@((ViewBag.RoleName as string) == "Admin" ? "Hi! I can help analyze platform activity, requests, complaints, technicians, subscriptions, payments, and prepare reports." : "Hi! Tell me about the appliance and the issue. I can help with diagnostics and maintenance reports.")</p></div></div>
+                <div class="chat-message assistant"><div class="chat-avatar"><span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span></div><div class="chat-bubble"><strong>@(work ? (ar ? "مساعد العمل" : "Work assistant") : "HOMEmind AI")</strong><p>@(work ? (role == "Company" ? (ar ? "أهلاً! اسألني عن الأجهزة والكفالات والصيانة والفواتير." : "Hi! Ask me about equipment, warranties, maintenance and invoices.") : role == "Admin" ? (ar ? "أهلاً! اسألني عن المستخدمين والطلبات والاشتراكات والتحقق." : "Hi! Ask me about users, requests, subscriptions and verifications.") : role == "ServiceCenter" ? (ar ? "أهلاً! اسألني عن الكفالات وفنيي المركز والتقارير." : "Hi! Ask me about warranty requests, center technicians and reports.") : (ar ? "أهلاً! اسألني عن طلباتك ومواعيدك ومدفوعاتك وتقييماتك." : "Hi! Ask me about your requests, appointments, payments and reviews.")) : (ar ? "أهلاً! كيف يمكنني مساعدتك؟" : "Hi! How can I help you?"))</p></div></div>
                 @if (Model != null)
                 {
-                    foreach (var message in Model.Messages.Where(m => m.Sender == "User" || m.Sender == "AI").OrderBy(m => m.AIMessageId))
+                    foreach (var message in Model.Messages.Where(m => m.Sender == "User" || m.Sender == "AI" || m.Sender == "Work").OrderBy(m => m.AIMessageId))
                     {
                         var isUser = message.Sender == "User";
                         <div class="chat-message @(isUser ? "user" : "assistant")">
@@ -181,7 +185,32 @@
                                     <span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span>
                                 }
                             </div>
-                            <div class="chat-bubble"><strong>@(isUser ? "You" : "HOMEmind AI")</strong><p dir="auto">@message.Content</p></div>
+                            <div class="chat-bubble"><strong>@(isUser ? (ar ? "أنت" : "You") : (work ? (ar ? "مساعد العمل" : "Work assistant") : "HOMEmind AI"))</strong>@if (message.Sender == "Work")
+                                {
+                                    var lines = message.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                                    var heading = lines.FirstOrDefault() ?? "";
+                                    var subscription = heading.Contains("subscription", StringComparison.OrdinalIgnoreCase) || heading.Contains("اشتراك");
+                                    var earnings = heading.Contains("payments", StringComparison.OrdinalIgnoreCase) || heading.Contains("مدفوعات");
+                                    var users = heading.Contains("accounts", StringComparison.OrdinalIgnoreCase) || heading.Contains("الحسابات");
+                                    var verification = heading.Contains("verification", StringComparison.OrdinalIgnoreCase) || heading.Contains("التحقق");
+                                    var staff = heading.Contains("technicians", StringComparison.OrdinalIgnoreCase) || heading.Contains("الفنيين");
+                                    var review = heading.Contains("Reviews", StringComparison.OrdinalIgnoreCase) || heading.Contains("التقييمات");
+                                    var url = role == "Company" ? (subscription ? "/company-subscription" : message.Content.StartsWith("Warranty") || message.Content.StartsWith("ملخص الكفالات") ? "/company-warranty" : message.Content.StartsWith("Pending estimates") || message.Content.StartsWith("عروض الأسعار") ? "/company-estimate-approval" : message.Content.StartsWith("Unpaid invoices") || message.Content.StartsWith("الفواتير") ? "/company-invoice-payment" : message.Content.StartsWith("Monthly") || message.Content.StartsWith("ملخص الصيانة") ? "/company-reports" : message.Content.StartsWith("Active service") || message.Content.StartsWith("طلبات الخدمة") ? "/company-requests" : "/company-equipment") : subscription ? (role == "Admin" ? "/admin-subscriptions" : role == "ServiceCenter" ? "/service-center-subscription" : "/technician-subscription") : earnings && role == "Technician" ? "/technician-earnings" : users && role == "Admin" ? "/admin-users" : verification && role == "Admin" ? "/admin-business-verification" : staff && role == "ServiceCenter" ? "/service-center-staff" : review && role == "Technician" ? "/technician-history" : role == "Admin" ? "/admin-reports" : role == "ServiceCenter" ? "/service-center-requests" : "/technician-requests";
+                                    <div class="provider-work-result" dir="auto">
+                                        <h3>@heading</h3>
+                                        <div class="work-metrics">
+                                        @foreach (var line in lines.Skip(1))
+                                        {
+                                            var split = line.IndexOf(':');
+                                            var metric = split > 0 && decimal.TryParse(line.Substring(split + 1).Trim(), out _);
+                                            if (metric) { <div class="work-metric"><span>@line.Substring(0, split)</span><b>@line.Substring(split + 1).Trim()</b></div> }
+                                            else { <p class="work-detail">@line</p> }
+                                        }
+                                        </div>
+                                        <a class="work-result-link" target="_top" href="@url">@(subscription ? (ar ? "عرض الاشتراك" : "View subscription") : (ar ? "عرض التفاصيل" : "View details")) <i class="bi bi-arrow-right"></i></a>
+                                    </div>
+                                }
+                                else { <p dir="auto" style="white-space:pre-wrap">@message.Content</p> }</div>
                         </div>
                     }
                 }
@@ -190,36 +219,39 @@
             {
                 <p class="chat-error" role="alert">@error</p>
             }
-            <p class="typing-dots" id="chatWaiting" role="status">HOMEmind AI is thinking...</p>
-            <div class="technician-ai-suggestions" aria-label="Technician shortcuts">
-                <button type="button" data-prompt="Help me diagnose this customer issue safely. Ask me the key questions one at a time and do not suggest hazardous steps.">Safe diagnosis</button>
-                <button type="button" data-prompt="Summarize the customer's request into a clear job brief with symptoms, device details, and questions I still need to ask.">Summarize customer request</button>
-                <button type="button" data-prompt="Help me write professional service notes for this job. Include fault found, checks performed, parts replaced, and final test result.">Write service notes</button>
-                <button type="button" data-prompt="Help me explain this repair estimate or final invoice clearly to the customer, including what was done and what is still uncertain.">Explain estimate/invoice</button>
-            </div>
-            <form id="chatForm" class="chat-composer" method="post" enctype="multipart/form-data" action="@Url.Content("~/provider-ai-assistant/ask")">
+            <p class="typing-dots" id="chatWaiting" role="status">@(ar ? "جارٍ إعداد الإجابة..." : "HOMEmind AI is thinking...")</p>
+            @if (work) {
+            <details class="work-shortcuts"><summary>@(ar ? "اختصارات العمل" : "Quick actions")</summary><div class="technician-ai-suggestions" aria-label="Work shortcuts">
+                @foreach (var shortcut in (role == "Company" ? new[] { ("Equipment overview", "ملخص الأجهزة"), ("Warranty overview", "ملخص الكفالات"), ("Maintenance due", "الصيانة المستحقة"), ("Active requests", "طلبات الخدمة النشطة"), ("Pending estimates", "عروض الأسعار المعلقة"), ("Unpaid invoices", "الفواتير غير المدفوعة"), ("Monthly report", "تقرير شهري"), ("Locations", "المواقع"), ("Subscription", "الاشتراك") } : role == "Admin" ? new[] { ("Platform users", "مستخدمو المنصة"), ("Pending verifications", "طلبات التحقق"), ("Platform requests", "طلبات المنصة"), ("Subscriptions", "الاشتراكات"), ("Monthly report", "تقرير شهري") } : role == "ServiceCenter" ? new[] { ("Warranty requests", "طلبات الكفالة"), ("My technicians", "فنيو المركز"), ("My reviews", "تقييماتي"), ("Monthly report", "تقرير شهري"), ("Subscription", "الاشتراك") } : new[] { ("My requests", "طلبات الخدمة"), ("My earnings", "أرباحي"), ("My reviews", "تقييماتي"), ("Today’s appointments", "مواعيد اليوم"), ("Pending requests", "الطلبات الجديدة"), ("Waiting for approval", "بانتظار الموافقة"), ("Monthly report", "تقرير شهري"), ("Subscription", "الاشتراك") }))
+                {
+                    <button type="button" data-prompt="@(ar ? shortcut.Item2 : shortcut.Item1)">@(ar ? shortcut.Item2 : shortcut.Item1)</button>
+                }
+            </div></details>
+            <a class="provider-ai-link" href="@Url.Content(role == "Company" ? "~/company-ai-assistant" : "~/provider-ai-assistant")" target="_top">@(ar ? "فتح مساعد الذكاء الاصطناعي" : "Open AI assistant")</a>
+            }
+            <form id="chatForm" class="chat-composer" method="post" enctype="multipart/form-data" action="@Url.Content(work ? "~/provider-ai-assistant/ask?mode=work" : "~/provider-ai-assistant/ask")">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="id" value="@Model?.AIConversationId" />
-                <select id="aiFeature" name="featureName" aria-label="AI feature" style="max-width:180px"><option value="GeneralQuestions">General questions</option><option value="MaintenanceAdvice">Maintenance advice</option><option value="BasicDiagnosis" selected>Basic diagnosis</option><option value="AdvancedDiagnosis">Advanced diagnosis (Premium)</option><option value="DeviceSpecificDiagnosis">Model-specific diagnosis (Premium)</option><option value="ImageAnalysis">Image analysis (Premium)</option></select><div id="aiImagePanel" hidden><label for="aiImage">Fault photo (max 4 MB)</label><input id="aiImage" name="image" type="file" accept="image/jpeg,image/png" disabled /></div><textarea id="chatInput" name="question" rows="2" maxlength="1200" placeholder="Write your message..." aria-label="Your message" dir="auto" required></textarea>
+                @if (work) { <input type="hidden" id="aiFeature" name="featureName" value="GeneralQuestions" /> } else { <select id="aiFeature" name="featureName" aria-label="AI feature" style="max-width:180px"><option value="GeneralQuestions">General questions</option><option value="MaintenanceAdvice">Maintenance advice</option><option value="BasicDiagnosis" selected>Basic diagnosis</option><option value="AdvancedDiagnosis">Advanced diagnosis (Premium)</option><option value="DeviceSpecificDiagnosis">Model-specific diagnosis (Premium)</option><option value="ImageAnalysis">Image analysis (Premium)</option></select><div id="aiImagePanel" hidden><label for="aiImage">Fault photo (max 4 MB)</label><input id="aiImage" name="image" type="file" accept="image/jpeg,image/png" disabled /></div> }<textarea id="chatInput" name="question" rows="2" maxlength="1200" placeholder="@(ar ? "اكتب رسالتك..." : "Write your message...")" aria-label="Your message" dir="auto" required></textarea>
                 <button type="submit" aria-label="Send message"><i class="bi bi-send-fill"></i></button>
             </form>
-            <p class="chat-hint"><i class="bi bi-shield-check"></i> AI suggests safe checks. A technician confirms the actual fault.</p>
+            @if (!work) { <p class="chat-hint"><i class="bi bi-shield-check"></i> AI suggests safe checks. A technician confirms the actual fault.</p> }
         </section>
     </main>
     <script>
             const feature = document.getElementById('aiFeature'), photo = document.getElementById('aiImage'), panel = document.getElementById('aiImagePanel');
-            feature.addEventListener('change',()=>{panel.hidden=feature.value!=='ImageAnalysis';photo.disabled=panel.hidden;photo.required=!panel.hidden;if(panel.hidden)photo.value='';});
+            if (photo && panel) feature.addEventListener('change',()=>{panel.hidden=feature.value!=='ImageAnalysis';photo.disabled=panel.hidden;photo.required=!panel.hidden;if(panel.hidden)photo.value='';});
             const messages = document.getElementById('chatMessages');
             messages.scrollTop = messages.scrollHeight;
             const chatForm = document.getElementById('chatForm'), chatInput = document.getElementById('chatInput'), submitButton = chatForm.querySelector('button[type="submit"]');
-            document.querySelectorAll('.technician-ai-suggestions button').forEach(button => button.addEventListener('click', () => { chatInput.value = button.dataset.prompt; chatInput.focus(); }));
+            document.querySelectorAll('.technician-ai-suggestions button').forEach(button => button.addEventListener('click', () => { feature.value = "GeneralQuestions"; feature.dispatchEvent(new Event("change")); chatInput.value = button.dataset.prompt; chatInput.focus(); button.closest("details")?.removeAttribute("open"); chatForm.requestSubmit(); }));
             const voiceButton = document.createElement('button'); voiceButton.type = 'button'; voiceButton.className = 'ai-voice-button'; voiceButton.setAttribute('aria-label', 'Speak your message'); voiceButton.title = 'Speak your message'; voiceButton.innerHTML = '<i class="bi bi-mic-fill"></i>'; submitButton.before(voiceButton);
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (SpeechRecognition) {
                 const recognition = new SpeechRecognition(); recognition.lang = document.documentElement.lang || 'en-US'; recognition.interimResults = false; recognition.continuous = false;
                 recognition.onstart = () => voiceButton.classList.add('is-listening');
                 recognition.onend = () => voiceButton.classList.remove('is-listening');
-                recognition.onresult = e => { chatInput.value = e.results[0][0].transcript; chatInput.focus(); };
+                recognition.onresult = e => { sessionStorage.setItem('hm-provider-speak', '1'); chatInput.value = e.results[0][0].transcript; chatInput.focus(); };
                 voiceButton.addEventListener('click', () => { try { recognition.start(); } catch {} });
             } else { voiceButton.disabled = true; voiceButton.title = 'Voice input is not supported in this browser'; }
             if (sessionStorage.getItem('hm-provider-speak') === '1') {
@@ -228,10 +260,10 @@
             }
             chatForm.addEventListener('submit', function () {
                 document.getElementById('chatWaiting').style.display = 'block';
-                sessionStorage.setItem('hm-provider-speak', '1'); this.querySelectorAll('button').forEach(button => button.disabled = true);
+                this.querySelectorAll('button').forEach(button => button.disabled = true);
             });
     </script>
-<script src="~/js/ai-subscription-status.js" asp-append-version="true"></script>
+@if (!work) { <script src="~/js/ai-subscription-status.js" asp-append-version="true"></script> }
 <script src="~/js/hm-language.js" asp-append-version="true"></script>
 </body>
 </html>

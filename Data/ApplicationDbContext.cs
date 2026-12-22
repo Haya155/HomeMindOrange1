@@ -10,6 +10,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options) { }
 
+    public DbSet<BusinessVerificationDocument> BusinessVerificationDocuments => Set<BusinessVerificationDocument>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Manufacturer> Manufacturers => Set<Manufacturer>();
     public DbSet<Device> Devices => Set<Device>();
@@ -73,6 +74,16 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
         builder.Entity<ServiceCenterBrand>()
             .HasKey(x => new { x.ServiceCenterId, x.ManufacturerId });
+
+        builder.Entity<BusinessVerificationDocument>(d =>
+        {
+            d.HasOne(x => x.Company).WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.NoAction);
+            d.HasOne(x => x.ServiceCenter).WithMany().HasForeignKey(x => x.ServiceCenterId).OnDelete(DeleteBehavior.NoAction);
+            d.HasOne(x => x.Manufacturer).WithMany().HasForeignKey(x => x.ManufacturerId).OnDelete(DeleteBehavior.NoAction);
+            d.HasOne(x => x.AuthorizedBrand).WithMany().HasForeignKey(x => new { x.ServiceCenterId, x.ManufacturerId }).OnDelete(DeleteBehavior.NoAction);
+            d.ToTable(t => t.HasCheckConstraint("CK_BusinessDocument_Owner", "([CompanyId] IS NOT NULL AND [ServiceCenterId] IS NULL) OR ([CompanyId] IS NULL AND [ServiceCenterId] IS NOT NULL)"));
+            d.ToTable(t => t.HasCheckConstraint("CK_BusinessDocument_Brand", "([Kind] = 'BrandAuthorization' AND [ServiceCenterId] IS NOT NULL AND [ManufacturerId] IS NOT NULL) OR ([Kind] <> 'BrandAuthorization' AND [ManufacturerId] IS NULL)"));
+        });
 
         // ================= ONE-TO-ONE RELATIONSHIPS =================
 
