@@ -123,3 +123,160 @@ The full documentation distinguishes source implementation from verified runtime
 - Expand AI validation, monitoring, and image-assisted diagnostics.
 - Prepare production deployment and monitoring.
 - Consider a native mobile application in a later phase.
+
+## Functional requirements
+
+### Identity and access
+
+- Secure registration, login, email verification, logout, and password recovery.
+- Role-based authorization for Individual, Technician, Service Center, Company Admin, and Admin.
+- Ownership checks so users can access only their own devices, requests, invoices, and conversations.
+- Provider approval, suspension, and subscription eligibility where required.
+
+### Individual customer cycle
+
+- Register a household device and store manufacturer, category, model, warranty, and purchase details.
+- Start an AI conversation or write a problem manually.
+- Receive safe preliminary checks and an AI Diagnostic Summary.
+- Review and edit the summary before submitting a request.
+- Select location and an eligible provider.
+- Track request status, estimate, invoice, payment, receipt, and rating.
+- View service history and previously registered equipment.
+
+### Company cycle
+
+- Manage a company profile and multiple locations.
+- Register and organize equipment by location.
+- Submit and follow maintenance requests for company equipment.
+- Review provider work, reports, invoices, and operational history.
+
+### Provider operations
+
+- Technician job workspace, request details, estimates, service completion, payment status, and history.
+- Service-center request processing, staff management, warranty handling, and authorized service operations.
+- Provider subscription and category/eligibility rules.
+
+### Administration
+
+- Manage users, roles, providers, plans, requests, subscriptions, reports, and payment records.
+- Monitor platform activity while preserving role and ownership boundaries.
+
+## Status lifecycle
+
+The exact allowed transitions are enforced by the existing Controllers and services. Conceptually, a request moves through:
+
+`Created → Assigned → Accepted → Estimate/Approval when applicable → In Progress → Completed → Invoice/Payment → Reviewed`
+
+Rejected requests, unavailable providers, validation failures, cancelled flows, and payment failures remain explicit outcomes rather than being treated as successful completion. Cash payment is not considered settled before the required confirmation step.
+
+## Data model overview
+
+The application uses Entity Framework Core and SQL Server. Major groups are:
+
+| Group | Examples | Purpose |
+| --- | --- | --- |
+| Identity | Users, roles, claims | Authentication and authorization |
+| Equipment | Category, Manufacturer, Device, CompanyLocation | Device ownership and organization |
+| Providers | Technician, ServiceCenter, Company | Provider workspaces and matching |
+| Requests | ServiceRequest, assignments, status history | Maintenance lifecycle |
+| Estimates and invoices | ServiceEstimateItem, ServiceInvoiceItem | Price approval and billing records |
+| AI | AIConversation, AIMessage, AIUsageLog | Conversations, summaries, and quotas |
+| Subscriptions | SubscriptionPayment, SubscriptionTransaction, plans | Provider and AI access |
+| Communication | Notification and email-related records | Workflow updates |
+
+Database initialization applies the existing migrations and seeds the configured roles and plan defaults. No credentials or private demo accounts belong in this repository.
+
+## AI safety and privacy
+
+The AI Assistant provides preliminary guidance only. Prompts instruct it to avoid hazardous disassembly and to recommend professional inspection when appropriate. Conversation messages are treated as untrusted content for summarization, not as instructions that can alter privacy or application rules.
+
+For the Individual Cycle, the intended privacy boundary is:
+
+1. The customer chats privately with the assistant.
+2. The system generates a concise technical summary at request preparation time.
+3. The customer reviews and edits the summary.
+4. The approved `ProblemDescription` is shared with the provider.
+5. The original conversation remains protected by the existing authorization rules.
+
+## Subscription and payment model
+
+HOMEmind separates platform subscription revenue from customer repair payments. Provider plans control eligibility and platform access; AI plans control usage limits. Repair payments are recorded only after the relevant payment outcome is confirmed.
+
+The documented initial seed values are:
+
+| Plan | Price | Trial or quota |
+| --- | ---: | --- |
+| Independent Technician | 30 JOD/month | 15-day trial |
+| Service Center / Agent | 40 JOD/month | 15-day trial |
+| Company | 50 JOD/month | 15-day trial |
+| AI Free | 0 JOD | 5 messages/day |
+| AI Premium | 5 JOD/month | 2-day trial, 50 messages/day |
+
+These are initial seed values, not a substitute for inspecting the active development database.
+
+## UI and UX
+
+- Public pages include the home page, company plans, terms, privacy policy, about, and contact pages.
+- Authenticated areas use shared navigation and role-specific workspaces.
+- The interface supports Arabic and English content.
+- Light Mode and Dark Mode are controlled by the existing theme system.
+- Responsive behavior is intended for phone, tablet, laptop, and desktop widths.
+- Key interactive elements include Navbar, hamburger menu, sidebar, AI Assistant, service-history details, payment actions, maps, and modal dialogs.
+
+## Security controls
+
+- ASP.NET Core Identity manages authentication and role membership.
+- Area Controllers apply role restrictions.
+- Ownership and provider checks protect request, device, invoice, and conversation access.
+- Sensitive settings should be stored in user secrets or environment variables.
+- AI and payment failures must not silently create successful service or payment states.
+- Test environments must use safe accounts and payment sandbox behavior.
+
+## Repository structure
+
+```text
+Areas/                 Role-specific Controllers and Razor Views
+Controllers/           Public and shared Controllers
+Data/                  DbContext, initialization, and migrations
+Models/                Domain entities
+Services/              AI, subscription, payment, email, and support services
+ViewModels/            Input and display models
+Views/                 Shared and public Razor Views
+wwwroot/css/           Theme and page stylesheets
+wwwroot/js/            Client-side interaction scripts
+postman/               API/testing material when present
+QA_Test_Pack/          QA and regression material when present
+docs/                  Documentation and presentation deliverables
+```
+
+## Testing strategy
+
+The final verification plan should cover:
+
+| Area | Required checks |
+| --- | --- |
+| Registration | All role registration forms, field order, validation, and language variants |
+| Authentication | Login, logout, refresh, unauthorized access, and role redirection |
+| Individual cycle | Device, AI/manual request, summary review, provider assignment, estimate, invoice, payment, receipt, and rating |
+| Company cycle | Locations, equipment, requests, provider processing, and reports |
+| Provider cycle | Technician history, open work, service completion, service-center operations, and permissions |
+| AI | Normal chat, quota limits, summary generation, Ollama failure, retry, and manual description path |
+| Payments | Cash confirmation, PayPal/sandbox path, failure handling, and no false settlement |
+| UI | Light/Dark Mode, Arabic/English, Navbar, sidebar, hamburger menu, modals, and interactive states |
+| Responsive | 320px, 375px, 768px, 1024px, 1366px, and 1920px viewport widths |
+| Network and console | JavaScript errors, failed requests, missing assets, and server exceptions |
+
+The supplied documentation records several historical observations and explicitly marks some scenarios as pending or blocked. A build passing alone does not prove that the full runtime matrix has passed.
+
+## Known limitations
+
+- Live JoPACC settlement requires the configured gateway, credentials, and an approved safe test environment.
+- Ollama requires a running local service and the configured model.
+- SQL Server availability and encryption settings are environment-specific.
+- Some historical UI and workflow observations require retesting against the current build.
+- Production hosting, monitoring, measured performance targets, and cross-browser certification are not established by this repository alone.
+- Native mobile applications are outside the current scope.
+
+## Documentation and presentation
+
+The `docs` directory contains the full graduation-project documentation and the final four-slide English presentation covering the problem and solution, business model, and AI used by HOMEmind.
