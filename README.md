@@ -268,15 +268,74 @@ The final verification plan should cover:
 
 The supplied documentation records several historical observations and explicitly marks some scenarios as pending or blocked. A build passing alone does not prove that the full runtime matrix has passed.
 
-## Known limitations
+## Database relationships
 
-- Live JoPACC settlement requires the configured gateway, credentials, and an approved safe test environment.
-- Ollama requires a running local service and the configured model.
-- SQL Server availability and encryption settings are environment-specific.
-- Some historical UI and workflow observations require retesting against the current build.
-- Production hosting, monitoring, measured performance targets, and cross-browser certification are not established by this repository alone.
-- Native mobile applications are outside the current scope.
+The main relational flow connects identity, equipment, maintenance requests, providers, billing, subscriptions, and AI usage:
 
-## Documentation and presentation
+```text
+ApplicationUser
+├── owns many Device records
+├── creates many ServiceRequest records
+├── has many AIConversation records
+├── has many SubscriptionPayment records
+└── submits service ratings and reviews
 
-The `docs` directory contains the full graduation-project documentation and the final four-slide English presentation covering the problem and solution, business model, and AI used by HOMEmind.
+Device
+├── belongs to a Category and Manufacturer
+├── belongs to an Individual owner or CompanyLocation
+├── has warranty and maintenance information
+└── is referenced by ServiceRequest
+
+Company
+├── has many CompanyLocation records
+├── manages equipment at each location
+└── creates and follows maintenance requests
+
+ServiceRequest
+├── belongs to a customer and a Device
+├── may be assigned to a Technician or ServiceCenter
+├── has status and service-progress history
+├── may have ServiceEstimate and ServiceEstimateItem records
+├── may have ServiceInvoice and ServiceInvoiceItem records
+├── may have payment and receipt records
+└── may receive a rating after completion
+
+Technician / ServiceCenter
+├── has provider profile and category/brand relationships
+├── has subscription and eligibility records
+├── receives assigned ServiceRequest records
+└── submits estimates and completion updates
+
+AIConversation
+├── belongs to an authenticated customer
+├── has many AIMessage records
+├── records the generated technical Summary
+└── contributes to AIUsageLog and plan-limit checks
+
+SubscriptionPlan
+├── is used by provider and AI subscriptions
+├── has SubscriptionPayment records
+└── is tracked through SubscriptionTransaction records
+```
+
+### Core relationship summary
+
+| Parent entity | Child entity | Relationship | Purpose |
+| --- | --- | --- | --- |
+| ApplicationUser | Device | One-to-many | Stores a user's registered equipment |
+| Company | CompanyLocation | One-to-many | Organizes equipment by company site |
+| CompanyLocation | Device | One-to-many | Links company equipment to a location |
+| Device | ServiceRequest | One-to-many | Keeps service requests connected to the affected device |
+| ApplicationUser | ServiceRequest | One-to-many | Identifies the customer who opened the request |
+| Technician / ServiceCenter | ServiceRequest | One-to-many | Identifies the assigned provider |
+| ServiceRequest | ServiceEstimateItem | One-to-many | Stores estimate line items |
+| ServiceRequest | ServiceInvoiceItem | One-to-many | Stores invoice line items |
+| ServiceRequest | Payment / Receipt | One-to-one or one-to-many by payment flow | Tracks confirmed payment outcomes |
+| ServiceRequest | Review / Rating | One-to-one after completion | Stores customer feedback |
+| ApplicationUser | AIConversation | One-to-many | Keeps AI conversations owned by the customer |
+| AIConversation | AIMessage | One-to-many | Stores conversation messages privately |
+| AIConversation | AIUsageLog | One-to-many | Enforces AI plan quotas and usage tracking |
+| SubscriptionPlan | SubscriptionPayment | One-to-many | Records plan payment attempts and outcomes |
+| SubscriptionPayment | SubscriptionTransaction | One-to-many | Keeps payment transaction history |
+
+The service request is the central workflow entity: it links the customer, device, provider, estimate, invoice, payment outcome, completion state, and final review. AI conversation data remains separate from the provider workflow; only the customer-approved problem summary is used as the service request description.
