@@ -2,181 +2,123 @@
 
 ### AI-Powered Home Maintenance and Equipment Management Platform
 
-HOMEmind is a full-stack web platform that connects individuals, independent technicians, authorized service centers, companies, and administrators in one digital maintenance ecosystem. It combines equipment management, warranty records, AI-assisted troubleshooting, service requests, estimates, invoices, payments, maintenance history, and ratings.
+## Project resources
 
-## 1. Problem
+- [Final presentation](docs/HOMEmind_Committee_Clear_Final.pptx)
+- [Project documentation](docs/HOMEmind_Documentation.docx)
+- [Figma mockup and wireframe](https://www.figma.com/design/Y5JTY3OI3hNdjhnKm58JSs/Mockup-Wirefame?node-id=0-1)
 
-Individuals and companies often lose warranty information, equipment details, maintenance history, and provider contacts. They also lack clear visibility into request progress, service costs, and communication with technicians. Companies face the additional challenge of managing equipment across multiple locations.
+## Overview
 
-## 2. Solution
+HOMEmind is a full-stack web platform connecting homeowners, technicians, authorized service centers, companies, and administrators in one digital maintenance workflow. It combines equipment records, warranties, AI troubleshooting, maintenance requests, estimates, invoices, payments, service history, and ratings.
 
-HOMEmind provides a centralized equipment memory and maintenance workflow. Users can register equipment, manage warranties, consult an AI Assistant, create and track requests, connect with suitable providers, review estimates and invoices, track payment outcomes, and evaluate completed work. The platform supports professional decisions and does not replace qualified technicians.
+## The problem
 
-## 3. Objectives
+Equipment information, warranty documents, maintenance history, and technician contacts are often scattered. Customers and companies also lack clear visibility into service progress, costs, and provider communication.
 
-- Simplify equipment and maintenance management.
-- Improve communication between customers and providers.
-- Provide safe, accessible AI-assisted guidance.
-- Create a centralized digital equipment memory.
-- Improve transparency across maintenance workflows.
-- Support preventive maintenance and informed decisions.
-- Help companies manage equipment across locations.
-- Provide dedicated workspaces for providers.
-- Support a scalable subscription business model.
+## The solution
 
-## 4. Users and role cycles
+- Register equipment and manage warranty information.
+- Understand problems through safe AI assistance.
+- Create and track maintenance requests.
+- Connect customers with suitable providers.
+- Review estimates, invoices, and payment outcomes.
+- Keep organized equipment and service history.
+- Manage company equipment across multiple locations.
 
-| Role | Responsibilities |
+## Users and roles
+
+| Role | Main responsibility |
 | --- | --- |
-| Individual | Household equipment, warranties, AI consultation, requests, invoices, payments, history, and reviews |
-| Technician | Profile, specialization, subscriptions, requests, estimates, service completion, payment status, and history |
-| Service Center | Authorized operations, staff, brands/categories, warranty requests, estimates, invoices, and reports |
-| Company Admin | Company profile, locations, equipment, maintenance requests, records, and reports |
-| Admin | Users, roles, providers, eligibility, plans, requests, payments, and platform reports |
+| Individual | Manage household equipment and maintenance services |
+| Technician | Receive requests, submit estimates, complete services, and manage history |
+| Service Center | Manage authorized repairs, staff, warranty requests, and operations |
+| Company Admin | Manage locations, equipment, and maintenance requests |
+| Admin | Manage users, providers, plans, requests, payments, and reports |
 
-## 5. Individual Cycle
+## Main workflows
 
-Register and verify → Add equipment → Describe the problem manually or consult AI → Review and edit the diagnostic summary → Select an eligible provider → Submit the request → Follow progress → Review estimate → Receive service → Review invoice and payment → Rate the service → View history.
+### Individual Cycle
 
-## 6. Technician Cycle
+Register → Add equipment → Describe the problem or use AI → Review the diagnostic summary → Select a provider → Submit request → Follow service → Review invoice and payment → Rate the service.
 
-Registration → Profile configuration → Provider eligibility → Receive request → Review problem → Accept or reject → Inspection and estimate → Maintenance → Completion → Payment tracking → Service history.
+### Provider Cycles
 
-## 7. Service Center Cycle
+Technicians and service centers receive requests, review equipment and problem information, accept or reject work, submit estimates, complete services, and update payment and history records.
 
-Registration → Service-center configuration → Receive request → Review equipment and warranty → Process maintenance → Estimate and approval → Completion → Invoice and payment tracking.
+### Company Cycle
 
-## 8. Company Cycle
+Companies manage locations and equipment, submit maintenance requests, follow provider work, and keep centralized records and reports.
 
-Company registration → Location management → Equipment registration → Maintenance request → Provider processing → Service tracking → Completion → Records and reports.
+## AI Assistant
 
-## 9. Admin Cycle
+HOMEmind uses Ollama with the local `gemma3:4b` model. It supports Arabic and English conversations, progressive troubleshooting questions, safe checks, image-assisted consultation, possible causes, maintenance guidance, and technical diagnostic summaries.
 
-The Admin workspace manages users, roles, technicians, service centers, companies, provider approval, subscription plans, maintenance requests, payment records, and platform reporting.
+The customer reviews and edits the summary before sending the request. The provider receives the approved technical description, not the private conversation transcript. AI guidance is preliminary and does not replace professional inspection.
 
-## 10. AI Maintenance Assistant
-
-The platform uses Ollama with the local `gemma3:4b` model through HTTP-based AI communication. The Assistant supports Arabic and English conversations, progressive questions, safe preliminary checks, image-assisted consultation, maintenance advice, and technical diagnostic summaries.
-
-### AI workflow
-
-1. Select equipment and describe the problem or provide an image.
-2. The Assistant analyzes the available information and asks for relevant details.
-3. It presents possible causes and safe checks without hazardous repair instructions.
-4. It recommends professional inspection when appropriate.
-5. It prepares a summary containing equipment, symptoms, conditions, image observations when available, confirmed checks, possible causes, and technician verification points.
-6. The customer reviews and edits the summary before submitting the request.
-
-The provider receives the approved technical description, not the customer's complete private conversation. AI guidance is preliminary and is not a guaranteed diagnosis.
-
-## 11. Digital Equipment Memory
-
-Each registered device can store its name, category, manufacturer, model, purchase details, warranty information, maintenance requests, service history, and related provider information.
-
-## 12. Maintenance Request Lifecycle
-
-`Request Creation → Provider Assignment → Acceptance → Inspection → Estimate and Approval when applicable → Maintenance in Progress → Completion → Invoice and Payment → Customer Review`
-
-Rejections, cancellations, unavailable providers, and unsuccessful payments are separate outcomes. A payment is successful only after the required confirmation process.
-
-## 13. Subscription and payment model
-
-HOMEmind separates platform subscription payments from maintenance service payments.
-
-| Plan | Monthly price | Trial or limit |
-| --- | ---: | --- |
-| Independent Technician | 30 JOD | 15-day trial |
-| Service Center / Agent | 40 JOD | 15-day trial |
-| Company | 50 JOD | 15-day trial |
-| AI Free | Free | 5 messages/day |
-| AI Premium | 5 JOD | 2-day trial, 50 messages/day |
-
-These are documented initial plan values and may change according to the active database configuration.
-
-## 14. Business Model Canvas
+## Business Model Canvas
 
 | Component | HOMEmind model |
 | --- | --- |
-| Customer segments | Individuals, homeowners, technicians, service centers, authorized agents, and companies |
-| Value propositions | AI assistance, equipment memory, warranty management, organized services, and centralized visibility |
-| Channels | Web platform, provider onboarding, digital marketing, and business partnerships |
-| Customer relationships | Self-service dashboards, AI support, notifications, service tracking, and reviews |
+| Customer segments | Individuals, technicians, service centers, agents, and companies |
+| Value proposition | Equipment memory, warranty management, AI guidance, organized services, and maintenance visibility |
+| Channels | Web platform, provider onboarding, marketing, and business partnerships |
+| Customer relationships | Dashboards, AI assistance, notifications, tracking, and reviews |
 | Revenue streams | Provider subscriptions, company subscriptions, and premium AI subscriptions |
-| Key resources | Web application, SQL database, AI infrastructure, equipment records, and provider network |
-| Key activities | Development, AI assistance, equipment management, service coordination, subscriptions, and support |
-| Key partners | Technicians, service centers, agents, equipment companies, and business partners |
-| Cost structure | Hosting, database, AI compute, integrations, development, maintenance, and support |
+| Key activities | Equipment management, AI assistance, provider coordination, subscriptions, and support |
+| Key partners | Technicians, service centers, equipment companies, and technology providers |
+| Cost structure | Hosting, database, AI infrastructure, integrations, development, and support |
 
-## 15. Technology stack
+### Initial plans
 
-- **Backend:** C#, ASP.NET Core MVC, .NET 10, Entity Framework Core, LINQ, ASP.NET Core Identity.
-- **Frontend:** HTML5, CSS3, JavaScript, Razor Views, Bootstrap, and Bootstrap Icons.
-- **Database:** Microsoft SQL Server, relational design, and Code First migrations.
-- **AI:** Ollama, Gemma 3, local model integration, prompt engineering, conversational AI, and image-assisted troubleshooting.
-- **Integrations:** Google Maps, SMTP, MailKit, ClosedXML, QuestPDF, and payment gateway integration.
+Independent Technician: 30 JOD/month; Service Center/Agent: 40 JOD/month; Company: 50 JOD/month; AI Free: 5 messages/day; AI Premium: 5 JOD/month and 50 messages/day.
 
-## 16. System architecture
+## Technology stack
 
-```text
-User Interface → Razor Views → MVC Controllers → Application Services → Entity Framework Core → SQL Server
-```
+- **Backend:** C#, ASP.NET Core MVC, .NET 10, Entity Framework Core.
+- **Frontend:** Razor Views, HTML, CSS, JavaScript, Bootstrap, and Bootstrap Icons.
+- **Database:** Microsoft SQL Server.
+- **Authentication:** ASP.NET Core Identity and role authorization.
+- **AI:** Ollama and Gemma 3.
+- **Integrations:** Google Maps, SMTP/MailKit, ClosedXML, QuestPDF, and payment gateway integration.
 
-Models represent domain data, Views provide the interface, Controllers handle validation/authorization/workflows, Services encapsulate AI/email/notifications/subscriptions/payments, and EF Core provides data access.
-
-## 17. Database design and relationships
-
-| Parent | Child | Relationship | Purpose |
-| --- | --- | --- | --- |
-| ApplicationUser | Device | One-to-many | User-owned equipment |
-| Company | CompanyLocation | One-to-many | Company sites |
-| CompanyLocation | Device | One-to-many | Equipment at each site |
-| Device | ServiceRequest | One-to-many | Requests for a device |
-| ApplicationUser | ServiceRequest | One-to-many | Customer-created requests |
-| Technician / ServiceCenter | ServiceRequest | One-to-many | Assigned provider workflow |
-| ServiceRequest | ServiceEstimateItem | One-to-many | Estimate line items |
-| ServiceRequest | ServiceInvoiceItem | One-to-many | Invoice line items |
-| ServiceRequest | Payment / Receipt | Payment-flow dependent | Confirmed payment outcomes |
-| ServiceRequest | Rating / Review | Completion-dependent | Customer feedback |
-| ApplicationUser | AIConversation | One-to-many | Private customer conversations |
-| AIConversation | AIMessage | One-to-many | Conversation messages |
-| AIConversation | AIUsageLog | One-to-many | AI quota tracking |
-| SubscriptionPlan | SubscriptionPayment | One-to-many | Plan payment attempts |
-| SubscriptionPayment | SubscriptionTransaction | One-to-many | Transaction history |
-
-The central workflow entity is `ServiceRequest`, which connects the customer, device, provider, estimate, invoice, payment outcome, completion state, and review. AI conversations remain separate; only the approved summary is used as the request description.
-
-## 18. Main domain entities
-
-`ApplicationUser`, `Device`, `Category`, `Manufacturer`, `Technician`, `ServiceCenter`, `Company`, `CompanyLocation`, `ServiceRequest`, `ServiceEstimateItem`, `ServiceInvoiceItem`, `AIConversation`, `AIMessage`, `AIUsageLog`, `SubscriptionPayment`, and `SubscriptionTransaction`.
-
-## 19. Functional requirements
-
-Registration and authentication, email verification, password recovery, role authorization, equipment and warranty management, AI and image-assisted consultation, request creation/tracking, provider management, company locations, estimates, invoices, payment tracking, subscriptions, notifications, history, ratings, and reporting.
-
-## 20. Non-functional requirements
-
-Security, privacy, usability, responsive layouts, maintainability, reliability during external-service failures, scalability, data integrity, and Arabic/English localization where implemented.
-
-## 21. UI and UX
-
-HOMEmind uses responsive SaaS-style workspaces, shared navigation, role-specific pages, Light Mode, Dark Mode, Arabic and English content, conversational AI, forms, cards, tables, and modal workflows. Target widths include 320px, 375px, 768px, 1024px, 1366px, and 1920px.
-
-Brand colors include Primary Navy `#123B5D`, Dark Navy `#0B2942`, Primary Teal `#2A9D8F`, Light Teal `#72D1C4`, and White `#FFFFFF`.
-
-## 22. Security and authorization
-
-The platform uses ASP.NET Core Identity, role-based authorization, ownership checks, input validation, provider eligibility checks, and protected AI conversations. Secrets such as connection strings, SMTP passwords, and payment credentials must be stored with user secrets or environment variables and never committed to the repository.
-
-## 23. Project structure
+## System architecture
 
 ```text
-Areas/ Controllers/ Data/ Models/ Services/ ViewModels/ Views/ wwwroot/
-Program.cs  appsettings.json  HomeMindOrange1.csproj  README.md
+Razor Views → MVC Controllers → Application Services → Entity Framework Core → SQL Server
 ```
 
-## 24. Getting started
+Services handle AI, notifications, email, subscriptions, and payments.
 
-Prerequisites: .NET 10 SDK, SQL Server, Visual Studio or a compatible IDE, Ollama, and the configured AI model.
+## Database relationships
+
+| Parent | Child | Purpose |
+| --- | --- | --- |
+| ApplicationUser | Device | User-owned equipment |
+| Company | CompanyLocation | Company sites |
+| CompanyLocation | Device | Equipment at each site |
+| Device | ServiceRequest | Requests related to a device |
+| ApplicationUser | ServiceRequest | Customer-created requests |
+| Technician / ServiceCenter | ServiceRequest | Assigned provider workflow |
+| ServiceRequest | Estimate and Invoice Items | Service pricing and billing |
+| ServiceRequest | Payment and Review | Confirmed payment and feedback |
+| ApplicationUser | AIConversation | Private customer conversations |
+| AIConversation | AIMessage and AIUsageLog | Messages and quota tracking |
+| SubscriptionPlan | SubscriptionPayment | Plan payments and transactions |
+
+`ServiceRequest` is the central workflow entity connecting the customer, equipment, provider, estimate, invoice, payment, completion, and review.
+
+## Security and privacy
+
+- ASP.NET Core Identity and role-based access control.
+- Ownership checks for equipment, requests, invoices, and conversations.
+- Protected customer AI conversations.
+- Only the approved diagnostic summary is shared with the provider.
+- Sensitive settings belong in user secrets or environment variables.
+
+## Getting started
+
+Requirements: .NET 10 SDK, SQL Server, Visual Studio or another compatible IDE, and Ollama with the configured model.
 
 ```bash
 git clone https://github.com/Haya155/HomeMindOrange1.git
@@ -186,29 +128,27 @@ ollama pull gemma3:4b
 dotnet run
 ```
 
-Configure local SQL Server, Ollama, SMTP, Google Maps, and payment settings securely. Open the HTTPS URL shown in the terminal, commonly `https://localhost:7200`. Database initialization and migrations follow the existing application startup configuration.
+Configure local SQL Server, Ollama, SMTP, maps, and payment settings securely. Open the HTTPS URL displayed by the application, commonly `https://localhost:7200`.
 
-## 25. Testing and QA
+## Testing scope
 
-Test registration, login, logout, authorization, all five role cycles, AI conversations, image consultation, summary generation, quota limits, Ollama failure handling, requests, estimates, invoices, Cash and sandbox payment paths, receipts, ratings, navigation, Light/Dark Mode, Arabic/English, responsive widths, console errors, network errors, and ownership boundaries.
+Registration, login, authorization, all five roles, AI conversations, summaries, maintenance requests, estimates, invoices, Cash and sandbox payment flows, receipts, ratings, navigation, Light/Dark Mode, Arabic/English, responsive layouts, and ownership security.
 
-Build success alone does not prove runtime success; full regression testing must be run against the final local environment.
+## Project structure
 
-## 26. Future enhancements
-
-Improve AI accuracy and image analysis, expand preventive maintenance, enhance company analytics and scheduling, improve payment reconciliation, add automated integration/regression tests, expand multilingual support, prepare production monitoring, and consider a native mobile application.
-
-## 27. Project resources
-
-- [GitHub Repository](https://github.com/Haya155/HomeMindOrange1)
-- [Figma Mockup and Wireframe](https://www.figma.com/design/Y5JTY3OI3hNdjhnKm58JSs/Mockup-Wirefame?node-id=0-1)
+```text
+Areas/        Role-specific Controllers and Views
+Controllers/  Shared and public Controllers
+Data/         DbContext and migrations
+Models/       Domain entities
+Services/     AI, payment, subscription, email, and support services
+Views/        Shared and public Razor Views
+wwwroot/      CSS, JavaScript, and static assets
+docs/         Documentation and presentation
+```
 
 ## Developer
 
-**Haya Ahmad** — Full-Stack Web Development, Orange Coding Academy.
-
-### Project vision
-
-To make equipment maintenance smarter, more organized, and more accessible by connecting digital equipment memory, artificial intelligence, and professional maintenance services in one integrated platform.
+**Haya Ahmad** — Full-Stack Web Development, Orange Coding Academy
 
 **HOMEmind — Smarter Maintenance. Better Decisions.**
