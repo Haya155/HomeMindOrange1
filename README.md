@@ -92,19 +92,31 @@ Services handle AI, notifications, email, subscriptions, and payments.
 
 ## Database relationships
 
-| Parent | Child | Purpose |
-| --- | --- | --- |
-| ApplicationUser | Device | User-owned equipment |
-| Company | CompanyLocation | Company sites |
-| CompanyLocation | Device | Equipment at each site |
-| Device | ServiceRequest | Requests related to a device |
-| ApplicationUser | ServiceRequest | Customer-created requests |
-| Technician / ServiceCenter | ServiceRequest | Assigned provider workflow |
-| ServiceRequest | Estimate and Invoice Items | Service pricing and billing |
-| ServiceRequest | Payment and Review | Confirmed payment and feedback |
-| ApplicationUser | AIConversation | Private customer conversations |
-| AIConversation | AIMessage and AIUsageLog | Messages and quota tracking |
-| SubscriptionPlan | SubscriptionPayment | Plan payments and transactions |
+| Table A | Table B | Cardinality | Purpose |
+| --- | --- | --- | --- |
+| ApplicationUser | Device | 1–M | One user can own many devices |
+| Company | CompanyLocation | 1–M | One company can have many locations |
+| CompanyLocation | Device | 1–M | One location can contain many devices |
+| Category | Device | 1–M | One category can classify many devices |
+| Manufacturer | Device | 1–M | One manufacturer can produce many devices |
+| Device | ServiceRequest | 1–M | One device can have many service requests |
+| ApplicationUser | ServiceRequest | 1–M | One customer can create many requests |
+| Technician | ServiceRequest | 1–M | One technician can receive many requests |
+| ServiceCenter | ServiceRequest | 1–M | One service center can receive many requests |
+| ServiceRequest | ServiceEstimateItem | 1–M | One request can contain many estimate items |
+| ServiceRequest | ServiceInvoiceItem | 1–M | One request can contain many invoice items |
+| ServiceRequest | Payment / Receipt | 1–1 or 1–M | Depends on the payment flow and transaction history |
+| ServiceRequest | Rating / Review | 1–1 | A completed request can receive one review |
+| ApplicationUser | AIConversation | 1–M | One user can have many AI conversations |
+| AIConversation | AIMessage | 1–M | One conversation contains many messages |
+| AIConversation | AIUsageLog | 1–M | One conversation can generate usage records |
+| SubscriptionPlan | SubscriptionPayment | 1–M | One plan can have many payment records |
+| SubscriptionPayment | SubscriptionTransaction | 1–M | One payment can have transaction records |
+| Technician | Category | M–M | Technicians can support many categories through the provider-category mapping |
+| ServiceCenter | Manufacturer | M–M | Service centers can support many manufacturers through the brand mapping |
+| Technician | SubscriptionPlan | M–1 | Many technicians can use one provider plan |
+| Company | SubscriptionPlan | M–1 | Many companies can use one company plan |
+| ApplicationUser | Role | M–M | Users and roles are connected through the Identity join table |
 
 `ServiceRequest` is the central workflow entity connecting the customer, equipment, provider, estimate, invoice, payment, completion, and review.
 
