@@ -5,7 +5,7 @@
 ## Project resources
 
 - [Final presentation](docs/HOMEmind_Committee_Clear_Final.pptx)
-- [Updated project documentation](docs/HOMEmind_Documentation.docx)
+- [Updated project documentation](docs/HOMEmind_Documentation_Four_Enhancements.docx)
 - [Figma mockup and wireframe](https://www.figma.com/design/Y5JTY3OI3hNdjhnKm58JSs/Mockup-Wirefame?node-id=0-1)
 
 ## Overview
