@@ -105,7 +105,7 @@ Services handle AI, notifications, email, subscriptions, and payments.
 | ServiceCenter | ServiceRequest | 1–M | One service center can receive many requests |
 | ServiceRequest | ServiceEstimateItem | 1–M | One request can contain many estimate items |
 | ServiceRequest | ServiceInvoiceItem | 1–M | One request can contain many invoice items |
-| ServiceRequest | Payment / Receipt | 1–1 or 1–M | Depends on the payment flow and transaction history |
+| ServiceRequest | Payment / Receipt |1–M | Depends on the payment flow and transaction history |
 | ServiceRequest | Rating / Review | 1–1 | A completed request can receive one review |
 | ApplicationUser | AIConversation | 1–M | One user can have many AI conversations |
 | AIConversation | AIMessage | 1–M | One conversation contains many messages |
