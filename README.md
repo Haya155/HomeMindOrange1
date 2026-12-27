@@ -1,6 +1,6 @@
 # HOMEmind
 
-### AI-Powered Home Maintenance and Equipment Management Platform
+###Home Maintenance and Equipment Management Platform
 
 ## Project resources
 
