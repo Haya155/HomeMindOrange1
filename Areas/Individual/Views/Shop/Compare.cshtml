@@ -1,0 +1,57 @@
+@model List<HomeMindOrange1.Models.ShopProduct>
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    ViewData["Title"] = (ar ? "مقارنة الأجهزة" : "Compare devices") + " | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual shop-page";
+    var features = Model.SelectMany(p => (p.Specifications ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries)
+        .Where(line => line.Contains(':')).Select(line => line.Split(':', 2)[0].Trim()))
+        .Where(key => key.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+}
+@section Head { <partial name="~/Views/Shared/_ShopHead.cshtml" /> }
+<div class="dashboard-layout"><partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
+<main class="main-content hm-shop" dir="@(ar ? "rtl" : "ltr")">
+<a class="shop-back" href="~/shop">@(ar ? "← المتجر" : "← Shop")</a><h1 class="shop-section-title">@(ar ? "قارن الأجهزة" : "Compare devices")</h1>
+<p class="shop-muted">@Model[0].Category?.Name · @(ar ? "المواصفات كما أدخلها الوكلاء" : "Features provided by agents")</p>
+<section class="shop-ai-compare" aria-labelledby="shop-ai-title"
+    data-product-names="@System.Text.Json.JsonSerializer.Serialize(Model.ToDictionary(p => p.ShopProductId, p => p.Name))"
+    data-loading="@(ar ? "جاري تحليل الأجهزة..." : "Analyzing devices…")"
+    data-idle="@(ar ? "قارن بالذكاء الاصطناعي" : "Compare with AI")"
+    data-error="@(ar ? "تعذرت المقارنة. حاول مرة أخرى." : "Comparison unavailable. Please try again.")"
+    data-recommended="@(ar ? "توصية الذكاء الاصطناعي" : "AI recommendation")"
+    data-no-choice="@(ar ? "لا توجد توصية مؤكدة" : "No clear recommendation")">
+    <div class="shop-ai-heading"><span class="shop-ai-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+        <div><h2 id="shop-ai-title">@(ar ? "أي جهاز يناسبك أكثر؟" : "Which device is right for you?")</h2>
+        <p>@(ar ? "احصل على توصية بناءً على السعر والكفالة والمواصفات المتاحة." : "Get a recommendation based on the listed price, warranty and specifications.")</p></div>
+    </div>
+    <form class="shop-ai-form" action="@Url.Action("CompareAi", "Shop", new { area = "Individual" })" method="post">
+        @Html.AntiForgeryToken()
+        @foreach (var product in Model)
+        {
+            <input type="hidden" name="ids" value="@product.ShopProductId" />
+        }
+        <label for="shop-ai-priority">@(ar ? "الأولوية" : "What's most important?")<select id="shop-ai-priority" name="priority">
+            <option value="balanced">@(ar ? "أفضل توازن" : "Best overall value")</option>
+            <option value="price">@(ar ? "أقل سعر" : "Lowest price")</option>
+            <option value="warranty">@(ar ? "أطول كفالة" : "Longest warranty")</option>
+            <option value="features">@(ar ? "المواصفات" : "Features")</option>
+        </select></label>
+        <label for="shop-ai-budget">@(ar ? "الميزانية (اختياري)" : "Budget (optional)")<input id="shop-ai-budget" name="budget" type="number" min="0.01" max="1000000" step="0.01" placeholder="JOD" inputmode="decimal" /></label>
+        <button class="shop-ai-submit" type="submit"><i class="bi bi-stars" aria-hidden="true"></i> <span>@(ar ? "قارن بالذكاء الاصطناعي" : "Compare with AI")</span></button>
+    </form>
+    <p class="shop-ai-note">@(ar ? "يُستخدم طلب واحد من رصيد الذكاء الاصطناعي اليومي. المواصفات الناقصة لا تعني غياب الميزة." : "Uses one daily AI request. Missing specifications do not mean a feature is absent.")</p>
+    <div class="shop-ai-message" role="status" aria-live="polite" hidden></div>
+    <div class="shop-ai-result" hidden>
+        <span class="shop-ai-result-label"></span>
+        <h3 class="shop-ai-winner"></h3>
+        <p class="shop-ai-summary"></p>
+        <div class="shop-ai-evidence"></div>
+    </div>
+</section>
+<div class="shop-compare-scroll"><table class="table shop-compare-table"><thead><tr><th scope="col">@(ar ? "الخاصية" : "Feature")</th>@foreach(var p in Model){<th scope="col" data-product-id="@p.ShopProductId"><a href="@Url.Action("Details", new { id=p.ShopProductId })">@if(p.ImagePath != null){<img src="@p.ImagePath" alt="" />}<span>@p.Name</span></a><small>@p.Manufacturer.Name · @p.ServiceCenter.Name</small></th>}</tr></thead><tbody>
+<tr><th scope="row">@(ar ? "السعر" : "Price")</th>@foreach(var p in Model){<td><strong>@p.CurrentPrice.ToString("0.00") JOD</strong>@if(p.DiscountPercent > 0){<del>@p.Price.ToString("0.00") JOD</del>}</td>}</tr>
+<tr><th scope="row">@(ar ? "الموديل" : "Model")</th>@foreach(var p in Model){<td>@(p.ModelNumber ?? "—")</td>}</tr>
+<tr><th scope="row">@(ar ? "الكفالة" : "Warranty")</th>@foreach(var p in Model){<td>@(p.WarrantyMonths?.ToString() ?? (ar ? "غير مسجلة" : "Not provided")) @(p.WarrantyMonths.HasValue ? (ar ? "شهر" : "months") : "")</td>}</tr>
+@foreach(var key in features){<tr><th scope="row">@key</th>@foreach(var p in Model){var value = (p.Specifications ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries).Where(line => line.Contains(':')).Select(line => line.Split(':',2)).FirstOrDefault(parts => parts[0].Trim().Equals(key, StringComparison.OrdinalIgnoreCase));<td>@(value == null || string.IsNullOrWhiteSpace(value[1]) ? (ar ? "غير مسجلة" : "Not provided") : value[1].Trim())</td>}</tr>}
+</tbody></table></div></main><partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" /></div>
+
+@section Scripts { <script src="~/js/shop-ai-compare.js" asp-append-version="true" defer></script> }

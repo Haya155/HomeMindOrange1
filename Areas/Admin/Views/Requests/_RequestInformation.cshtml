@@ -1,0 +1,31 @@
+@model HomeMindOrange1.Models.ServiceRequest
+        <div class="request-info"><div><h3>Customer &amp; device</h3><p>Customer: @(Model.Device.Company?.Name ?? Model.User.FullName)</p><p>Account: @Model.User.FullName</p><p>Device: @Model.Device.Name</p><p>Category: @Model.Device.Category.Name</p><p>Warranty: @Model.WarrantyStatus</p></div><div><h3>Service provider</h3><p>Center: @(Model.ServiceCenter?.Name ?? "—")</p><p>Technician: @(Model.Technician?.User?.FullName ?? Model.Technician?.StaffName ?? "—")</p><p>Service type: @Model.ServiceType</p><p>Location: @(Model.ServiceLocation ?? "—")</p></div></div>
+        <section><h3>Problem</h3><strong>@Model.ProblemTitle</strong><p class="request-description">@Model.ProblemDescription</p></section>
+        @if (Model.ProblemReport != null)
+        {
+            <section><h3>Service problem report</h3><p>@Model.ProblemReport.ProblemType · @Model.ProblemReport.Status</p><p>@Model.ProblemReport.Details</p>
+                @if (Model.ProblemReport.PhotoPath != null) { <a href="@Model.ProblemReport.PhotoPath" target="_blank" rel="noopener">View attached photo</a> }
+                @if (Model.ProblemReport.Status == "Pending")
+                {
+                    <form method="post" action="/admin-requests/resolve-report">@Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.ServiceRequestId" />
+                        <label>Resolution / نتيجة المراجعة<textarea class="form-control" name="resolution" required maxlength="2000"></textarea></label>
+                        <button class="btn-outline-custom" name="decision" value="Resolve" type="submit">Close report after review / إغلاق البلاغ</button>
+                        @if (Model.Invoice == null && Model.Payment == null && Model.RequestStatus is "Pending" or "Assigned" or "WaitingApproval" or "InProgress")
+                        {
+                            <label><input type="checkbox" name="noOutstandingCharges" value="true" /> I verified there is no outstanding work or amount due / تحققت من عدم وجود أعمال أو مبالغ مستحقة</label>
+                            <button class="btn-outline-custom" name="decision" value="Cancel" type="submit">Cancel request after review / إلغاء الطلب بعد المراجعة</button>
+                        }
+                    </form>
+                }
+                else { <p>@Model.ProblemReport.ResolutionNotes · @Model.ProblemReport.ResolvedAt</p> }
+            </section>
+        }
+        <section><h3>Invoice &amp; payment</h3><p>Invoice: @(Model.Invoice == null ? "Not issued" : Model.Invoice.TotalAmount.ToString("0.00") + " JOD")</p><p>Payment: @(Model.Payment?.PaymentStatus ?? "Not recorded")</p><p>Method: @(Model.Payment?.PaymentMethod ?? "—")</p></section>
+        <section><h3>Status history (UTC)</h3>
+        @foreach (var entry in Model.StatusHistory.OrderByDescending(h => h.ChangedAt))
+        {
+            <div class="request-history"><strong>@entry.Status</strong><small>@entry.ChangedAt.ToString("dd MMM yyyy HH:mm")</small><p>@entry.Notes</p></div>
+        }
+        @if (Model.StatusHistory.Count == 0) { <p>No history recorded.</p> }
+        </section>

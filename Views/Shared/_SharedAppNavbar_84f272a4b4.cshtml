@@ -29,6 +29,7 @@
 <a class="app-link @Active("/company-locations")" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
 <a class="app-link @Active("/company-equipment")" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
 <a class="app-link @Active("/company-technicians")" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
+<a class="app-link @Active("/company-ai-assistant")" href="~/company-ai-assistant"><i aria-hidden="true" class="bi bi-stars"></i><span>AI Assistant</span></a>
 <a class="app-link @Active("/company-reports")" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
 <div class="app-drop">
 <button class="app-link @(new[] { "/company-requests", "/company-maintenance", "/company-warranty" }.Contains(path, StringComparer.OrdinalIgnoreCase) ? "active" : "")" type="button"><i aria-hidden="true" class="bi bi-grid"></i><span>Operations</span><i aria-hidden="true" class="bi bi-chevron-down caret"></i></button>
@@ -41,7 +42,7 @@
 </nav>
 <div class="app-actions">
 <a class="app-cta" href="~/company-add-equipment"><i aria-hidden="true" class="bi bi-plus-lg"></i><span>Add Equipment</span></a>
-<a aria-label="Notifications (@unread unread)" title="@unread unread notifications" class="app-bell" href="~/company-warranty"><i aria-hidden="true" class="bi bi-bell"></i>@if (unread > 0) { <span class="dot"></span> }</a>
+<a aria-label="Notifications (@unread unread)" title="@unread unread notifications" class="app-bell" href="~/company-notifications"><i aria-hidden="true" class="bi bi-bell"></i>@if (unread > 0) { <span class="dot"></span> }</a>
 <div class="app-drop">
 <button aria-label="Account menu" class="app-avatar-btn" type="button">
 @if (!string.IsNullOrWhiteSpace(account?.ProfilePicturePath))

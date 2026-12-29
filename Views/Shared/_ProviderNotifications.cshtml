@@ -1,0 +1,59 @@
+@model IEnumerable<HomeMindOrange1.Models.Notification>
+@{
+    var route = (string?)ViewData["ProviderNotificationPath"] ?? "";
+    var archive = ViewData["Archive"] is true;
+    var filter = ViewData["ReadFilter"] as string;
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    string T(string en, string arabic) => ar ? arabic : en;
+    var currentPage = (int?)ViewData["pageNumberCurrent"] ?? 1;
+}
+<section class="panel provider-notices">
+    <div class="panel-header">
+        <h2>@T("Notifications","الإشعارات") <small class="provider-muted">(@ViewData["pageNumberTotal"])</small></h2>
+        @if (!archive && ((int?)ViewData["Unread"] ?? 0) > 0)
+        {
+            <form method="post" action="@Url.Content("~/" + route + "/read-all")">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-outline-custom">@T("Mark all as read","تحديد الكل كمقروء")</button>
+            </form>
+        }
+    </div>
+    <div class="provider-toolbar">
+        <label>@T("Show","عرض")
+            <select class="form-select" onchange="window.location.assign(this.value)">
+                <option value="@Url.Content("~/" + route)" selected="@(!archive && filter == null)">@T("Inbox","الوارد")</option>
+                <option value="@Url.Content("~/" + route + "?read=unread")" selected="@(!archive && filter == "unread")">@T("Unread","غير مقروء")</option>
+                <option value="@Url.Content("~/" + route + "?read=read")" selected="@(!archive && filter == "read")">@T("Read","مقروء")</option>
+                <option value="@Url.Content("~/" + route + "?archive=true")" selected="@archive">@T("Archive","الأرشيف")</option>
+            </select>
+        </label>
+        <span class="provider-muted">@ViewData["Unread"] @T("unread","غير مقروء")</span>
+        <noscript><a href="@Url.Content("~/" + route)">@T("Inbox","الوارد")</a> · <a href="@Url.Content("~/" + route + "?read=unread")">@T("Unread","غير مقروء")</a> · <a href="@Url.Content("~/" + route + "?read=read")">@T("Read","مقروء")</a> · <a href="@Url.Content("~/" + route + "?archive=true")">@T("Archive","الأرشيف")</a></noscript>
+    </div>
+    <p class="provider-muted">@T("Read notifications older than 30 days move to Archive. Unread notifications stay in Inbox.","تُنقل الإشعارات المقروءة بعد 30 يوماً من إنشائها إلى الأرشيف، وتبقى غير المقروءة في الوارد.")</p>
+    @if (!Model.Any()) { <div class="provider-empty"><i class="bi bi-bell"></i><h3>@T("No notifications here","لا توجد إشعارات")</h3></div> }
+    @foreach (var item in Model)
+    {
+        <article class="provider-notice @(!item.IsRead ? "unread" : "")">
+            <span class="provider-notice-icon"><i class="bi bi-bell"></i></span>
+            <div class="provider-notice-copy">
+                <h3 dir="auto">@item.Title @if (!item.IsRead) { <span class="provider-unread-dot" aria-label="@T("Unread","غير مقروء")"></span> }</h3>
+                @if (item.Message.Length > 140) {
+                    <p dir="auto">@(item.Message.Substring(0, 110).TrimEnd() + "…")</p>
+                    @if (!Url.IsLocalUrl(item.TargetUrl)) { <details class="hm-clean-disclosure"><summary>@T("Read full message","قراءة الرسالة كاملة")</summary><p dir="auto">@item.Message</p></details> }
+                } else { <p dir="auto">@item.Message</p> }
+                <small>@item.CreatedAt.AddHours(3).ToString("dd MMM yyyy HH:mm") (@T("Jordan","الأردن"))</small>
+            </div>
+            <form method="post" action="@Url.Content("~/" + route + "/read")" class="provider-filter-actions">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@item.NotificationId" />
+                <input type="hidden" name="archive" value="@(archive ? "true" : "false")" />
+                <input type="hidden" name="read" value="@filter" />
+                <input type="hidden" name="pageNumber" value="@currentPage" />
+                @if (Url.IsLocalUrl(item.TargetUrl)) { <button type="submit" name="open" value="true" class="btn-primary-custom">@T("View details","التفاصيل")</button> }
+                @if (!item.IsRead) { <button type="submit" class="btn-outline-custom">@T("Mark as read","تحديد كمقروء")</button> }
+            </form>
+        </article>
+    }
+    <partial name="~/Areas/Individual/Views/Shared/_IndividualPager.cshtml" model='@("pageNumber")' />
+</section>

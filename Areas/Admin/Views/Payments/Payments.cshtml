@@ -1,5 +1,7 @@
 @model List<HomeMindOrange1.Models.Payment>
 @{
+    bool ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string T(string en, string arabic) => ar ? arabic : en;
     ViewData["Title"] = "Payments | HOMEmind";
 }
 
@@ -9,45 +11,18 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="~/css/workspace.css" rel="stylesheet"/>
 <link href="~/css/mobile-menu.css" rel="stylesheet" asp-append-version="true"/>
   <link rel="stylesheet" href="~/css/global-polish.css">
-<link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true">
 <link rel="stylesheet" href="~/css/workflow.css">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
 }
 
 <div class="dashboard-layout">
-<input aria-label="Open menu" class="menu-toggle" id="menu-toggle" type="checkbox"/>
-<label aria-label="Open menu" class="menu-burger" for="menu-toggle"><i aria-hidden="true" class="bi bi-list"></i></label>
-<label aria-label="Close menu" class="menu-overlay" for="menu-toggle"></label>
-<aside class="sidebar">
-<a aria-label="HOMEmind admin" class="brand" href="~/admin-dashboard">
-<span class="brand-mark"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span>
-<span class="brand-name">HOME<span>mind</span></span>
-</a>
-<nav aria-label="Admin navigation" class="sidebar-nav">
-<p class="nav-group">Overview</p>
-<a class="nav-link" href="~/admin-dashboard"><i aria-hidden="true" class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
-<p class="nav-group">Operations</p>
-<a class="nav-link" href="~/admin-requests"><i aria-hidden="true" class="bi bi-inbox"></i><span>Service Requests</span></a>
-<a aria-current="page" class="nav-link active" href="~/admin-payments"><i aria-hidden="true" class="bi bi-credit-card"></i><span>Payments</span></a>
-<a class="nav-link" href="~/admin-subscriptions"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i><span>Subscriptions</span></a>
-<p class="nav-group">People</p>
-<a class="nav-link" href="~/admin-users"><i aria-hidden="true" class="bi bi-people"></i><span>Users</span></a>
-<a class="nav-link" href="~/admin-technicians"><i aria-hidden="true" class="bi bi-person-vcard"></i><span>Technicians</span></a>
-<a class="nav-link" href="~/admin-agents"><i aria-hidden="true" class="bi bi-patch-check"></i><span>Agents</span></a>
-<p class="nav-group">Platform</p>
-<a class="nav-link" href="~/admin-categories"><i aria-hidden="true" class="bi bi-tags"></i><span>Categories</span></a>
-<a class="nav-link" href="~/admin-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
-<p class="nav-group">Account</p>
-<a class="nav-link" href="~/admin-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
-</nav>
-<a class="logout-link" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Back to Home</span></a>
-</aside>
+@await Component.InvokeAsync("AdminSidebar")
 <main class="main-content">
 <header class="topbar">
 <div class="topbar-title"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Payments</h1></div>
@@ -58,20 +33,29 @@
 </header>
 @{
     var subscriptions = (List<HomeMindOrange1.Models.SubscriptionPayment>)ViewBag.SubscriptionPayments;
+    var aiPayments = (List<HomeMindOrange1.Models.SubscriptionTransaction>)ViewBag.AiPayments;
+    var aiNames = (Dictionary<string,string>)ViewBag.AiNames;
+    var aiCompanyIds = (HashSet<string>)ViewBag.AiCompanyIds;
 }
 <div class="page-stack admin-payments">
 <section class="stats-grid">
 <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i class="bi bi-receipt"></i></span></div><p class="stat-value">@ViewBag.Total</p><p class="stat-label">Payment records</p></article>
 <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i class="bi bi-tools"></i></span></div><p class="stat-value">@(((decimal)ViewBag.ServicePaid).ToString("N2")) JOD</p><p class="stat-label">Service payments received</p></article>
-<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i class="bi bi-credit-card"></i></span></div><p class="stat-value">@(((decimal)ViewBag.SubscriptionPaid).ToString("N2")) JOD</p><p class="stat-label">Subscription payments received</p></article>
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i class="bi bi-credit-card"></i></span></div><p class="stat-value">@(((decimal)ViewBag.SubscriptionPaid).ToString("N2")) JOD</p><p class="stat-label">@T("Provider subscription revenue","إيرادات اشتراكات المزودين")</p></article>
 <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i class="bi bi-clock"></i></span></div><p class="stat-value">@ViewBag.Pending</p><p class="stat-label">Pending payments</p></article>
+<article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i class="bi bi-stars"></i></span></div><p class="stat-value">@(((decimal)ViewBag.AiPaid).ToString("N2")) JOD</p><p class="stat-label">@T("AI subscription revenue","إيرادات اشتراكات الذكاء الاصطناعي")</p></article>
 </section>
 <article class="panel">
 <div class="panel-header"><div><p class="panel-eyebrow">PAYMENT RECORDS</p><h2>All payments</h2></div></div>
 <p class="payment-note">Service payments go to service providers. Only subscription payments are platform revenue.</p>
+<nav class="hm-admin-tabs" aria-label="Payment types">
+<a class="@(ViewBag.Type == "Service" ? "active" : "")" href="~/admin-payments?type=Service">@T("Service payments","مدفوعات الصيانة")</a>
+<a class="@(ViewBag.Type == "Subscription" ? "active" : "")" href="~/admin-payments?type=Subscription">@T("Provider subscriptions","اشتراكات مزودي الخدمة")</a>
+<a class="@(ViewBag.Type == "AI" ? "active" : "")" href="~/admin-payments?type=AI">@T("AI subscriptions","اشتراكات الذكاء الاصطناعي")</a>
+</nav>
 <form action="~/admin-payments" method="get" class="filter-bar">
+<input type="hidden" name="type" value="@ViewBag.Type" />
 <input name="search" value="@ViewBag.Search" placeholder="Search account or request ID" aria-label="Search" />
-<select name="type" aria-label="Payment type"><option value="">All types</option><option value="Service" selected="@(ViewBag.Type == "Service")">Service</option><option value="Subscription" selected="@(ViewBag.Type == "Subscription")">Subscription</option></select>
 <select name="status" aria-label="Status"><option value="">All statuses</option>
 @foreach (var status in (List<string>)ViewBag.Statuses)
 {
@@ -84,11 +68,11 @@
     <option value="@method" selected="@(ViewBag.Method == method)">@method</option>
 }
 </select>
-<button class="btn-outline-custom" type="submit">Filter</button><a class="btn-outline-custom" href="~/admin-payments">Reset</a>
+<button class="btn-outline-custom" type="submit">Filter</button><a class="btn-outline-custom" href="@Url.Action("Payments", "Payments", new { type = (string)ViewBag.Type })">Reset</a>
 </form>
-@if (ViewBag.Type != "Subscription")
+@if (ViewBag.Type == "Service")
 {
-<h3 class="payment-section">Service payments</h3>
+<h3 class="payment-section">@T("Service payments","مدفوعات الصيانة")</h3>
 <div class="table-wrap"><table class="data-table"><thead><tr><th>Reference</th><th>Account</th><th>Amount</th><th>Method</th><th>Status</th><th>Paid date</th><th>Action</th></tr></thead><tbody>
 @foreach (var p in Model)
 {
@@ -106,7 +90,7 @@
 }
 </tbody></table></div>
 }
-@if (ViewBag.Type != "Service")
+@if (ViewBag.Type == "Subscription")
 {
 <h3 class="payment-section">Subscription payments</h3>
 <div class="table-wrap"><table class="data-table"><thead><tr><th>Reference</th><th>Account</th><th>Amount</th><th>Method</th><th>Status</th><th>Paid date</th><th>Action</th></tr></thead><tbody>
@@ -126,7 +110,26 @@
 }
 </tbody></table></div>
 }
+@if (ViewBag.Type == "AI")
+{
+    <h3 class="payment-section">@T("AI subscription payments","مدفوعات اشتراكات الذكاء الاصطناعي")</h3>
+    <p class="payment-note">@T("Completed PayPal orders are platform revenue. Order creation date is shown; capture time is not stored.","تُحتسب معاملات PayPal المكتملة ضمن إيرادات المنصة. التاريخ المعروض هو تاريخ إنشاء المعاملة وليس وقت تحصيل الدفع.")</p>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Account</th><th>Amount</th><th>Method</th><th>Status</th><th>@T("Order created","تاريخ إنشاء الطلب")</th><th>Action</th></tr></thead><tbody>
+    @foreach (var p in aiPayments)
+    {
+        var modalId = "ai-payment-" + p.Id.ToString("N");
+        var name = aiNames.GetValueOrDefault(p.UserId) ?? "Unknown account";
+        <tr><td>@name <small class="hm-admin-account-type">@(aiCompanyIds.Contains(p.UserId) ? T("Company","شركة") : T("Individual","فرد"))</small></td><td>@p.Amount.ToString("N2") JOD</td><td>PayPal</td><td><span class="badge @(p.State == "Completed" ? "badge-paid" : p.State == "Created" || p.State == "Pending" ? "badge-pending" : "badge-urgent")">@p.State</span></td><td>@p.CreatedAt.ToString("dd MMM yyyy")</td><td>
+        <button type="button" class="btn-outline-custom" onclick="document.getElementById('@modalId').showModal()">View details</button>
+        <dialog class="payment-dialog" id="@modalId"><div class="payment-heading"><h2>@T("AI payment details","تفاصيل مدفوعات الذكاء الاصطناعي")</h2><form method="dialog"><button class="btn-outline-custom">Close</button></form></div><p>Account: @name</p><p>Transaction: @p.Id</p><p>Amount: @p.Amount.ToString("N2") JOD</p><p>Status: @p.State</p><p>Order created: @p.CreatedAt.ToString("dd MMM yyyy HH:mm") UTC</p></dialog>
+        </td></tr>
+    }
+    @if (aiPayments.Count == 0) { <tr><td colspan="6">@T("No AI payments found.","لا توجد مدفوعات ذكاء اصطناعي مطابقة.")</td></tr> }
+    </tbody></table></div>
+}
+<partial name="~/Areas/Admin/Views/Shared/_AdminPagination.cshtml" />
 </article>
 </div>
+<partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
 </main>
 </div>

@@ -30,4 +30,21 @@ a { color: #17658a; text-underline-offset: 3px; }
 .plan-card .plan-action { margin-top: auto; display: inline-block; text-align: center; padding: 11px 16px; border-radius: 10px; background: #123b5d; color: #fff; font-weight: 700; text-decoration: none; }
 .plan-featured { border-color: #8fcfc4; box-shadow: 0 12px 30px rgba(42,157,143,.12); }
 .plan-label { display: inline-block; align-self: flex-start; background: #e5f5f1; color: #147d70; border-radius: 999px; padding: 4px 10px; font-size: .76rem; font-weight: 800; }
+html[data-hm-theme="dark"] body:has(.policy-shell) { background-color:#0B1724; color:#F1F5F9; }
+html[data-hm-theme="dark"] .policy-nav { background-color:#142C40; border-bottom-color:#30485D; }
+html[data-hm-theme="dark"] .policy-brand { color:#F1F5F9; }
+html[data-hm-theme="dark"] .policy-brand > span > span { color:#72D1C4; }
+html[data-hm-theme="dark"] .policy-nav-links a { color:#B8C7D6; }
+html[data-hm-theme="dark"] .policy-nav-links a:hover, html[data-hm-theme="dark"] .policy-nav-links a[aria-current="page"] { color:#A5E9DF; }
+html[data-hm-theme="dark"] .policy-nav > .hm-preferences button { color:#F1F5F9; background-color:#193449; border-color:#30485D; }
+html[data-hm-theme="dark"] .policy-nav > .hm-preferences button:hover { background-color:#163D3A; border-color:#72D1C4; }
+html[data-hm-theme="dark"] .policy-card, html[data-hm-theme="dark"] .plan-card { background-color:#142C40; border-color:#30485D; box-shadow:0 6px 20px rgba(0,0,0,.22); }
+html[data-hm-theme="dark"] .policy-card h2, html[data-hm-theme="dark"] .plan-price { color:#F1F5F9; }
+html[data-hm-theme="dark"] .policy-card p, html[data-hm-theme="dark"] .policy-card ul, html[data-hm-theme="dark"] .plan-price small { color:#B8C7D6; }
+html[data-hm-theme="dark"] .policy-card a { color:#72D1C4; }
+html[data-hm-theme="dark"] .policy-callout { background-color:#163D3A; border-left-color:#72D1C4; color:#F1F5F9; }
+html[data-hm-theme="dark"] .plan-icon { color:#72D1C4; background-color:#193449; }
+html[data-hm-theme="dark"] .plan-label { background-color:#163D3A; color:#A5E9DF; }
+html[data-hm-theme="dark"] .policy-footer { color:#94A3B8; }
+html[data-hm-theme="dark"] .policy-footer a { color:#72D1C4; }
 @media(max-width:760px){ .policy-shell{margin-top:24px}.policy-hero{padding:26px 22px}.policy-card{padding:21px}.plans-grid{grid-template-columns:1fr}.policy-nav{padding:16px 20px} }

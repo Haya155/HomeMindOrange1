@@ -1,6 +1,12 @@
 @{
-    ViewData["Title"] = "Terms & Conditions | HOMEmind";
+    ViewData["Title"] = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "الشروط والأحكام | HOMEmind" : "Terms & Conditions | HOMEmind";
     ViewData["PreferencesInNavbar"] = true;
+    var plans = ViewBag.Plans as List<HomeMindOrange1.Models.ProviderPlan>
+        ?? new List<HomeMindOrange1.Models.ProviderPlan>();
+    var technicianPlan = plans.FirstOrDefault(p => p.ProviderType == "Technician");
+    var agentPlan = plans.FirstOrDefault(p => p.ProviderType == "ServiceCenter");
+    var companyPlan = plans.FirstOrDefault(p => p.ProviderType == "Company");
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
 }
 
 @section Head {
@@ -8,7 +14,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
-<link href="~/css/policies.css" rel="stylesheet"/>
+<link href="~/css/policies.css" rel="stylesheet" asp-append-version="true"/>
 <link href="~/css/animations.css" rel="stylesheet"/>
   <link rel="stylesheet" href="~/css/global-polish.css">
 <link href="~/css/theme.css" rel="stylesheet"/>
@@ -27,10 +33,23 @@
 <p>Submitting a request does not guarantee immediate availability, a specific arrival time, a diagnosis, or a repair outcome. Users and technicians should agree on the scope of work, parts, timing, and final invoice before work proceeds.</p>
 <p>Technicians are responsible for the quality, safety, legality, and accuracy of the services and invoices they provide. HOMEmind facilitates discovery and service management; it does not replace the parties' agreed service terms.</p>
 </section>
-<section class="policy-card"><h2>3. Payment after service</h2><p>For independent technician services, the technician completes the agreed service and records the work performed. After completion, the technician sends one final invoice, and the customer or company confirms the work is done and pays the technician directly by cash or CliQ. HOMEmind does not receive or hold the money; it records the payment once the technician confirms receiving it. Warranty work completed through an authorized agent is free for the customer and is not paid through HOMEmind.</p></section>
+<section class="policy-card"><h2>3. Payment after service</h2><p>@(ar ? "بعد إكمال العمل يرسل الفني المستقل الفاتورة النهائية. يؤكد العميل أو الشركة إنجاز العمل ويختار الدفع النقدي أو PayPal عند توفره. يبقى الدفع النقدي بانتظار تأكيد الفني باستلامه، ويُسجّل الدفع الإلكتروني بعد التحقق من نجاحه. لا تُطلب دفعة عن العمل المشمول بالكفالة لدى الوكيل المعتمد." : "Once work is completed, the independent technician sends the final invoice. The customer or company confirms completion and selects cash or PayPal when available. Cash remains pending until technician confirmation; online payment is recorded after successful verification. No payment is requested for covered warranty work through an authorized service center.")</p></section>
 <section class="policy-card">
-<h2>4. Independent technician subscription</h2>
-<p>Independent technicians and authorized agents receive a 30-day free trial after account approval. After the trial the subscription costs 20 JOD per month for independent technicians and 30 JOD per month for authorized agents. A provider whose subscription has ended cannot open the workspace until it is renewed.</p>
+<h2>@(ar ? "4. اشتراكات المنصة" : "4. Platform subscriptions")</h2>
+@foreach (var entry in new[] { (Label: "Independent technicians", Plan: technicianPlan), (Label: "Authorized agents", Plan: agentPlan) })
+{
+    if (entry.Plan != null)
+    {
+        <p>@entry.Label: @entry.Plan.MonthlyPrice.ToString("0.##") @entry.Plan.Currency per month.@if (entry.Plan.TrialDays > 0) { <text> A @(entry.Plan.TrialDays)-day free trial is available after account approval.</text> }</p>
+    }
+    else
+    {
+        <p>@entry.Label: Plan currently unavailable.</p>
+    }
+}
+@if (companyPlan != null) { <p>@(ar ? "اشتراك الشركة:" : "Company plan:") @companyPlan.MonthlyPrice.ToString("0.##") @companyPlan.Currency @(ar ? "شهرياً" : "per month").</p> }
+<p>@(ar ? "باقة الذكاء الاصطناعي المميزة اشتراك مستقل عن اشتراك الشركة. تفاصيل السعر والمزايا متاحة في صفحة الباقات." : "AI Premium is a separate subscription from the company plan. See the AI plans page for current pricing and features.")</p>
+<p>A provider whose subscription has ended cannot open the workspace until it is renewed.</p>
 </section>
 <section class="policy-card">
 <h2>5. Acceptable use and availability</h2>

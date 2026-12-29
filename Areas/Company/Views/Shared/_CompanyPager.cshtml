@@ -1,0 +1,24 @@
+@model string
+@{
+    var key = Model ?? "pageNumber";
+    var current = (int?)ViewData[key + "Current"] ?? 1;
+    var pages = (int?)ViewData[key + "Pages"] ?? 1;
+    var total = (int?)ViewData[key + "Total"] ?? 0;
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    string PageUrl(int number)
+    {
+        var query = Context.Request.Query.Where(p => p.Key != key).SelectMany(p => p.Value.Select(v => new KeyValuePair<string,string?>(p.Key,v))).ToList();
+        query.Add(new KeyValuePair<string,string?>(key,number.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        return Context.Request.PathBase.ToString() + Context.Request.Path + Microsoft.AspNetCore.Http.QueryString.Create(query).ToString();
+    }
+}
+<nav class="hm-page-nav co-server-pager" aria-label="@(ar ? "الصفحات" : "Pagination")">
+    <span>@(total == 0 ? "0" : $"{(current - 1) * 10 + 1}–{Math.Min(current * 10,total)}") / @total</span>
+    @if (current > 1) { <a href="@PageUrl(current - 1)" aria-label="Previous">‹</a> }
+    @for (var n = 1; n <= pages; n++)
+    {
+        if (n == current) { <span class="co-current" aria-current="page">@n</span> }
+        else if (n == 1 || n == pages || Math.Abs(n-current) <= 2) { <a href="@PageUrl(n)">@n</a> }
+    }
+    @if (current < pages) { <a href="@PageUrl(current + 1)" aria-label="Next">›</a> }
+</nav>

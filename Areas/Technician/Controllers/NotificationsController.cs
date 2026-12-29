@@ -1,3 +1,4 @@
+using HomeMindOrange1.Areas.Individual.Controllers;
 using HomeMindOrange1.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,12 +19,21 @@ public class NotificationsController : TechnicianControllerBase
     }
 
     [HttpGet("technician-notifications")]
-    public async Task<IActionResult> Notifications()
+    public async Task<IActionResult> Notifications(bool archive = false, string? read = null, int pageNumber = 1)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var notifications = await _context.Notifications
-            .Where(n => n.UserId == userId)
-            .OrderByDescending(n => n.CreatedAt).ToListAsync();
+        if (string.IsNullOrEmpty(userId)) return Challenge();
+        var cutoff = DateTime.UtcNow.AddDays(-30);
+        var inbox = _context.Notifications.AsNoTracking().Where(n => n.UserId == userId);
+        var scope = archive ? inbox.Where(n => n.IsRead && n.CreatedAt < cutoff)
+            : inbox.Where(n => !n.IsRead || n.CreatedAt >= cutoff);
+        ViewData["Archive"] = archive;
+        ViewData["ReadFilter"] = read;
+        ViewData["Unread"] = await inbox.CountAsync(n => !n.IsRead);
+        if (read == "unread") scope = scope.Where(n => !n.IsRead);
+        if (read == "read") scope = scope.Where(n => n.IsRead);
+        var paged = await IndividualPaging.Apply(scope.OrderByDescending(n => n.CreatedAt).ThenByDescending(n => n.NotificationId), ViewData, pageNumber);
+        var notifications = await paged.ToListAsync();
         return View(notifications);
     }
 
@@ -32,6 +42,7 @@ public class NotificationsController : TechnicianControllerBase
     public async Task<IActionResult> MarkAllAsRead()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId)) return Challenge();
         var notifications = await _context.Notifications
             .Where(n => n.UserId == userId && !n.IsRead).ToListAsync();
         foreach (var notification in notifications)
@@ -42,9 +53,10 @@ public class NotificationsController : TechnicianControllerBase
 
     [HttpPost("technician-notifications/read")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> MarkAsRead(int id, bool open = false)
+    public async Task<IActionResult> MarkAsRead(int id, bool open = false, bool archive = false, string? read = null, int pageNumber = 1)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId)) return Challenge();
         var notification = await _context.Notifications
             .FirstOrDefaultAsync(n => n.NotificationId == id && n.UserId == userId);
         if (notification == null) return NotFound();
@@ -52,6 +64,6 @@ public class NotificationsController : TechnicianControllerBase
         await _context.SaveChangesAsync();
         if (open && Url.IsLocalUrl(notification.TargetUrl))
             return LocalRedirect(notification.TargetUrl!);
-        return RedirectToAction(nameof(Notifications));
+        return RedirectToAction(nameof(Notifications), new { archive, read, pageNumber });
     }
 }

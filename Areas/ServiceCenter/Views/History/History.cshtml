@@ -1,5 +1,6 @@
 @model List<HomeMindOrange1.Models.ServiceRequest>
 @{
+    var providerAr = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
     ViewData["Title"] = "History | HOMEmind";
     ViewData["BodyClass"] = "app-page role-service-center";
 }
@@ -26,13 +27,16 @@
 <main class="main-content">
 <header class="topbar"><div class="topbar-title"><p class="eyebrow">@ViewBag.CenterName</p><h1>Service History</h1></div></header>
 <section class="panel">
-<div class="panel-header"><div><p class="panel-eyebrow">WARRANTY JOBS</p><h2>Completed services (@Model.Count)</h2></div></div>
+<div class="panel-header"><div><p class="panel-eyebrow">WARRANTY JOBS</p><h2>Completed services (@ViewData["pageNumberTotal"])</h2></div></div>
+<form method="get" action="@Url.Content("~/service-center-history")" class="provider-toolbar">
+<label>@(providerAr ? "بحث" : "Search")<input type="search" name="search" class="form-control" placeholder="@(providerAr ? "ابحث في السجلات" : "Search records")" value="@(Context.Request.Query["search"].ToString())" /></label>
+<div class="provider-filter-actions"><button class="btn-primary-custom" type="submit">@(providerAr ? "تصفية" : "Filter")</button><a class="btn-outline-custom" href="~/service-center-history">@(providerAr ? "مسح" : "Clear")</a></div></form>
 <div class="table-wrap"><table class="data-table">
 <thead><tr><th>Request</th><th>Customer</th><th>Device</th><th>Problem</th><th>Technician</th><th>Date</th><th>Status</th></tr></thead>
 <tbody>
 @if (Model.Count == 0)
 {
-    <tr><td colspan="7">No completed services yet.</td></tr>
+    <tr><td colspan="7">@(providerAr ? "لا توجد خدمات مكتملة مطابقة" : "No matching completed services.")</td></tr>
 }
 @foreach (var request in Model)
 {
@@ -42,14 +46,16 @@
         <td>@request.User.FullName</td>
         <td>@request.Device.Name<br /><small>@request.Device.Manufacturer.Name</small></td>
         <td>@request.ProblemTitle
-            <details><summary>Service details</summary><p>@request.ProblemDescription</p><p>@(report?.Notes ?? "No service report recorded.")</p></details>
+            <details class="hm-clean-disclosure"><summary>@(providerAr ? "تفاصيل الخدمة" : "Service details")</summary><p>@request.ProblemDescription</p><p>@(report?.Notes ?? "No service report recorded.")</p></details>
         </td>
         <td>@(request.Technician?.StaffName ?? request.Technician?.User?.FullName ?? "Not assigned")</td>
-        <td>@(request.CompletedAt?.ToString("MMM dd, yyyy") ?? "—")</td>
+        <td>@(request.CompletedAt?.AddHours(3).ToString("MMM dd, yyyy") ?? "—")</td>
         <td><span class="badge badge-paid">Completed</span></td>
     </tr>
 }
-</tbody></table></div></section>
+</tbody></table></div>
+<partial name="~/Areas/Individual/Views/Shared/_IndividualPager.cshtml" model='@("pageNumber")' />
+</section>
 <partial name="~/Views/Shared/_SharedAdminFooter_519a2a9992.cshtml" />
 </main>
 <partial name="~/Views/Shared/_SharedAppFooter_1234b78853.cshtml" />

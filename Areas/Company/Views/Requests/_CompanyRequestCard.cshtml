@@ -1,0 +1,48 @@
+@using HomeMindOrange1.Services
+@model HomeMindOrange1.Models.ServiceRequest
+@{
+    var r = Model;
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var selectedBranch = ViewData["WorkspaceBranchId"] as int?;
+    var stage = MaintenanceWorkflow.Stage(r);
+    var provider = r.Technician?.User?.FullName ?? r.Technician?.StaffName ?? r.ServiceCenter?.Name ?? "Pending assignment";
+    var finalized = r.RequestStatus == "Completed";
+    var covered = finalized && r.WarrantyClaim?.Status == "Approved";
+    var currentEstimate = r.Estimates.OrderByDescending(e => e.ServiceEstimateId).FirstOrDefault();
+    var slot = Array.IndexOf(new[] {"10:00 AM – 12:00 PM","12:00 PM – 02:00 PM","02:00 PM – 04:00 PM","04:00 PM – 06:00 PM"},r.PreferredTime);
+    var overdue = r.PreferredDate.HasValue && (r.PreferredDate.Value.Date < JordanTime.Today || (slot >= 0 && JordanTime.SlotEnded(r.PreferredDate.Value,slot)));
+    var canReport = r.ServiceCenterId == null && r.TechnicianId != null && (stage is "Pending" or "AwaitingPayment" or "AwaitingCashConfirmation" or "AwaitingTechnicianSignature" or "Completed" || (overdue && (r.RequestStatus is "Assigned" or "WaitingApproval" or "InProgress")));
+}
+<article class="hm-co-request" data-company-request="@r.ServiceRequestId" data-workflow-version="@MaintenanceWorkflow.Version(r)">
+<div class="hm-co-request-head"><div><small>HM-@r.ServiceRequestId</small><h3>@r.Device.Name</h3></div><span class="hm-cycle-badge @MaintenanceWorkflow.Tone(stage)">@MaintenanceWorkflow.Label(stage,ar)</span></div>
+<div class="hm-co-request-meta"><span><i class="bi bi-building"></i> @r.Device.CompanyLocation?.Name</span><span><i class="bi bi-person"></i> @provider</span><span><i class="bi bi-calendar"></i> @r.PreferredDate?.ToString("dd MMM yyyy") @r.PreferredTime</span><span>@r.ServiceType · @r.WarrantyStatus</span></div>
+<partial name="~/Views/Shared/_MaintenanceStages.cshtml" model="r"/>
+<details open="@(ViewBag.RequestDetail == true ? "open" : null)"><summary>Request details &amp; updates</summary>
+<div class="hm-co-info"><p><strong>Location</strong><br/>@r.ServiceLocation</p><p><strong>Problem reported</strong><br/><span dir="auto">@r.ProblemDescription</span></p><p><strong>Service type</strong><br/>@r.ServiceType</p><p><strong>Cost</strong><br/>@(covered ? "Covered" : r.Invoice != null ? r.Invoice.TotalAmount.ToString("N2") + " JOD" : "Not invoiced")</p></div>
+<h4 class="h6 mt-3">Service updates</h4>
+<ul class="list-unstyled">@foreach(var h in r.StatusHistory.OrderByDescending(h => h.ChangedAt)){<li class="mb-2"><strong>@MaintenanceWorkflow.Label(h.Status,ar)</strong> <small>@h.ChangedAt.AddHours(3).ToString("dd MMM HH:mm")</small><div dir="auto">@h.Notes</div></li>}</ul>
+@if(r.Invoice != null){<h4 class="h6">Repair report</h4><p style="white-space:pre-line" dir="auto">@r.Invoice.Notes</p><a href="@Url.Content("~/service-invoice/" + r.ServiceRequestId + ".pdf")">Invoice PDF</a>}
+@if(r.Review != null){<p class="mt-3"><strong>Rating:</strong> @r.Review.Rating / 5 · @r.Review.Comment</p>}
+else if(finalized && r.TechnicianId != null && r.Payment?.PaymentStatus == "Paid"){
+<form method="post" action="/company-requests/review" class="mt-3">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.ServiceRequestId"/><input type="hidden" name="locationId" value="@selectedBranch"/>
+<label for="rating-@r.ServiceRequestId">Rate technician</label><select id="rating-@r.ServiceRequestId" name="rating" class="form-select" required><option value="">Choose rating</option>@for(int i=5;i>=1;i--){<option value="@i">@i / 5</option>}</select><label for="comment-@r.ServiceRequestId">Review (optional)</label><textarea id="comment-@r.ServiceRequestId" name="comment" maxlength="600" class="form-control" rows="2"></textarea><button class="btn-outline-custom mt-2" type="submit">Submit review</button></form>
+}
+</details>
+<div class="hm-co-request-actions"><div>
+@if(r.RequestStatus == "Pending"){<form method="post" action="/company-live-dispatch/cancel">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.ServiceRequestId"/><input type="hidden" name="locationId" value="@selectedBranch"/><button class="btn btn-outline-danger btn-sm" type="submit">Cancel request</button></form>}
+</div><div>
+@if(currentEstimate != null){<a class="btn-outline-custom" href="@Url.Action("EstimateApproval","EstimateApproval",new {id=r.ServiceRequestId,locationId=selectedBranch})">@(stage=="WaitingApproval" ? "Review & approve estimate" : "View estimate")</a>}
+@if(r.Invoice != null && r.Technician?.TechnicianType == "Independent" && (r.RequestStatus is "Completed" or "AwaitingPayment")){
+ if(finalized && r.Payment?.PaymentStatus=="Paid"){<a class="btn-primary-custom" href="@Url.Content("~/service-invoice/" + r.ServiceRequestId + "/receipt.pdf")">View receipt</a>}
+ else {<a class="btn-primary-custom" href="@Url.Action("InvoicePayment","InvoicePayment",new {id=r.ServiceRequestId,locationId=selectedBranch})">@(r.Payment==null?"Review invoice & pay":"View invoice & payment")</a>}
+}
+@if(r.RequestStatus=="Escalated" && r.WarrantyClaim?.Status=="Rejected"){<a class="btn-primary-custom" href="@Url.Action("LiveDispatch","LiveDispatch",new {rejectedRequestId=r.ServiceRequestId,locationId=selectedBranch})">Request independent repair</a>}
+@if(r.RequestStatus=="Rejected" && r.WarrantyClaim==null){<a class="btn-outline-custom" href="@Url.Action("LiveDispatch","LiveDispatch",new {deviceId=r.DeviceId,locationId=selectedBranch})">Choose another provider</a>}
+</div></div>
+@if(r.ProblemReport != null){<p>Problem report: @r.ProblemReport.Status · @r.ProblemReport.ResolutionNotes</p>}
+else if(canReport){
+<details><summary>@(r.RequestStatus is "AwaitingPayment" or "Completed" ? "Report a problem" : "Follow-up or delay report")</summary>
+<form method="post" action="/company-requests/report-problem" class="mt-2">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.ServiceRequestId"/><input type="hidden" name="locationId" value="@selectedBranch"/><label for="report-@r.ServiceRequestId">Describe the issue</label><textarea id="report-@r.ServiceRequestId" name="details" class="form-control mb-2" required maxlength="2000" rows="3"></textarea><button type="submit" class="btn-outline-custom">Send to administrator</button></form>
+</details>
+}
+</article>

@@ -1,0 +1,37 @@
+/* Shared device selector — scoped to AI, including the embedded Mindo frame. */
+.hm-device-picker{width:100%;min-width:0;position:relative;flex:1}
+.hm-device-picker [hidden],.hm-device-picker select[hidden]{display:none!important}
+.hm-device-picker:not(.is-enhanced) select{width:100%;max-width:none!important;min-height:46px}
+.hm-device-trigger,.hm-device-option{box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-width:0;text-align:start;font:inherit;color:var(--c-text);background:var(--c-white);border:1px solid var(--c-border);cursor:pointer}
+.hm-device-trigger{padding:13px 14px;border-radius:11px;min-height:51px}
+.hm-device-trigger:disabled{opacity:.65;cursor:not-allowed}
+.hm-device-trigger:focus-visible,.hm-device-option:focus-visible,.hm-device-search:focus-visible{outline:2px solid #2a9d8f;outline-offset:2px}
+.hm-device-picker.is-open .hm-device-trigger{border-color:#2a9d8f}
+.hm-device-name{font-weight:650;flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.hm-device-chevron{color:var(--c-muted);font-size:19px;line-height:1;flex-shrink:0}
+.hm-device-picker.is-open .hm-device-chevron{transform:rotate(180deg)}
+.hm-device-menu{margin-top:7px;padding:9px;background:var(--c-white);border:1px solid var(--c-border);border-radius:12px;box-shadow:0 12px 28px #0b294216}
+.hm-device-search{font:inherit;width:100%;box-sizing:border-box;padding:10px 12px;margin-bottom:7px;border:1px solid var(--c-border);background:var(--c-page);color:var(--c-text);border-radius:8px}
+.hm-device-options{display:grid;gap:3px;max-height:260px;overflow:auto;scrollbar-width:thin}
+.hm-device-option{padding:11px 9px;min-height:46px;border-color:transparent;border-radius:7px}
+.hm-device-option:hover,.hm-device-option[aria-pressed=true]{background:var(--c-mint);border-color:#2a9d8f}
+.hm-device-state{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;white-space:nowrap;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:650;line-height:1.25;background:var(--c-soft);color:var(--c-muted)}
+.hm-device-state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.hm-device-state[data-state=active]{background:#e2f5ed;color:#14715c}
+.hm-device-state[data-state=expired]{background:#fbe9e7;color:#a13d38}
+html[data-hm-theme=dark] .hm-device-state[data-state=active]{background:#244b43;color:#9de5c6}
+html[data-hm-theme=dark] .hm-device-state[data-state=expired]{background:#512e35;color:#ffb6af}
+.hm-device-empty{margin:8px;padding:5px;color:var(--c-muted);font-size:.85rem}
+.hm-mindo-chat #choices:has(.hm-device-picker){max-height:43vh;overflow:auto;flex-shrink:0;align-items:stretch}
+.hm-mindo-chat #choices .hm-device-picker{flex-basis:100%}
+.hm-mindo-chat #choices .hm-device-options,.hm-diagnosis-chat .hm-device-options{max-height:clamp(90px,23vh,190px)}
+.hm-mindo-chat #diagnosisContext .hm-device-state{margin-top:5px}
+.hm-mindo-chat #diagnosisContext .hm-device-state[data-state=active]{color:#14715c}
+.hm-mindo-chat #diagnosisContext .hm-device-state[data-state=expired]{color:#a13d38}
+html[data-hm-theme=dark] .hm-mindo-chat #diagnosisContext .hm-device-state[data-state=active]{color:#9de5c6}
+html[data-hm-theme=dark] .hm-mindo-chat #diagnosisContext .hm-device-state[data-state=expired]{color:#ffb6af}
+.hm-reports-page .chat-device-row .hm-device-picker{flex:1;max-width:740px}
+@media(max-width:380px){.hm-device-trigger,.hm-device-option{gap:6px;padding:9px 7px;font-size:12px}.hm-device-state{font-size:10px;padding:4px 6px}}
+.hm-mindo-chat #choices .hm-device-start{background:#123b5d;border-color:#123b5d;color:#fff;font-weight:650}
+.hm-mindo-chat #choices .hm-device-start:disabled{opacity:.5;cursor:not-allowed}
+.hm-mindo-chat #choices .hm-device-match{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start;width:100%;overflow-wrap:anywhere}

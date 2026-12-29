@@ -1,0 +1,110 @@
+@model List<HomeMindOrange1.Models.ContactMessage>
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string T(string en, string arabic) => ar ? arabic : en;
+    ViewData["Title"] = T("Contact Messages | HOMEmind", "رسائل التواصل | HOMEmind");
+    var search = (string?)ViewBag.Search ?? "";
+    var filter = (string?)ViewBag.Filter ?? "";
+    var currentPage = (int)ViewBag.PageNumber;
+    var pageCount = (int)ViewBag.Pages;
+    var unread = (int)ViewBag.UnreadContactMessages;
+    var total = (int)ViewBag.TotalMessages;
+    var matches = (int)ViewBag.Matches;
+}
+@section Head {
+    <partial name="~/Areas/Admin/Views/Shared/_AdminContactHead.cshtml" />
+}
+<div class="dashboard-layout">
+    @await Component.InvokeAsync("AdminSidebar")
+    <main class="main-content">
+        <partial name="~/Areas/Admin/Views/Shared/_AdminContactTopbar.cshtml" />
+        <div class="page-stack hm-contact-inbox">
+            <article class="panel hm-inbox-panel">
+                <div class="hm-inbox-heading">
+                    <div>
+                        <h2>@T("Inbox", "صندوق الوارد")</h2>
+                        <p>@total @T("messages", "رسالة")</p>
+                    </div>
+                    <span class="hm-inbox-unread">
+                        <i class="bi bi-envelope" aria-hidden="true"></i>
+                        @unread @T("unread", "غير مقروءة")
+                    </span>
+                </div>
+                <form asp-route="AdminContactInbox" method="get" class="hm-inbox-filters">
+                    <label class="hm-inbox-search">
+                        <span class="visually-hidden">@T("Search messages", "البحث في الرسائل")</span>
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input name="search" value="@search" maxlength="254" dir="auto" placeholder="@T("Search by sender, email or subject", "بحث بالاسم أو البريد أو الموضوع")" />
+                    </label>
+                    <label>
+                        <span class="visually-hidden">@T("Filter messages", "تصفية الرسائل")</span>
+                        <select name="filter">
+                            <option value="" selected="@(filter == "")">@T("All messages", "جميع الرسائل")</option>
+                            <option value="unread" selected="@(filter == "unread")">@T("Unread", "غير مقروءة")</option>
+                            <option value="read" selected="@(filter == "read")">@T("Read", "مقروءة")</option>
+                        </select>
+                    </label>
+                    <button class="btn-outline-custom" type="submit">@T("Search", "بحث")</button>
+                    @if (search.Length > 0 || filter.Length > 0)
+                    {
+                        <a class="btn-outline-custom" asp-route="AdminContactInbox">@T("Clear", "مسح")</a>
+                    }
+                </form>
+                <div class="hm-inbox-list">
+                    @foreach (var item in Model)
+                    {
+                        var preview = item.Message.Length > 145 ? item.Message[..145] + "…" : item.Message;
+                        <form method="post" asp-route="AdminContactMessageOpen" asp-route-id="@item.ContactMessageId" asp-antiforgery="true" class="hm-inbox-item">
+                            <input type="hidden" name="search" value="@search" />
+                            <input type="hidden" name="filter" value="@filter" />
+                            <input type="hidden" name="pageNumber" value="@currentPage" />
+                            <button type="submit" class="hm-inbox-row @(!item.IsRead ? "is-unread" : "")">
+                                <span class="hm-inbox-icon" aria-hidden="true"><i class="bi @(item.IsRead ? "bi-envelope-open" : "bi-envelope-fill")"></i></span>
+                                <span class="hm-inbox-sender">
+                                    <span class="hm-inbox-name" data-hm-no-translate dir="auto">@item.FullName</span>
+                                    <span class="hm-inbox-subtle" data-hm-no-translate dir="auto">@item.Email</span>
+                                </span>
+                                <span class="hm-inbox-summary">
+                                    <span class="hm-inbox-subject" data-hm-no-translate dir="auto">@item.Subject</span>
+                                    <span class="hm-inbox-preview" data-hm-no-translate dir="auto">@preview</span>
+                                </span>
+                                <span class="hm-inbox-meta">
+                                    <time data-hm-no-translate>@item.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</time>
+                                    @if (!item.IsRead)
+                                    {
+                                        <span class="hm-inbox-dot"><span class="visually-hidden">@T("Unread", "غير مقروءة")</span></span>
+                                    }
+                                    <i class="bi bi-chevron-right hm-inbox-chevron" aria-hidden="true"></i>
+                                </span>
+                            </button>
+                        </form>
+                    }
+                    @if (Model.Count == 0)
+                    {
+                        <div class="hm-inbox-empty">
+                            <i class="bi bi-inbox" aria-hidden="true"></i>
+                            <p>@(search.Length > 0 || filter.Length > 0 ? T("No matching messages.", "لا توجد رسائل مطابقة.") : T("No contact messages yet.", "لا توجد رسائل تواصل بعد."))</p>
+                        </div>
+                    }
+                </div>
+                @if (pageCount > 1)
+                {
+                    <nav class="hm-inbox-pages" aria-label="@T("Message pages", "صفحات الرسائل")">
+                        <span>@T("Page", "صفحة") @currentPage @T("of", "من") @pageCount · @matches @T("messages", "رسالة")</span>
+                        <div>
+                            @if (currentPage > 1)
+                            {
+                                <a class="btn-outline-custom" asp-route="AdminContactInbox" asp-route-search="@search" asp-route-filter="@filter" asp-route-pageNumber="@(currentPage - 1)">@T("Previous", "السابق")</a>
+                            }
+                            @if (currentPage < pageCount)
+                            {
+                                <a class="btn-outline-custom" asp-route="AdminContactInbox" asp-route-search="@search" asp-route-filter="@filter" asp-route-pageNumber="@(currentPage + 1)">@T("Next", "التالي")</a>
+                            }
+                        </div>
+                    </nav>
+                }
+            </article>
+        </div>
+        <partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
+    </main>
+</div>

@@ -1,3 +1,4 @@
+using HomeMindOrange1.Areas.Individual.Controllers;
 using HomeMindOrange1.Data;
 using HomeMindOrange1.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -22,16 +23,21 @@ public class StaffController : Controller
     }
 
     [HttpGet("service-center-staff")]
-    public async Task<IActionResult> Staff()
+    public async Task<IActionResult> Staff(string? search = null, string? availability = null, int pageNumber = 1)
     {
         var centerId = await CenterId();
         if (centerId == null) return NotFound();
-        var staff = await _context.Technicians.Include(t => t.User)
+        var query = _context.Technicians.Include(t => t.User)
             .Include(t => t.AssignedRequests)
             .Include(t => t.Categories).ThenInclude(tc => tc.Category)
-            .Where(t => t.ServiceCenterId == centerId && t.TechnicianType == "Authorized")
-            .OrderBy(t => t.TechnicianId).ToListAsync();
+            .Where(t => t.ServiceCenterId == centerId && t.TechnicianType == "Authorized");
         ViewBag.Categories = await _context.Categories.OrderBy(c => c.Name).ToListAsync();
+        search = search?.Trim();
+        if (!string.IsNullOrEmpty(search)) query = query.Where(t => (t.StaffName != null && t.StaffName.Contains(search)) || (t.User != null && t.User.FullName.Contains(search)) || (t.Specialization != null && t.Specialization.Contains(search)) || t.Categories.Any(c => c.Category.Name.Contains(search)));
+        if (availability == "available") query = query.Where(t => t.IsAvailable);
+        else if (availability == "unavailable") query = query.Where(t => !t.IsAvailable);
+        var paged = await IndividualPaging.Apply(query.OrderBy(t => t.TechnicianId), ViewData, pageNumber);
+        var staff = await paged.ToListAsync();
         return View(staff);
     }
 

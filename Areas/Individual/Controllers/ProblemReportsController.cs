@@ -26,6 +26,30 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             _environment = environment;
         }
 
+        [HttpPost("report-service-delay"), ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReportDelay(int id, string details)
+        {
+            if (string.IsNullOrWhiteSpace(details) || details.Trim().Length > 2000) return BadRequest("Enter a description up to 2000 characters.");
+            var uid = _userManager.GetUserId(User);
+            await using var tx = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT ServiceRequestId FROM dbo.ServiceRequests WITH (UPDLOCK, HOLDLOCK) WHERE ServiceRequestId = {id}");
+            var request = await _context.ServiceRequests.Include(r => r.ProblemReport).SingleOrDefaultAsync(r => r.ServiceRequestId == id && r.UserId == uid && r.Device.UserId == uid);
+            if (request == null) return NotFound();
+            if (request.RequestStatus is not ("Pending" or "Assigned" or "WaitingApproval" or "InProgress")) return BadRequest("This request is no longer active.");
+            if (request.ProblemReport != null) return Conflict("A report already exists. Check its status in service history.");
+            _context.ServiceProblemReports.Add(new ServiceProblemReport { ServiceRequestId = id, ProblemType = "Provider not responding", Details = details.Trim() });
+            await NotifyAdminsAsync(id);
+            await _context.SaveChangesAsync(); await tx.CommitAsync();
+            TempData["Success"] = "Your report was sent to the administrator.";
+            return RedirectToAction("ServicesHistory", "ServicesHistory");
+        }
+
+        private async Task NotifyAdminsAsync(int id)
+        {
+            var admins = await (from u in _context.UserRoles join r in _context.Roles on u.RoleId equals r.Id where r.Name == "Admin" select u.UserId).Distinct().ToListAsync();
+            foreach (var admin in admins) _context.Notifications.Add(new Notification { UserId = admin, Title = "Service problem report", Message = "Review request HM-" + id, TargetUrl = "/admin-request-details?id=" + id });
+        }
+
         [HttpGet("report-problem")]
         public async Task<IActionResult> ReportProblem(int? serviceRequestId)
         {
@@ -36,7 +60,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
 
             var request = await _context.ServiceRequests
                 .AsNoTracking()
-                .Include(r => r.Device)
+                .Include(r => r.Device).Include(r => r.Invoice)
                 .FirstOrDefaultAsync(r =>
                     r.ServiceRequestId == serviceRequestId.Value &&
                     r.UserId == userId);
@@ -44,10 +68,9 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             if (request == null)
                 return NotFound();
 
-            if (request.RequestStatus != "Completed" ||
-                !request.CompletedAt.HasValue ||
-                request.CompletedAt.Value > DateTime.UtcNow ||
-                request.CompletedAt.Value.AddDays(14) < DateTime.UtcNow)
+            if (!(request.RequestStatus == "AwaitingPayment" && request.Invoice != null) &&
+                (request.RequestStatus != "Completed" || !request.CompletedAt.HasValue ||
+                 request.CompletedAt.Value > DateTime.UtcNow || request.CompletedAt.Value.AddDays(14) < DateTime.UtcNow))
             {
                 TempData["Error"] = "This service is not eligible for a problem report.";
                 return RedirectToAction("ServicesHistory", "ServicesHistory");
@@ -74,7 +97,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
         {
             var userId = _userManager.GetUserId(User);
 
-            var request = await _context.ServiceRequests
+            var request = await _context.ServiceRequests.Include(r => r.Invoice)
                 .FirstOrDefaultAsync(r =>
                     r.ServiceRequestId == serviceRequestId &&
                     r.UserId == userId);
@@ -82,10 +105,9 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             if (request == null)
                 return NotFound();
 
-            if (request.RequestStatus != "Completed" ||
-                !request.CompletedAt.HasValue ||
-                request.CompletedAt.Value > DateTime.UtcNow ||
-                request.CompletedAt.Value.AddDays(14) < DateTime.UtcNow)
+            if (!(request.RequestStatus == "AwaitingPayment" && request.Invoice != null) &&
+                (request.RequestStatus != "Completed" || !request.CompletedAt.HasValue ||
+                 request.CompletedAt.Value > DateTime.UtcNow || request.CompletedAt.Value.AddDays(14) < DateTime.UtcNow))
             {
                 TempData["Error"] = "This service is not eligible for a problem report.";
                 return RedirectToAction("ServicesHistory", "ServicesHistory");
@@ -193,6 +215,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             try
             {
                 _context.ServiceProblemReports.Add(report);
+                await NotifyAdminsAsync(serviceRequestId);
                 await _context.SaveChangesAsync();
             }
             catch

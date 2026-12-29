@@ -1,30 +1,26 @@
+@using HomeMindOrange1.Services
 
 @model IReadOnlyList<HomeMindOrange1.Models.ServiceRequest>
 @{
     ViewData["Title"] = "Services & History | HOMEmind";
     ViewData["BodyClass"] = "app-page role-individual";
 
-    var pending = Model.Where(r =>
-        r.RequestStatus == "Pending" ||
-        r.RequestStatus == "Escalated").ToList();
-
-    var active = Model.Where(r =>
-        r.RequestStatus == "Assigned" ||
-        r.RequestStatus == "InProgress" ||
-        r.RequestStatus == "WaitingApproval").ToList();
-
     var completed = Model.Where(r =>
-        r.RequestStatus == "Completed").ToList();
+        r.RequestStatus == "Completed").OrderByDescending(r => r.CompletedAt ?? r.CreatedAt).ThenByDescending(r => r.ServiceRequestId).ToList();
 
     var current = Model.Where(r =>
         r.RequestStatus != "Completed" &&
-        r.RequestStatus != "Cancelled").ToList();
+        r.RequestStatus != "Cancelled" && r.RequestStatus != "Rejected").ToList();
 
     var now = DateTime.UtcNow;
+    var historyFilter = ViewData["HistoryFilter"] as string ?? "all";
+    var deviceScope = (int?)ViewData["HistoryDeviceId"];
+    var slots = new[] { "10:00 AM – 12:00 PM", "12:00 PM – 02:00 PM", "02:00 PM – 04:00 PM", "04:00 PM – 06:00 PM", "06:00 PM – 08:00 PM" };
     var arHistory = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
 }
 
 @section Head {
+<link rel="stylesheet" href="~/css/hm-cycle.css" asp-append-version="true" />
 <link href="~/css/service-notification-polish.css" rel="stylesheet" asp-append-version="true"/>
     <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"
           rel="icon" type="image/svg+xml" />
@@ -51,6 +47,7 @@
     <link rel="stylesheet" href="~/css/workflow.css" />
     <link rel="stylesheet" href="~/css/theme.css" />
     <link rel="stylesheet" href="~/css/logo.css" />
+    <link rel="stylesheet" href="~/css/hm-service-refinement.css" asp-append-version="true" />
 }
 
 <div class="dashboard-layout">
@@ -114,7 +111,15 @@
         <!-- ================= SUMMARY CARDS ================= -->
 
         <section class="stats-grid">
-
+        @if (historyFilter == "completed")
+        {
+            <div class="stat-card"><div class="stat-icon completed-icon"><i class="bi bi-check-circle"></i></div><div><span>@(arHistory ? "الخدمات المكتملة" : "Completed services")</span><strong>@ViewBag.Completed</strong></div></div>
+            <div class="stat-card"><div class="stat-icon cost-icon"><i class="bi bi-receipt"></i></div><div><span>@(arHistory ? "إجمالي الفواتير" : "Total invoiced")</span><strong>@(((decimal)ViewBag.Invoiced).ToString("F2")) JOD</strong></div></div>
+            <div class="stat-card"><div class="stat-icon pending-icon"><i class="bi bi-box-seam"></i></div><div><span>@(arHistory ? "بنود الفواتير" : "Invoice items")</span><strong>@ViewBag.InvoiceItems</strong></div></div>
+            <div class="stat-card"><div class="stat-icon active-icon"><i class="bi bi-tools"></i></div><div><span>@(arHistory ? "الأجهزة التي تمت صيانتها" : "Devices serviced")</span><strong>@ViewBag.DevicesServiced</strong></div></div>
+        }
+        else
+        {
             <div class="stat-card">
                 <div class="stat-icon active-icon">
                     <i class="bi bi-broadcast-pin"></i>
@@ -122,8 +127,8 @@
 
                 <div>
                     <span>Active Services</span>
-                    <strong>@active.Count</strong>
-                    <small>Currently in progress</small>
+                    <strong>@ViewBag.Active</strong>
+                    <small>Repairs & unpaid invoices</small>
                 </div>
             </div>
 
@@ -134,7 +139,7 @@
 
                 <div>
                     <span>Pending Requests</span>
-                    <strong>@pending.Count</strong>
+                    <strong>@ViewBag.Pending</strong>
                     <small>Waiting for provider</small>
                 </div>
             </div>
@@ -146,7 +151,7 @@
 
                 <div>
                     <span>Completed</span>
-                    <strong>@completed.Count</strong>
+                    <strong>@ViewBag.Completed</strong>
                     <small>Services completed</small>
                 </div>
             </div>
@@ -158,16 +163,24 @@
 
                 <div>
                     <span>Total Spent</span>
-                    <strong>@(Model.Where(r => r.Payment != null && r.Payment.PaymentStatus == "Paid").Sum(r => r.Payment!.Amount).ToString("F2")) JOD</strong>
+                    <strong>@(((decimal)ViewBag.TotalSpent).ToString("F2")) JOD</strong>
                     <small>Total paid services</small>
                 </div>
             </div>
 
+        }
         </section>
 
+        <nav class="hm-history-filters" aria-label="@(arHistory ? "تصفية الخدمات" : "Filter services")">
+            @foreach (var filter in new[] { (Key: "all", En: "All services", Ar: "كل الخدمات"), (Key: "payment", En: "Awaiting payment", Ar: "بانتظار الدفع"), (Key: "completed", En: "Completed", Ar: "مكتملة") })
+            {
+                <a asp-area="Individual" asp-controller="ServicesHistory" asp-action="ServicesHistory" asp-route-filter="@filter.Key" asp-route-deviceId="@deviceScope" class="@(historyFilter == filter.Key ? "selected" : "")" aria-current="@(historyFilter == filter.Key ? "page" : null)">@(arHistory ? filter.Ar : filter.En)</a>
+            }
+            @if (deviceScope.HasValue) { <a class="hm-history-clear" href="~/services-history">@(arHistory ? "كل الأجهزة" : "All devices")</a> }
+        </nav>
         <!-- ================= ACTIVE SERVICES ================= -->
 
-        <section class="section-block">
+        <section class="section-block" hidden="@(historyFilter == "completed")">
 
             <div class="section-heading">
 
@@ -177,7 +190,7 @@
                 </div>
 
                 <span class="count-badge">
-                    @current.Count Requests
+                    @ViewData["currentPageTotal"] Requests
                 </span>
 
             </div>
@@ -188,10 +201,8 @@
                 {
                     <div class="service-card">
                         <div class="service-info">
-                            <h3>No active service requests yet</h3>
-                            <p>
-                                Start by requesting service for one of your devices.
-                            </p>
+                            <h3>@(historyFilter == "payment" ? (arHistory ? "لا توجد طلبات بانتظار الدفع" : "No requests awaiting payment") : (arHistory ? "لا توجد طلبات نشطة" : "No active service requests yet"))</h3>
+                            @if (historyFilter == "all") { <p>@(arHistory ? "يمكنك طلب خدمة لأحد أجهزتك." : "Start by requesting service for one of your devices.")</p> }
                         </div>
                     </div>
                 }
@@ -210,7 +221,7 @@
                         : "pending";
 
                     <article class="service-card"
-                             data-service-id="@request.ServiceRequestId">
+                             data-service-id="@request.ServiceRequestId" data-live-version="@MaintenanceWorkflow.Version(request)">
 
                         <div class="service-main">
 
@@ -224,8 +235,8 @@
 
                                     <h3>@request.Device?.Name</h3>
 
-                                    <span class="status hm-status-pill @statusClass">
-                                        <span data-live-status="@request.ServiceRequestId">@request.RequestStatus</span>
+                                    <span class="hm-cycle-badge @MaintenanceWorkflow.Tone(MaintenanceWorkflow.Stage(request))">
+                                        <span data-live-status="@request.ServiceRequestId">@MaintenanceWorkflow.Label(MaintenanceWorkflow.Stage(request), arHistory)</span>
                                     </span>
 
                                 </div>
@@ -261,61 +272,70 @@
 
                         </div>
 
-                        <div class="service-side">
-
-                            <div class="price">—</div>
-                            @if (request.RequestStatus == "WaitingApproval")
+                        <div class="hm-cycle-card-track"><partial name="~/Views/Shared/_MaintenanceStages.cshtml" model="request" /></div>
+                        <div class="hm-history-actions">
+                            @if (request.RequestStatus == "Pending")
                             {
-                                <a class="primary-button" href="@Url.Content("~/estimate-approval?id=" + request.ServiceRequestId)">Review Estimate</a>
+                                <form method="post" action="/live-dispatch/cancel" class="hm-history-cancel">
+                                    @Html.AntiForgeryToken()<input type="hidden" name="id" value="@request.ServiceRequestId" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle"></i> @(arHistory ? "إلغاء الطلب" : "Cancel request")</button>
+                                </form>
                             }
-
-                            <button type="button"
-                                    class="details-link"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#requestDetails-@request.ServiceRequestId">
-
-                                View Details
-                                <i class="bi bi-arrow-right"></i>
-
-                            </button>
-
+                            <div class="hm-history-actions-main">
+                                @if (request.Invoice != null) { <strong>@request.Invoice.TotalAmount.ToString("F2") JOD</strong> }
+                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#requestDetails-@request.ServiceRequestId"><i class="bi bi-eye"></i> @(arHistory ? "عرض التفاصيل" : "View details")</button>
+                                @if (request.RequestStatus == "WaitingApproval" && request.Estimates.Any())
+                                { <a class="btn hm-history-primary btn-sm" href="@Url.Content("~/estimate-approval?id=" + request.ServiceRequestId)">@(arHistory ? "مراجعة التقدير" : "Review estimate")</a> }
+                                @if (request.RequestStatus == "AwaitingPayment")
+                                { <a class="btn hm-history-primary btn-sm" href="@Url.Content("~/invoice-payment?id=" + request.ServiceRequestId)">@(request.Payment != null ? (arHistory ? "متابعة الفاتورة" : "Track invoice") : (arHistory ? "عرض الفاتورة والدفع" : "View invoice & pay"))</a> }
+                            </div>
                         </div>
-
+                        @{
+                            var slot = Array.IndexOf(slots, request.PreferredTime);
+                            var overdue = request.PreferredDate.HasValue && (request.PreferredDate.Value.Date < JordanTime.Today || (slot >= 0 && JordanTime.SlotEnded(request.PreferredDate.Value, slot)));
+                            var canFollowUp = request.RequestStatus == "Pending" || ((request.RequestStatus is "Assigned" or "InProgress") && overdue);
+                        }
+                        @if (request.ProblemReport != null || canFollowUp)
+                        {
+                            <details class="hm-history-followup hm-clean-disclosure">
+                                <summary>@(arHistory ? "متابعة أو بلاغ تأخير" : "Follow-up or delay report")</summary>
+                                @if (request.ProblemReport != null)
+                                {
+                                    <p>@request.ProblemReport.Status · @request.ProblemReport.ResolutionNotes</p>
+                                }
+                                else
+                                {
+                                    <form method="post" action="/report-service-delay">@Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@request.ServiceRequestId" />
+                                        <label>@(arHistory ? "وصف المشكلة" : "Describe the issue")<textarea name="details" maxlength="2000" required class="form-control"></textarea></label>
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm">@(arHistory ? "إرسال للأدمن" : "Send to administrator")</button>
+                                    </form>
+                                }
+                            </details>
+                        }
                     </article>
                 }
 
             </div>
-
+            <partial name="~/Areas/Individual/Views/Shared/_IndividualPager.cshtml" model='@("currentPage")' />
         </section>
 
         <!-- ================= SERVICE HISTORY ================= -->
 
-        <section class="section-block history-section">
+        <section class="section-block history-section" hidden="@(historyFilter == "payment" && !completed.Any())">
 
             <div class="section-heading">
 
                 <div>
                     <p class="section-label">SERVICE HISTORY</p>
-                    <h2>Recent Completed Services</h2>
+                    <h2>Completed Services</h2>
                 </div>
 
-                <div class="view-all-group">
-
-                    <a href="~/rate-technician" class="view-all">
-                        Rate a Technician
-                        <i class="bi bi-star" aria-hidden="true"></i>
-                    </a>
-
-                    <a href="~/management/maintenance-history"
-                       class="view-all">
-                        View Full History
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-
-                </div>
+                <span class="count-badge">@ViewData["completedPageTotal"] @(arHistory ? "سجل" : "records")</span>
 
             </div>
 
+            <div class="ind-list-panel">
             <div class="history-card">
 
                 <div class="history-table">
@@ -327,6 +347,7 @@
                         <span>Date</span>
                         <span>Cost</span>
                         <span>Status</span>
+                        <span>@(arHistory ? "الإجراءات" : "Actions")</span>
                     </div>
 
                     @if (!completed.Any())
@@ -338,10 +359,7 @@
 
                     @foreach (var request in completed)
                     {
-                        var canReport =
-                            request.CompletedAt.HasValue &&
-                            request.CompletedAt.Value <= now &&
-                            request.CompletedAt.Value.AddDays(14) >= now;
+                        var covered = request.ServiceCenterId.HasValue && request.WarrantyStatus == "UnderWarranty" && request.WarrantyClaim?.Status == "Approved";
 
                         <div class="table-row">
 
@@ -349,8 +367,10 @@
 
                             <div class="table-device">
 
-                                <span class="mini-icon">
-                                    <i class="bi bi-tools"></i>
+                                <span class="mini-icon hm-device-thumb">
+                                    @if (!string.IsNullOrWhiteSpace(request.Device?.ImagePath))
+                                    { <img src="@request.Device.ImagePath" alt="" loading="lazy" /> }
+                                    else { <i class="bi bi-tools"></i> }
                                 </span>
 
                                 <div>
@@ -362,7 +382,7 @@
 
                             <!-- SERVICE -->
 
-                            <span>@request.ProblemTitle</span>
+                            <span>@request.ServiceType</span>
 
                             <!-- TECHNICIAN -->
 
@@ -380,93 +400,46 @@
 
                             <!-- COST -->
 
-                            <strong>@(request.Invoice == null ? "—" : request.Invoice.TotalAmount.ToString("F2") + " JOD")</strong>
+                            <strong>@(request.Invoice == null ? (covered ? (arHistory ? "مغطاة" : "Covered") : (arHistory ? "غير مفوترة" : "Not invoiced")) : request.Invoice.TotalAmount.ToString("F2") + " JOD")</strong>
 
-                            <!-- STATUS AND REPORT BUTTON -->
-
-                            <div>
-
-                                <span class="completed-status">
-                                    Completed
-                                </span>
-
-                                <button type="button" class="view-all d-block mt-2 btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#requestDetails-@request.ServiceRequestId">View Details</button>
-                                @if (request.Invoice != null && request.Technician?.TechnicianType == "Independent")
-                                {
-                                    <a class="view-all d-block mt-2" href="@Url.Content("~/invoice-payment?id=" + request.ServiceRequestId)">@(request.Payment == null ? "Review Invoice" : request.Payment.PaymentStatus == "Paid" ? "View Invoice & Receipt" : "View Payment")</a>
-                                }
-                                @if (request.Payment?.PaymentStatus == "Paid" && request.TechnicianId != null)
-                                {
-                                    if (request.Review == null)
-                                    {
-                                        <a class="view-all d-block mt-2" href="@Url.Content("~/rate-technician?serviceRequestId=" + request.ServiceRequestId)">Rate Technician</a>
-                                    }
-                                    else
-                                    {
-                                        <span class="d-block mt-2"><i class="bi bi-star-fill text-warning"></i> @request.Review.Rating / 5</span>
-                                    }
-                                }
-                                @if (request.ProblemReport != null)
-                                {
-                                    <span class="badge bg-warning text-dark d-block mt-2">
-                                        @(request.ProblemReport.Status == "Pending"
-                                            ? "Report Pending"
-                                            : request.ProblemReport.Status)
-                                    </span>
-                                }
-                                else if (canReport)
-                                {
-                                    <a asp-area="Individual" asp-controller="ProblemReports"
-                                       asp-action="ReportProblem"
-                                       asp-route-serviceRequestId="@request.ServiceRequestId"
-                                       class="view-all d-block mt-2">
-                                        <i class="bi bi-flag" aria-hidden="true"></i>
-                                        Report a Problem
-                                    </a>
-                                }
-                                else
-                                {
-                                    <span class="text-muted small d-block mt-2">
-                                        Report Period Expired
-                                    </span>
-                                }
-
+                            <div><span class="completed-status">@(arHistory ? "مكتملة" : "Completed")</span>
+                                @if (request.Invoice != null && request.Payment?.PaymentStatus != "Paid")
+                                { <small class="hm-history-payment-state">@(arHistory ? "بانتظار الدفع" : "Awaiting payment")</small> }
                             </div>
-
+                            <div class="hm-history-row-actions">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#requestDetails-@request.ServiceRequestId"><i class="bi bi-eye"></i> @(arHistory ? "التفاصيل" : "Details")</button>
+                                @if (request.Invoice != null && request.Payment?.PaymentStatus == "Paid")
+                                {
+                                    <a class="btn btn-outline-secondary btn-sm" href="/payment-receipt?id=@request.ServiceRequestId"><i class="bi bi-receipt"></i> @(arHistory ? "عرض الإيصال" : "View receipt")</a>
+                                }
+                                else if (request.Invoice != null && request.Technician?.TechnicianType == "Independent")
+                                {
+                                    <a class="btn hm-history-primary btn-sm" href="/invoice-payment?id=@request.ServiceRequestId">@(arHistory ? "الفاتورة" : "Invoice")</a>
+                                }
+                            </div>
                         </div>
                     }
 
                 </div>
 
             </div>
-
+            <partial name="~/Areas/Individual/Views/Shared/_IndividualPager.cshtml" model='@("completedPage")' />
+            </div>
         </section>
 
         <!-- ================= CTA ================= -->
 
-        <section class="service-cta">
-
-            <div>
-
-                <span>NEED PROFESSIONAL HELP?</span>
-
-                <h2>
-                    Something wrong with your equipment?
-                </h2>
-
-                <p>
-                    Choose an available technician for your next repair.
-                </p>
-
-            </div>
-
-            <a href="~/live-dispatch" class="cta-button">
-                Request a Technician
-                <i class="bi bi-arrow-right" aria-hidden="true"></i>
-            </a>
-
-        </section>
-
+        @if (Model.Any(r => r.RequestStatus == "Cancelled" || r.RequestStatus == "Rejected"))
+        {
+            <section class="section-block ind-closed">
+                <div class="section-heading"><h2>@(arHistory ? "الطلبات المغلقة" : "Closed requests")</h2></div>
+                @foreach (var request in Model.Where(r => r.RequestStatus == "Cancelled" || r.RequestStatus == "Rejected"))
+                {
+                    <div class="ind-closed-row"><strong>HM-@request.ServiceRequestId · @request.Device.Name</strong><span class="ind-closed-status">@(request.RequestStatus == "Rejected" ? (arHistory ? "رفضه الفني" : "Declined by technician") : (arHistory ? "ملغى" : "Cancelled"))</span><button class="ind-filter" type="button" data-bs-toggle="modal" data-bs-target="#requestDetails-@request.ServiceRequestId">View Details</button></div>
+                }
+                <partial name="~/Areas/Individual/Views/Shared/_IndividualPager.cshtml" model='@("closedPage")' />
+            </section>
+        }
         <!-- ================= REQUEST DETAILS MODALS ================= -->
 
         @foreach (var request in Model)
@@ -500,22 +473,25 @@
 
                             <section class="rounded-3 border p-3 mb-3" style="background:var(--c-soft);color:var(--c-text)">
                                 <h6>@(arHistory ? "متابعة الصيانة" : "Service tracking")</h6>
-                                <p data-live-status="@request.ServiceRequestId">@request.RequestStatus</p>
+                                <p data-live-status="@request.ServiceRequestId">@MaintenanceWorkflow.Label(MaintenanceWorkflow.Stage(request), arHistory)</p>
                                 <ol class="hm-live-timeline" data-live-history="@request.ServiceRequestId">
                                     @foreach (var entry in request.StatusHistory.OrderBy(h => h.ChangedAt))
                                     {
-                                        <li>@entry.Status — @entry.ChangedAt.ToString("yyyy-MM-dd HH:mm") UTC</li>
+                                        <li>@MaintenanceWorkflow.Label(entry.Status, arHistory) — @entry.ChangedAt.ToString("yyyy-MM-dd HH:mm") UTC</li>
                                     }
                                 </ol>
                             </section>
-                            @if (request.RequestStatus != "Completed" && request.RequestStatus != "Cancelled" && request.RequestStatus != "Pending" && request.RequestStatus != "Escalated")
-                            {
-                                var phone = request.Technician?.User?.PhoneNumber ?? request.ServiceCenter?.User?.PhoneNumber;
-                                if (!string.IsNullOrWhiteSpace(phone))
-                                {
-                                    <p><a class="btn btn-outline-secondary" href="tel:@phone"><i class="bi bi-telephone"></i> @(arHistory ? "تواصل مع مقدم الخدمة" : "Contact provider")</a></p>
-                                }
+                            @{
+                                var number = ProviderContact.InternationalNumber(request.Technician?.User?.PhoneNumber ?? request.ServiceCenter?.User?.PhoneNumber);
                             }
+                            @if (number != null)
+                            {
+                                <p class="d-flex flex-wrap gap-2"><a class="btn btn-outline-secondary" href="@("tel:+" + number)" data-no-transition><i class="bi bi-telephone"></i> @(arHistory ? "اتصال بالفني" : "Call provider")</a><a class="btn btn-outline-success" href="@("https://wa.me/" + number)" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"></i> WhatsApp</a></p>
+                            }
+                            else if (request.TechnicianId.HasValue || request.ServiceCenterId.HasValue)
+                            { <p class="text-muted">@(arHistory ? "لم يضف مقدم الخدمة رقم اتصال صالحًا." : "The provider has not added a valid contact number.")</p> }
+                            @if (request.Estimates.Any())
+                            { <a class="btn btn-outline-primary mb-3" href="@Url.Content("~/estimate-approval?id=" + request.ServiceRequestId)">@(arHistory ? "التقدير ومراحل الإصلاح" : "Estimate and repair details")</a> }
                             @if (request.Invoice != null)
                             {
                                 <section class="border rounded-3 p-3 mb-3" id="invoice-@request.ServiceRequestId">
@@ -529,10 +505,29 @@
                                     </tbody></table></div>
                                     <strong>Total: @request.Invoice.TotalAmount.ToString("F2") JOD</strong>
                                     <p>Payment: @(request.Payment?.PaymentStatus ?? "Unpaid")</p>
-                                    @if (request.Payment?.PaymentStatus == "Paid")
+                                    <a class="btn btn-outline-secondary" href="@Url.Content("~/service-invoice/" + request.ServiceRequestId + ".pdf")" download>@(arHistory ? "تنزيل الفاتورة PDF" : "Download invoice PDF")</a>
+                                    @if (request.Payment?.PaymentStatus == "Paid" && request.RequestStatus == "Completed")
+                                    { <a class="btn btn-outline-secondary" href="/payment-receipt?id=@request.ServiceRequestId">@(arHistory ? "عرض الإيصال" : "View receipt")</a> }
+                                    else if (request.Technician?.TechnicianType == "Independent")
+                                    { <a class="btn btn-primary" href="@Url.Content("~/invoice-payment?id=" + request.ServiceRequestId)">@(arHistory ? "الفاتورة والدفع" : "Invoice and payment")</a> }
+                                </section>
+                            }
+
+                            @if (request.RequestStatus == "Completed")
+                            {
+                                <section class="hm-history-modal-actions border rounded-3 p-3 mb-3">
+                                    <h6>@(arHistory ? "التقييم والدعم" : "Rating & support")</h6>
+                                    @if (request.Payment?.PaymentStatus == "Paid" && request.TechnicianId != null)
                                     {
-                                        <a class="btn btn-outline-secondary" href="@Url.Content("~/services-history/invoice/" + request.ServiceRequestId)">@(arHistory ? "تنزيل الفاتورة" : "Download invoice")</a>
+                                        if (request.Review == null)
+                                        { <a class="btn btn-outline-primary btn-sm" href="/rate-technician?serviceRequestId=@request.ServiceRequestId">@(arHistory ? "تقييم الفني" : "Rate technician")</a> }
+                                        else { <p><i class="bi bi-star-fill text-warning"></i> @request.Review.Rating / 5</p> }
                                     }
+                                    @if (request.ProblemReport != null)
+                                    { <p>@request.ProblemReport.Status · @request.ProblemReport.ResolutionNotes</p> }
+                                    else if (request.CompletedAt.HasValue && request.CompletedAt.Value <= now && request.CompletedAt.Value.AddDays(14) >= now)
+                                    { <a class="btn btn-outline-danger btn-sm" asp-area="Individual" asp-controller="ProblemReports" asp-action="ReportProblem" asp-route-serviceRequestId="@request.ServiceRequestId">@(arHistory ? "الإبلاغ عن مشكلة" : "Report a problem")</a> }
+                                    else { <p class="text-muted small">@(arHistory ? "انتهت مهلة الإبلاغ" : "Report period expired")</p> }
                                 </section>
                             }
 
@@ -548,7 +543,7 @@
 
                             <p>
                                 <strong>Status:</strong>
-                                <span data-live-status="@request.ServiceRequestId">@request.RequestStatus</span>
+                                <span data-live-status="@request.ServiceRequestId">@MaintenanceWorkflow.Label(MaintenanceWorkflow.Stage(request), arHistory)</span>
                             </p>
 
                             <p>
@@ -563,12 +558,16 @@
                                   "Not Assigned")
                             </p>
 
+                            @if (request.CompletedAt.HasValue)
+                            {
+                                <p><strong>@(arHistory ? "تاريخ ووقت الاكتمال" : "Completed date & time"):</strong> @request.CompletedAt.Value.ToString("MMM dd, yyyy HH:mm") UTC</p>
+                            }
                             <p>
                                 <strong>Created:</strong>
                                 @request.CreatedAt.ToString("MMM dd, yyyy")
                             </p>
 
-                            <p>
+                            <div>
                                 <strong>Problem:</strong>
                                 @request.ProblemDescription
                                 @if (request.WarrantyClaim?.Status == "Rejected")
@@ -576,7 +575,7 @@
                                     <p class="text-danger mt-2"><strong>Warranty rejected:</strong> @request.WarrantyClaim.DecisionNotes</p>
                                     <a class="btn btn-outline-primary" href="@Url.Content("~/live-dispatch?rejectedRequestId=" + request.ServiceRequestId)">Request paid independent repair</a>
                                 }
-                            </p>
+                            </div>
 
                         </div>
 
@@ -671,19 +670,9 @@
                 <span>Notifications</span>
             </a>
 
-            <a class="more-item" href="~/management/maintenance-history">
-                <i class="bi bi-clock-history" aria-hidden="true"></i>
-                <span>Maintenance History</span>
-            </a>
-
             <a class="more-item" href="~/management/warranty">
                 <i class="bi bi-shield-check" aria-hidden="true"></i>
                 <span>Warranty Center</span>
-            </a>
-
-            <a class="more-item" href="~/management/repair-replace">
-                <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-                <span>Repair vs Replace</span>
             </a>
 
             <a class="more-item" href="~/profile">
@@ -704,7 +693,7 @@
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/animations.js"></script>
+    <script src="~/js/animations.js" asp-append-version="true"></script>
     <script src="~/js/service-history-live.js" asp-append-version="true"></script>
 <script>document.addEventListener('DOMContentLoaded',()=>{const id=new URLSearchParams(location.search).get('details');if(id&&/^\d+$/.test(id)){const el=document.getElementById('requestDetails-'+id);if(el)bootstrap.Modal.getOrCreateInstance(el).show();}});</script>
     <script src="~/js/ai-floating-assistant.js"></script>

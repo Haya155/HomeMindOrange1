@@ -1,0 +1,68 @@
+@model HomeMindOrange1.Areas.Company.Controllers.CompanyInsights
+@{
+    var maxPaid = Model.Branches.Select(b => b.Paid).DefaultIfEmpty(0m).Max();
+    var maxRepairs = Model.Branches.Select(b => b.RepairsThisMonth).DefaultIfEmpty(0).Max();
+    var highestPaid = string.Join(", ", Model.Branches.Where(b => maxPaid > 0 && b.Paid == maxPaid).Select(b => b.Name));
+    var highestRepairs = string.Join(", ", Model.Branches.Where(b => maxRepairs > 0 && b.RepairsThisMonth == maxRepairs).Select(b => b.Name));
+    var repeated = Model.Assets.Where(a => a.Repairs >= 2).OrderByDescending(a => a.Repairs).ThenByDescending(a => a.Paid).ToList();
+}
+<article class="panel hm-company-analytics" id="branch-analytics">
+    <div class="panel-header"><div><h2>Branch analytics</h2><p>Compare confirmed payments and completed repairs this month.</p></div><a class="btn-primary-custom" href="@Url.Action("AiAssistant","AiAssistant",new {area="Company",feature="BusinessAI",locationId=ViewData["WorkspaceBranchId"]})">Analyze Business</a></div>
+    <div class="hm-company-kpis">
+        <div><small>Highest spending</small><strong>@(maxPaid > 0 ? highestPaid : "No payments yet")</strong><span>@maxPaid.ToString("N2") JOD</span></div>
+        <div><small>Most completed repairs</small><strong>@(maxRepairs > 0 ? highestRepairs : "No completed repairs yet")</strong><span>@maxRepairs repairs</span></div>
+        <div><small>Devices with repeated repairs</small><strong>@repeated.Count</strong><span>2 or more completed repairs · lifetime</span></div>
+    </div>
+    <div class="hm-company-charts">
+        <section><h3>Paid maintenance costs</h3>
+        @foreach(var b in Model.Branches.OrderByDescending(b => b.Paid)) {
+            <div class="hm-company-bar"><div><span>@b.Name</span><strong>@b.Paid.ToString("N2") JOD</strong></div><progress value="@b.Paid.ToString(System.Globalization.CultureInfo.InvariantCulture)" max="@Math.Max(1m,maxPaid).ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="@b.Name"></progress></div>
+        }</section>
+        <section><h3>Completed repairs</h3>
+        @foreach(var b in Model.Branches.OrderByDescending(b => b.RepairsThisMonth)) {
+            <div class="hm-company-bar"><div><span>@b.Name</span><strong>@b.RepairsThisMonth</strong></div><progress value="@b.RepairsThisMonth" max="@Math.Max(1,maxRepairs)" aria-label="@b.Name"></progress></div>
+        }</section>
+    </div>
+</article>
+<article class="panel">
+    <div class="panel-header"><h2>Branch comparison and monthly budget</h2></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Branch</th><th>Equipment</th><th>Open requests</th><th>Repairs this month</th><th>Paid this month (JOD)</th><th>Monthly budget (JOD)</th><th>Budget used (%)</th><th>Remaining (JOD)</th></tr></thead><tbody>
+    @foreach (var b in Model.Branches) {
+        <tr><td>@b.Name</td><td>@b.Devices</td><td>@b.Open</td><td>@b.RepairsThisMonth</td><td>@b.Paid.ToString("N2")</td><td>
+        @if (b.Id.HasValue) {
+            <form method="post" asp-area="Company" asp-controller="Locations" asp-action="Budget" class="d-flex flex-wrap gap-2">
+                <input type="hidden" name="id" value="@b.Id" />
+                <input class="form-control" style="max-width:130px" type="number" name="amount" min="0" max="100000000" step="0.01" value="@(b.Budget?.ToString(System.Globalization.CultureInfo.InvariantCulture))" aria-label="Monthly budget" />
+                <button class="btn-outline-custom" type="submit">Save</button>
+            </form>
+        } else { <span>—</span> }
+        </td><td>
+            <div class="hm-budget-usage is-@b.BudgetUsageState">
+                @if (b.BudgetUsedPercent is decimal percent) {
+                    <strong>@percent.ToString("0.#")%</strong>
+                    <progress max="100" value="@Math.Clamp(percent, 0m, 100m).ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="Budget used (%)"></progress>
+                    @if (b.BudgetUsageState == "danger") { <small>@(b.Paid > b.Budget ? "Over budget" : "Budget reached")</small> }
+                    else if (b.BudgetUsageState == "warning") { <small>Near budget limit</small> }
+                } else {
+                    <span>@(b.BudgetUsageState == "unset" ? "Not set" : b.BudgetUsageState == "danger" ? "Over budget" : "Zero budget")</span>
+                }
+            </div>
+        </td><td>@(b.Budget.HasValue ? (b.Budget.Value-b.Paid).ToString("N2") : "—")</td></tr>
+    }
+    </tbody></table></div>
+    <p>Budget repeats monthly. Clear the amount to remove the budget.</p>
+</article>
+<article class="panel"><div class="panel-header"><h2>Attention required</h2></div>
+    <div class="link-chips">
+        <a href="@Url.Content("~/company-warranty?attention=reminder" + (ViewData["WorkspaceBranchId"] != null ? "&locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : ""))"><strong>@Model.Assets.Count(a => a.Due.HasValue && a.Due.Value.Date >= Model.Today && a.Due.Value.Date <= Model.Today.AddDays(a.ReminderDays))</strong><small>Scheduled reminders due</small></a>
+        <a href="@Url.Content("~/company-warranty?attention=overdue" + (ViewData["WorkspaceBranchId"] != null ? "&locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><strong>@Model.Assets.Count(a => a.Due.HasValue && a.Due.Value.Date < Model.Today)</strong><small>Overdue maintenance</small></a>
+        <a href="@Url.Content("~/company-warranty?attention=upcoming" + (ViewData["WorkspaceBranchId"] != null ? "&locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><strong>@Model.Assets.Count(a => a.Due.HasValue && a.Due.Value.Date >= Model.Today && a.Due.Value.Date <= Model.Today.AddDays(30))</strong><small>Maintenance due within 30 days</small></a>
+        <a href="@Url.Content("~/company-warranty?attention=warranty" + (ViewData["WorkspaceBranchId"] != null ? "&locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><strong>@Model.Assets.Count(a => a.Warranty.HasValue && a.Warranty.Value.Date >= Model.Today && a.Warranty.Value.Date <= Model.Today.AddDays(30))</strong><small>Warranty expires within 30 days</small></a>
+        <a href="@Url.Content("~/company-dashboard" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "#repeated-repairs")"><strong>@Model.Assets.Count(a => a.Repairs >= 2)</strong><small>Devices with repeated completed repairs</small></a>
+    </div>
+</article>
+<article class="panel" id="repeated-repairs"><div class="panel-header"><h2>Equipment costs &amp; repeated repairs</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Branch</th><th>Completed repairs</th><th>Lifetime paid (JOD)</th><th>Paid / original purchase price</th></tr></thead><tbody>
+@foreach (var a in Model.Assets.Where(a => a.Paid > 0 || a.Repairs >= 2).OrderByDescending(a => a.Paid).Take(10).Concat(Model.Assets.Where(a => a.Repairs >= 2)).Distinct()) {
+<tr><td>@a.Name</td><td>@a.Branch</td><td>@a.Repairs @if(a.Repairs >= 2){ <span class="hm-cycle-badge waiting">Repeated repairs</span> }</td><td>@a.Paid.ToString("N2")</td><td>@(a.PurchasePrice is > 0 ? (a.Paid / a.PurchasePrice.Value).ToString("P0") : "—")</td></tr>
+}
+</tbody></table></div><p>2 or more completed repairs are flagged for review. Historical spending alone does not determine replacement.</p><a class="btn-outline-custom" href="@Url.Content("~/company-ai-assistant" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : ""))">AI Assistant</a></article>

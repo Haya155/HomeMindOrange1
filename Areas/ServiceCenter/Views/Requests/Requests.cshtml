@@ -1,5 +1,6 @@
 @model List<HomeMindOrange1.Models.ServiceRequest>
 @{
+    var providerAr = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
     ViewData["Title"] = "Agent Requests | HOMEmind";
     ViewData["BodyClass"] = "app-page role-service-center";
 }
@@ -34,14 +35,23 @@
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
 @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
 <section class="center-note"><i class="bi bi-diagram-3"></i><div>Check coverage, then assign one of your technicians. Warranty repairs are free for the customer.</div></section>
+<form method="get" action="@Url.Content("~/service-center-requests")" class="provider-toolbar">
+<label>@(providerAr ? "الحالة" : "Status")<select name="status" class="form-select">
+<option value="" selected="@(Context.Request.Query["status"].ToString() == "")">@(providerAr ? "كل الحالات" : "All statuses")</option>
+<option value="Pending" selected="@(Context.Request.Query["status"].ToString() == "Pending")">@(providerAr ? "قيد الانتظار" : "Pending")</option>
+<option value="Assigned" selected="@(Context.Request.Query["status"].ToString() == "Assigned")">@(providerAr ? "مقبول" : "Accepted")</option>
+<option value="InProgress" selected="@(Context.Request.Query["status"].ToString() == "InProgress")">@(providerAr ? "قيد التنفيذ" : "In progress")</option>
+<option value="WaitingApproval" selected="@(Context.Request.Query["status"].ToString() == "WaitingApproval")">@(providerAr ? "بانتظار الموافقة" : "Waiting for approval")</option>
+</select></label><div class="provider-filter-actions"><button class="btn-primary-custom" type="submit">@(providerAr ? "تصفية" : "Filter")</button><a class="btn-outline-custom" href="~/service-center-requests">@(providerAr ? "مسح" : "Clear")</a></div></form>
 <div class="page-stack">
 @{
     var staff = ViewBag.Staff as List<HomeMindOrange1.Models.Technician> ?? new List<HomeMindOrange1.Models.Technician>();
 }
-@if (!Model.Any()) { <section class="panel">No warranty requests yet.</section> }
+@if (!Model.Any()) { <section class="panel provider-empty"><i class="bi bi-inbox"></i><h3>No matching warranty requests</h3><p>New requests will appear here.</p></section> }
 @foreach (var request in Model)
 {
     var eligible = staff.Where(t => t.Categories.Any(c => c.CategoryId == request.Device.CategoryId)).ToList();
+    <section class="provider-request-group">
     <article class="job-card request-card">
         <div class="request-main">
             <p class="request-id">REQUEST #HM-@request.ServiceRequestId</p>
@@ -50,6 +60,9 @@
             <p>Customer: @request.User.FullName | Category: @request.Device.Category.Name</p>
             <p>Serial number: @(request.Device.SerialNumber ?? "Not provided") | Warranty end: @(request.Device.WarrantyEndDate?.ToString("dd MMM yyyy") ?? "Not provided")</p>
             <p>Location: @request.ServiceLocation @if (!string.IsNullOrWhiteSpace(request.ServiceLocation)) { <a href="@request.DirectionsUrl" target="_blank" rel="noopener noreferrer">Get Directions</a> } | Preferred date: @(request.PreferredDate?.ToString("dd MMM yyyy")) @request.PreferredTime</p>
+            @if (!string.IsNullOrWhiteSpace(request.ProblemPhotoPath)) {
+                <a class="provider-photo" href="@Url.Content(request.ProblemPhotoPath)" target="_blank" rel="noopener noreferrer"><img src="@Url.Content(request.ProblemPhotoPath)" alt="Problem photo" /></a>
+            }
             @if (!string.IsNullOrEmpty(request.Device.PurchaseProofPath)) { <p><a href="@Url.Content(request.Device.PurchaseProofPath)">View purchase proof</a></p> }
             @if (request.Technician != null) { <p>Assigned to: @(request.Technician.StaffName ?? "Technician")</p> }
             @if (request.WarrantyClaim?.Status == "Rejected") { <p><strong>Warranty rejected:</strong> @request.WarrantyClaim.DecisionNotes</p> }
@@ -65,7 +78,7 @@
     }
     @if (request.RequestStatus == "InProgress")
     {
-        <a class="btn-primary-custom" href="@Url.Content("~/service-center-completion?requestId=" + request.ServiceRequestId)">Complete Service</a>
+        <div class="provider-job-action"><a class="btn-primary-custom" href="@Url.Content("~/service-center-completion?requestId=" + request.ServiceRequestId)">Complete Service</a></div>
     }
     @if (request.RequestStatus == "Pending")
     {
@@ -78,12 +91,15 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="requestId" value="@request.ServiceRequestId" />
                     <label class="confirm-work"><input type="checkbox" name="verified" value="true" required /> I verified the warranty coverage and purchase proof.</label>
-                    <div class="assign-list">
-                    @foreach (var technician in eligible)
-                    {
-                        <label class="assign-option"><input type="radio" name="technicianId" value="@technician.TechnicianId" required /><span class="assign-body"><strong>@technician.StaffName</strong><small>@request.Device.Category.Name</small></span><span class="badge badge-paid">Available</span></label>
-                    }
-                    </div>
+                    <label class="provider-assign-label">@(providerAr ? "الفني" : "Technician")
+                        <select name="technicianId" class="form-select" required>
+                            <option value="">@(providerAr ? "اختر الفني" : "Choose technician")</option>
+                            @foreach (var technician in eligible)
+                            {
+                                <option value="@technician.TechnicianId">@technician.StaffName</option>
+                            }
+                        </select>
+                    </label>
                     <button class="btn-primary-custom" type="submit">Accept &amp; Assign Technician</button>
                 </form>
             }
@@ -97,8 +113,10 @@
             </form>
         </section>
     }
+    </section>
 }
 </div>
+<partial name="~/Areas/Individual/Views/Shared/_IndividualPager.cshtml" model='@("pageNumber")' />
 <partial name="~/Views/Shared/_SharedAdminFooter_519a2a9992.cshtml" />
 </main>
 <partial name="~/Views/Shared/_SharedAppFooter_1234b78853.cshtml" />

@@ -183,6 +183,7 @@
 
                     <hr/>
 
+                    <a href="~/home"><i class="bi bi-house" aria-hidden="true"></i> @(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "الصفحة الرئيسية" : "Home page")</a>
                     <form action="/Account/Logout" method="post">
 
                         @Html.AntiForgeryToken()

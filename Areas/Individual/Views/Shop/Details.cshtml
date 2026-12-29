@@ -1,0 +1,96 @@
+@model HomeMindOrange1.Models.ShopProduct
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var reviews = ViewBag.Reviews as List<HomeMindOrange1.Models.ShopProductReview> ?? new();
+    var mine = ViewBag.MyReview as HomeMindOrange1.Models.ShopProductReview;
+    var reviewCount = (int)ViewBag.ReviewCount;
+    var average = (double)ViewBag.Average;
+    var description = Model.Description?.Trim() ?? "";
+    var firstPart = description.Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.None)[0].Trim();
+    var lead = firstPart.Length > 270 ? firstPart[..270] + "…" : firstPart;
+    ViewData["Title"] = Model.Name + " | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual shop-page";
+}
+@section Head { <partial name="~/Views/Shared/_ShopHead.cshtml" /> }
+<div class="dashboard-layout">
+    <partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
+    <main class="main-content hm-shop" dir="@(ar ? "rtl" : "ltr")">
+        <nav class="shop-breadcrumb" aria-label="Breadcrumb"><a href="~/shop">@(ar ? "الأجهزة" : "Shop")</a><i class="bi bi-chevron-right" aria-hidden="true"></i><span>@Model.Name</span></nav>
+        @if (TempData["ShopNotice"] is string notice) { <div class="shop-alert" role="status">@notice</div> }
+        <section class="shop-product">
+            <div class="shop-media">
+                <div class="shop-detail-photo">
+                    @if (Model.DiscountPercent > 0) { <span class="shop-badge shop-detail-badge">-@Model.DiscountPercent%</span> }
+                    @if (Model.ImagePath != null) { <img src="@Model.ImagePath" alt="@Model.Name" /> }
+                    else { <i class="bi bi-house-gear" aria-hidden="true"></i> }
+                </div>
+                @if (Model.Gallery.Count > 0)
+                {
+                    <div class="shop-gallery" aria-label="@(ar ? "صور الجهاز" : "Device photos")">
+                        @foreach (var image in Model.Gallery) { <a href="@image.ImagePath" target="_blank" rel="noopener"><img src="@image.ImagePath" alt="@Model.Name" loading="lazy" /></a> }
+                    </div>
+                }
+            </div>
+            <div class="shop-product-info">
+                <span class="shop-kicker">@Model.Manufacturer.Name · @Model.ServiceCenter.Name</span>
+                <h1>@Model.Name</h1>
+                @if (!string.IsNullOrWhiteSpace(Model.ModelNumber)) { <p class="shop-product-model">@(ar ? "رقم الموديل" : "Model") <strong>@Model.ModelNumber</strong></p> }
+                <a class="shop-rating" href="#product-reviews">@if (reviewCount > 0) { <i class="bi bi-star-fill"></i> @average.ToString("0.0") <span>(@reviewCount)</span> } else { <span>@(ar ? "لا تقييمات بعد" : "No reviews yet")</span> }</a>
+                <div class="shop-detail-price"><strong>@Model.CurrentPrice.ToString("0.00") JOD</strong>@if (Model.DiscountPercent > 0) { <del>@Model.Price.ToString("0.00") JOD</del><span class="shop-badge">-@Model.DiscountPercent%</span> }</div>
+                @if (!string.IsNullOrWhiteSpace(lead)) { <p class="shop-product-lead">@lead</p> }
+                @if (ViewBag.CanBuy == true) {
+                <p class="shop-stock"><i class="bi bi-check-circle" aria-hidden="true"></i> @(ar ? "متوفر" : "In stock") · @Model.Stock</p>
+                <form method="post" action="~/shop/cart/add" class="shop-purchase">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.ShopProductId" />
+                    <label>@(ar ? "الكمية" : "Quantity")<input type="number" name="quantity" value="1" min="1" max="@Math.Min(20, Model.Stock)" /></label>
+                    <button class="shop-button" type="submit"><i class="bi bi-bag-plus" aria-hidden="true"></i> @(ar ? "أضف إلى السلة" : "Add to cart")</button>
+                </form>
+                <form method="post" action="/shop/favorites/toggle" class="shop-favorite-detail">@Html.AntiForgeryToken()<input type="hidden" name="productId" value="@Model.ShopProductId" /><input type="hidden" name="returnUrl" value="@(Context.Request.Path)" /><button type="submit" class="shop-outline"><i class="bi @(ViewBag.IsFavorite == true ? "bi-heart-fill" : "bi-heart")"></i> @(ViewBag.IsFavorite == true ? (ar ? "إزالة من المفضلة" : "Remove from favorites") : (ar ? "أضف للمفضلة" : "Add to favorites"))</button></form>
+                } else { <p class="shop-alert">@(ar ? "غير متوفر للشراء حالياً" : "Currently unavailable to purchase")</p> }
+                <p class="shop-product-note"><i class="bi bi-patch-check" aria-hidden="true"></i> @(ar ? "يُعرض من وكيل مسجل في HOMEmind" : "Listed by a HOMEmind agent")</p>
+            </div>
+        </section>
+        @if (!string.IsNullOrWhiteSpace(Model.Specifications) || Model.CategoryId != null || Model.WarrantyMonths != null)
+        {
+            <section class="shop-description-panel shop-specs"><h2>@(ar ? "مواصفات الجهاز" : "Device specifications")</h2>
+                @if(Model.Category != null){<p>@(ar ? "الفئة" : "Category"): @Model.Category.Name</p>}
+                @foreach(var line in Model.Specifications.Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <p>@line</p> }
+                @if(Model.WarrantyMonths.HasValue){<p>@(ar ? "الكفالة" : "Warranty"): @Model.WarrantyMonths @(ar ? "شهر" : "months")</p>}
+            </section>
+        }
+        @if (!string.IsNullOrWhiteSpace(description))
+        {
+            <details class="shop-description-panel">
+                <summary>@(ar ? "الوصف والمواصفات" : "Description and specifications") <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                <div class="shop-description">@description</div>
+            </details>
+        }
+        <section class="shop-description-panel shop-review-panel" id="product-reviews">
+            <header class="shop-review-header"><div><h2>@(ar ? "تقييمات المشترين" : "Customer reviews")</h2><p>@(ar ? "من مشترين أتموا عملية الشراء" : "From customers with completed purchases")</p></div>
+                <div><strong class="shop-review-score">@(reviewCount > 0 ? average.ToString("0.0") : "—")</strong><span class="shop-rating"> / 5 · @reviewCount</span></div></header>
+            @if (ViewBag.CanReview == true)
+            {
+                <form action="/shop/@Model.ShopProductId/review" method="post" class="shop-review-form">
+                    @Html.AntiForgeryToken()
+                    <h3>@(mine == null ? (ar ? "أضف تقييمك" : "Write a review") : (ar ? "عدّل تقييمك" : "Edit your review"))</h3>
+                    <fieldset><legend>@(ar ? "التقييم" : "Your rating")</legend>
+                    <div class="shop-star-picker">
+                        @for (int i = 1; i <= 5; i++) { <label><input name="rating" type="radio" value="@i" checked="@(mine?.Rating == i)" required /><span><i class="bi bi-star-fill"></i> @i</span></label> }
+                    </div></fieldset>
+                    <label>@(ar ? "المراجعة" : "Review")<textarea name="comment" rows="3" maxlength="1000">@(mine?.Comment)</textarea></label>
+                    <button class="shop-button" type="submit">@(ar ? "حفظ التقييم" : "Save review")</button>
+                </form>
+            } else { <p class="shop-review-note">@(ar ? "يمكنك التقييم بعد إتمام الدفع واستلام المنتج." : "You can review this device after payment and delivery.")</p> }
+            @if (reviews.Count == 0) { <p>@(ar ? "لا توجد مراجعات بعد." : "No customer reviews yet.")</p> }
+            @foreach (var r in reviews)
+            {
+                <article class="shop-review-entry"><div><strong class="shop-rating">@r.Rating / 5 <i class="bi bi-star-fill"></i></strong><span class="shop-verified"><i class="bi bi-patch-check"></i> @(ar ? "شراء موثق" : "Verified purchase")</span><small>@r.UpdatedAt.AddHours(3).ToString("dd MMM yyyy")</small></div>
+                    @if (!string.IsNullOrWhiteSpace(r.Comment)) { <p>@r.Comment</p> }
+                </article>
+            }
+            @if (reviewCount > reviews.Count) { <small>@(ar ? "أحدث 50 مراجعة" : "Latest 50 reviews")</small> }
+        </section>
+    </main>
+    <partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" />
+</div>

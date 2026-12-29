@@ -29,29 +29,33 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
         }
 
         [HttpGet("my-devices")]
-        public async Task<IActionResult> MyDevices(string? q, string? warranty)
+        public async Task<IActionResult> MyDevices(string? q, string? warranty, int pageNumber = 1)
         {
             var userId = _userManager.GetUserId(User);
-            var all = await _context.Devices.AsNoTracking()
-                .Include(d => d.Category).Include(d => d.Manufacturer)
-                .Include(d => d.ServiceRequests)
-                .Where(d => d.UserId == userId).OrderBy(d => d.Location).ThenBy(d => d.Name).ToListAsync();
-            var today = HomeMindOrange1.Services.JordanTime.Today;
-            ViewBag.Total = all.Count;
-            ViewBag.Active = all.Count(d => d.WarrantyEndDate >= today);
-            ViewBag.Expired = all.Count(d => d.WarrantyEndDate < today);
-            ViewBag.Soon = all.Count(d => d.WarrantyEndDate >= today && d.WarrantyEndDate <= today.AddDays(30));
-            ViewBag.Maintenance = all.Count(d => d.ServiceRequests.Any(r => r.RequestStatus == "Assigned" || r.RequestStatus == "InProgress" || r.RequestStatus == "WaitingApproval"));
+            if (string.IsNullOrEmpty(userId)) return Challenge();
+            var all = _context.Devices.AsNoTracking().Where(d => d.UserId == userId && d.CompanyId == null);
+            var today = JordanTime.Today;
+            var soon = today.AddDays(30);
+            ViewBag.Total = await all.CountAsync();
+            ViewBag.Active = await all.CountAsync(d => d.WarrantyEndDate > soon);
+            ViewBag.Expired = await all.CountAsync(d => d.WarrantyEndDate < today);
+            ViewBag.Soon = await all.CountAsync(d => d.WarrantyEndDate >= today && d.WarrantyEndDate <= soon);
+            ViewBag.Unknown = await all.CountAsync(d => d.WarrantyEndDate == null);
+            ViewBag.Maintenance = await all.CountAsync(d => d.ServiceRequests.Any(r => r.RequestStatus == "Assigned" || r.RequestStatus == "InProgress" || r.RequestStatus == "WaitingApproval"));
             ViewBag.Query = q;
             ViewBag.Warranty = warranty;
-            IEnumerable<Device> filtered = all;
-            if (!string.IsNullOrWhiteSpace(q)) filtered = filtered.Where(d =>
-                d.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
-                (d.Location?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                (d.Manufacturer?.Name?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false));
-            if (warranty == "active") filtered = filtered.Where(d => d.WarrantyEndDate >= today);
+            var filtered = all;
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                var term = q.Trim();
+                filtered = filtered.Where(d => d.Name.Contains(term) || (d.Location != null && d.Location.Contains(term)) || d.Manufacturer.Name.Contains(term));
+            }
+            if (warranty == "active") filtered = filtered.Where(d => d.WarrantyEndDate > soon);
             if (warranty == "expired") filtered = filtered.Where(d => d.WarrantyEndDate < today);
-            return View("~/Areas/Individual/Views/Devices/MyDevices.cshtml", filtered.ToList());
+            if (warranty == "soon") filtered = filtered.Where(d => d.WarrantyEndDate >= today && d.WarrantyEndDate <= soon);
+            if (warranty == "unknown") filtered = filtered.Where(d => d.WarrantyEndDate == null);
+            var paged = await IndividualPaging.Apply(filtered.OrderBy(d => d.Location).ThenBy(d => d.Name).ThenBy(d => d.DeviceId), ViewData, pageNumber);
+            return View("~/Areas/Individual/Views/Devices/MyDevices.cshtml", await paged.Include(d => d.Category).Include(d => d.Manufacturer).Include(d => d.ServiceRequests).ToListAsync());
         }
 
         private async Task PopulateLists()
@@ -190,6 +194,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
 
         private async Task ValidateForm(DeviceFormViewModel form)
         {
+            DeviceFormRules.Validate(form, ModelState);
             if (!await _context.Categories.AnyAsync(c => c.CategoryId == form.CategoryId)) ModelState.AddModelError(nameof(form.CategoryId), "Choose a valid category.");
             if (!await _context.Manufacturers.AnyAsync(m => m.ManufacturerId == form.ManufacturerId)) ModelState.AddModelError(nameof(form.ManufacturerId), "Choose a valid manufacturer.");
             if (form.PurchaseDate > HomeMindOrange1.Services.JordanTime.Today) ModelState.AddModelError(nameof(form.PurchaseDate), "Purchase date cannot be in the future.");

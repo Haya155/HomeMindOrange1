@@ -55,7 +55,7 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
             ViewBag.ActiveServices = requests.Count(r =>
                 r.RequestStatus == "Assigned" ||
                 r.RequestStatus == "InProgress" ||
-                r.RequestStatus == "WaitingApproval");
+                (r.RequestStatus == "WaitingApproval" || r.RequestStatus == "AwaitingPayment"));
 
             ViewBag.CompletedServices = requests.Count(r =>
                 r.RequestStatus == "Completed");

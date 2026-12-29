@@ -1,0 +1,20 @@
+@using Microsoft.AspNetCore.WebUtilities
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var total = (int?)ViewData["AdminTotal"] ?? 0;
+    var current = (int?)ViewData["AdminPageNumber"] ?? 1;
+    var pages = (int?)ViewData["AdminPages"] ?? 1;
+    var original = Context.Request.Query.Where(x => !string.Equals(x.Key, "pageNumber", StringComparison.OrdinalIgnoreCase)).ToDictionary(x => x.Key, x => (string?)x.Value.ToString());
+    string PageUrl(int number) {
+        var query = new Dictionary<string,string?>(original) { ["pageNumber"] = number.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+        return QueryHelpers.AddQueryString(Context.Request.PathBase.Add(Context.Request.Path).Value ?? "/", query);
+    }
+}
+<nav class="hm-admin-pagination" aria-label="@(ar ? "صفحات النتائج" : "Result pages")">
+    <span>@(ar ? "عرض" : "Showing") @(total == 0 ? 0 : (current - 1) * 10 + 1)–@(Math.Min(current * 10L, total)) @(ar ? "من" : "of") @total</span>
+    <div>
+        @if (current > 1) { <a aria-label="@(ar ? "السابق" : "Previous")" href="@PageUrl(current - 1)" class="btn-outline-custom"><i class="bi bi-chevron-left"></i></a> }
+        <span aria-current="page">@current / @pages</span>
+        @if (current < pages) { <a aria-label="@(ar ? "التالي" : "Next")" href="@PageUrl(current + 1)" class="btn-outline-custom"><i class="bi bi-chevron-right"></i></a> }
+    </div>
+</nav>

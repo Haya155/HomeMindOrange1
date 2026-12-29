@@ -1,0 +1,72 @@
+@model HomeMindOrange1.Models.ServiceEstimate
+@using HomeMindOrange1.Services
+@{
+    var r = Model.ServiceRequest;
+    var company = User.IsInRole("CompanyAdmin");
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    string T(string en, string arabic) => ar ? arabic : en;
+    var pending = Model.Status == "Pending" && r.RequestStatus == "WaitingApproval";
+    var approved = Model.Status == "Approved";
+    var started = r.StatusHistory.Where(h => h.Status == "RepairStarted").OrderBy(h => h.ChangedAt).FirstOrDefault();
+    var finished = r.Invoice != null;
+    var active = approved ? 3 : Model.Status == "Rejected" || TempData.ContainsKey("Error") ? 2 : 1;
+    var response = r.StatusHistory.Where(h => h.Status == "EstimateRejected" || h.Status == "EstimateApproved").OrderByDescending(h => h.ChangedAt).FirstOrDefault();
+}
+<div data-estimate-workflow data-initial-panel="@active" data-tracking-url="@Url.Content((company ? "~/company-requests/tracking/" : "~/services-history/tracking/") + r.ServiceRequestId)" data-workflow-version="@MaintenanceWorkflow.Version(r, Model)">
+    <ol class="pay-steps" aria-label="@T("Maintenance stages", "مراحل الصيانة")">
+        <li class="@(active == 1 ? "now" : "done")"><button type="button" data-estimate-tab="1" aria-controls="estimate-panel-1">1. @T("Inspection and estimate", "الفحص والتقدير")</button></li>
+        <li class="@(active == 2 ? "now" : approved ? "done" : "")"><button type="button" data-estimate-tab="2" aria-controls="estimate-panel-2">2. @T("Customer decision", "قرار العميل")</button></li>
+        <li class="@(active == 3 ? "now" : "")"><button type="button" data-estimate-tab="3" aria-controls="estimate-panel-3" disabled="@(!approved)">3. @T("Repair and invoice", "الإصلاح والفاتورة")</button></li>
+    </ol>
+    <section class="wf-card">
+        <h2>@r.Device.Name · HM-@r.ServiceRequestId</h2>
+        <div class="track-summary"><div><span>@T("Technician", "الفني")</span><strong>@(Model.Technician?.User?.FullName ?? T("Service provider", "مقدم الخدمة"))</strong></div><div><span>@T("Current status", "الحالة الحالية")</span><strong>@MaintenanceWorkflow.Label(MaintenanceWorkflow.Stage(r, Model), ar)</strong></div></div>
+    </section>
+    <section id="estimate-panel-1" data-estimate-panel="1" class="wf-card" hidden="@(active != 1)">
+        <h3>@T("Inspection and proposed work", "الفحص والعمل المقترح")</h3>
+        <p>@T("Estimate received", "تاريخ التقدير"): @Model.CreatedAt.AddHours(3).ToString("yyyy-MM-dd HH:mm")</p>
+        <p dir="auto" style="white-space:pre-line">@Model.WorkDescription</p>
+        <table class="estimate-lines"><thead><tr><th>@T("Item", "البند")</th><th>@T("Cost", "التكلفة")</th></tr></thead><tbody><tr><td>@T("Parts", "القطع")</td><td>@Model.PartsCost.ToString("F2") JOD</td></tr><tr><td>@T("Labor", "أجور العمل")</td><td>@Model.LaborCost.ToString("F2") JOD</td></tr></tbody><tfoot><tr><td>@T("Estimated total", "الإجمالي التقديري")</td><td>@Model.EstimatedAmount.ToString("F2") JOD</td></tr></tfoot></table>
+        @if (pending) { <button type="button" class="wf-btn primary" data-estimate-tab="2">@T("Continue to decision", "الانتقال للقرار")</button> }
+    </section>
+    <section id="estimate-panel-2" data-estimate-panel="2" class="wf-card" hidden="@(active != 2)">
+        <h3>@T("Customer decision", "قرار العميل")</h3>
+        <p>@T("Estimate total", "قيمة التقدير"): <strong>@Model.EstimatedAmount.ToString("F2") JOD</strong></p>
+        @if (TempData["Error"] != null) { <p class="alert alert-danger">@TempData["Error"]</p> }
+        @if (pending)
+        {
+            <p>@T("Repair starts only after your approval and the technician starts the work.", "يبدأ الإصلاح بعد موافقتك وتأكيد الفني بدء العمل.")</p>
+            <form action="@Url.Content(company ? "~/company-estimate-approval" : "~/estimate-approval")" method="post">
+                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.ServiceRequestId" />
+                <button class="wf-btn primary" name="decision" value="Approve" type="submit">@T("Approve estimate", "الموافقة على التقدير")</button>
+                <details class="mt-3"><summary>@T("Reject estimate", "رفض التقدير")</summary>
+                    <p>@T("The technician may submit a revised estimate. Repair cannot start with a rejected estimate.", "يمكن للفني إرسال تقدير معدّل، ولا يمكن بدء الإصلاح بالتقدير المرفوض.")</p>
+                    <label for="estimate-reason">@T("Reason", "السبب")</label>
+                    <select id="estimate-reason" name="reason" class="form-select"><option value="">@T("Select a reason", "اختاري السبب")</option><option value="The price is too high">@T("The price is too high", "السعر مرتفع")</option><option value="I want a second opinion">@T("I want a second opinion", "أريد رأيًا آخر")</option><option value="I no longer need the repair">@T("I no longer need the repair", "لم أعد بحاجة للإصلاح")</option></select>
+                    <button class="wf-btn danger mt-2" name="decision" value="Reject" type="submit">@T("Confirm rejection", "تأكيد الرفض")</button>
+                </details>
+            </form>
+        }
+        else
+        {
+            <p><strong>@(approved ? T("Approved", "تمت الموافقة") : Model.Status == "Rejected" ? T("Rejected", "مرفوض") : T("Decision unavailable", "القرار غير متاح"))</strong></p>
+            @if (Model.RespondedAt.HasValue) { <p>@T("Decision date", "تاريخ القرار"): @Model.RespondedAt.Value.AddHours(3).ToString("yyyy-MM-dd HH:mm")</p> }
+            @if (response != null && Model.Status == "Rejected") { <p dir="auto">@response.Notes</p> }
+        }
+    </section>
+    <section id="estimate-panel-3" data-estimate-panel="3" class="wf-card" hidden="@(active != 3)">
+        <h3>@MaintenanceWorkflow.Label(MaintenanceWorkflow.Stage(r, Model), ar)</h3>
+        @if (started != null) { <p>@T("Repair started", "بدء الإصلاح"): @started.ChangedAt.AddHours(3).ToString("yyyy-MM-dd HH:mm")</p> }
+        else if (approved) { <p>@T("Your estimate is approved. The technician has not started the repair yet.", "تمت الموافقة على التقدير ولم يؤكد الفني بدء الإصلاح بعد.")</p> }
+        @if (finished)
+        {
+            <p>@T("Work finished / invoice issued", "انتهاء العمل وإصدار الفاتورة"): @r.Invoice!.CreatedAt.AddHours(3).ToString("yyyy-MM-dd HH:mm")</p>
+            <p dir="auto" style="white-space:pre-line">@r.Invoice.Notes</p>
+            <p>@T("Invoice total", "إجمالي الفاتورة"): <strong>@r.Invoice.TotalAmount.ToString("F2") JOD</strong></p>
+            <p>@T("Payment", "الدفع"): @MaintenanceWorkflow.Label(r.Payment?.PaymentStatus ?? "Unpaid", ar)</p>
+            <a class="wf-btn primary" href="@Url.Content((company ? "~/company-invoice-payment?id=" : "~/invoice-payment?id=") + r.ServiceRequestId)">@T("Invoice and payment", "عرض الفاتورة والدفع")</a>
+            <a class="wf-btn" href="@Url.Content("~/service-invoice/" + r.ServiceRequestId + ".pdf")" download>@T("Download invoice PDF", "تنزيل الفاتورة PDF")</a>
+        }
+        else if (started != null) { <p>@T("Repair is in progress. The final invoice will appear when the technician finishes and tests the device.", "الإصلاح جارٍ. تظهر الفاتورة النهائية بعد انتهاء العمل وفحص الجهاز.")</p> }
+    </section>
+</div>

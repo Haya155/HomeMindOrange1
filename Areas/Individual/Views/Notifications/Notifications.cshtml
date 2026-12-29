@@ -1,5 +1,6 @@
 @model List<HomeMindOrange1.Models.Notification>
 @{
+    var arFilters = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
     ViewData["Title"] = "Notifications | HOMEmind";
     ViewData["BodyClass"] = "app-page role-individual hm-notification-polish";
 }
@@ -72,7 +73,7 @@
                 </div>
 
                 <div>
-                    <span>Unread</span><strong>@Model.Count(n => !n.IsRead)</strong>
+                    <span>Unread</span><strong>@ViewBag.Unread</strong>
                 </div>
 
             </div>
@@ -85,7 +86,7 @@
                 </div>
 
                 <div>
-                    <span>Read</span><strong>@Model.Count(n => n.IsRead)</strong>
+                    <span>Read</span><strong>@ViewBag.Read</strong>
                 </div>
 
             </div>
@@ -98,7 +99,7 @@
                 </div>
 
                 <div>
-                    <span>Total</span><strong>@Model.Count</strong>
+                    <span>Total</span><strong>@ViewBag.Total</strong>
                 </div>
 
             </div>
@@ -119,17 +120,29 @@
                         RECENT ACTIVITY
                     </p>
 
-                    <h2>All Notifications</h2>
+                    <h2>@(ViewBag.Archive == true ? "Archived notifications" : "Notifications")</h2>
 
                 </div>
 
                 <span class="notification-count">
-                    @Model.Count notifications
+                    @ViewData["pageNumberTotal"] notifications
                 </span>
 
             </div>
 
 
+            <div class="ind-filter-bar ind-toolbar">
+                <label>Notifications
+                    <select class="form-select" onchange="window.location.assign(this.value)">
+                        <option value="/notifications" selected="@(ViewBag.Archive != true && ViewBag.ReadFilter == null)">@(arFilters ? "الوارد" : "Inbox")</option>
+                        <option value="/notifications?read=unread" selected="@(ViewBag.ReadFilter == "unread")">@(arFilters ? "غير مقروء" : "Unread")</option>
+                        <option value="/notifications?read=read" selected="@(ViewBag.ReadFilter == "read")">@(arFilters ? "مقروء" : "Read")</option>
+                        <option value="/notifications?archive=true" selected="@(ViewBag.Archive == true)">@(arFilters ? "الأرشيف" : "Archive")</option>
+                    </select>
+                </label>
+                <noscript><a href="/notifications">Inbox</a> · <a href="/notifications?read=unread">Unread</a> · <a href="/notifications?read=read">Read</a> · <a href="/notifications?archive=true">Archive</a></noscript>
+            </div>
+            <p class="ind-muted">Read notifications older than 30 days from creation move to Archive. Unread notifications stay in Inbox.</p>
             <div class="notifications-list">
                 @if (Model.Count == 0)
                 {
@@ -144,8 +157,13 @@
                                 <h3>@notification.Title</h3>
                                 @if (!notification.IsRead) { <span class="unread-dot"></span> }
                             </div>
-                            <p class="hm-notification-message">@notification.Message</p>
-                            <div class="notification-meta">@notification.CreatedAt.ToString("dd MMM yyyy HH:mm") UTC</div>
+                            @if (notification.Message.Length > 140)
+                            {
+                                <p class="hm-notification-message" dir="auto">@(notification.Message.Substring(0, 110).TrimEnd() + "…")</p>
+                                @if (!Url.IsLocalUrl(notification.TargetUrl)) { <details class="ind-notice-text hm-clean-disclosure"><summary>@(System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "قراءة الرسالة كاملة" : "Read full message")</summary><p dir="auto">@notification.Message</p></details> }
+                            }
+                            else { <p class="hm-notification-message" dir="auto">@notification.Message</p> }
+                            <div class="notification-meta">@notification.CreatedAt.AddHours(3).ToString("dd MMM yyyy HH:mm") (Jordan)</div>
                         </div>
                         <form method="post" action="@Url.Content("~/notifications/read")">
                             @Html.AntiForgeryToken()
@@ -162,6 +180,7 @@
                     </article>
                 }
             </div>
+            <partial name="~/Areas/Individual/Views/Shared/_IndividualPager.cshtml" model='@("pageNumber")' />
         </section>
 
 
@@ -211,7 +230,6 @@
         <a class="more-item" href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span></a>
         <a class="more-item" href="~/management/maintenance-history"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Maintenance History</span></a>
         <a class="more-item" href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Warranty Center</span></a>
-        <a class="more-item" href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Repair vs Replace</span></a>
         <a class="more-item" href="~/profile"><i class="bi bi-person" aria-hidden="true"></i><span>My Profile</span></a>
         <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Log out</span></button></form>
     </div>

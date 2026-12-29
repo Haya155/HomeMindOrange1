@@ -5,6 +5,7 @@
 @inject UserManager<ApplicationUser> UserManager
 @inject ApplicationDbContext DbContext
 @{
+    string T(string en, string ar) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? ar : en;
     var currentUser = await UserManager.GetUserAsync(User);
     var fullName = string.IsNullOrWhiteSpace(currentUser?.FullName) ? "User" : currentUser.FullName;
     var path = ViewContext.HttpContext.Request.Path.Value?.TrimEnd('/').ToLowerInvariant() ?? "";
@@ -19,43 +20,48 @@
         </a>
 
         <nav class="app-links" aria-label="Main navigation">
-            <a class="app-link@(Active("/dashboard"))" href="~/dashboard"><i class="bi bi-house" aria-hidden="true"></i><span>Home</span></a>
-            <a class="app-link@(Active("/my-devices"))" href="~/my-devices"><i class="bi bi-cpu" aria-hidden="true"></i><span>My Devices</span></a>
-            <a class="app-link@(Active("/services-history"))" href="~/services-history"><i class="bi bi-tools" aria-hidden="true"></i><span>Services</span></a>
-            <a class="app-link@(Active("/my-technicians"))" href="~/my-technicians"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Technicians</span></a>
-            <a class="app-link@(Active("/ai-assistant"))" href="~/ai-assistant"><i class="bi bi-stars" aria-hidden="true"></i><span>AI Assistant</span></a>
+            <a class="app-link@(Active("/dashboard"))" href="~/dashboard"><i class="bi bi-house" aria-hidden="true"></i><span>@T("Home", "الرئيسية")</span></a>
+            <a class="app-link@(Active("/my-devices"))" href="~/my-devices"><i class="bi bi-cpu" aria-hidden="true"></i><span>@T("My Devices", "أجهزتي")</span></a>
+            <a class="app-link@(path.StartsWith("/shop") ? " active" : "")" href="~/shop"><i class="bi bi-bag" aria-hidden="true"></i><span>@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "المتجر" : "Shop")</span></a>
+            <a class="app-link@(Active("/ai-assistant"))" href="~/ai-assistant"><i class="bi bi-stars" aria-hidden="true"></i><span>@T("AI Assistant", "المساعد الذكي")</span></a>
             <div class="app-drop">
-                <button class="app-link@(path.StartsWith("/management/") || path == "/live-dispatch" ? " active" : "")" type="button"><i class="bi bi-grid" aria-hidden="true"></i><span>Manage</span><i class="bi bi-chevron-down caret" aria-hidden="true"></i></button>
+                <button class="app-link@(path.StartsWith("/management/") || path is "/live-dispatch" or "/services-history" or "/my-technicians" ? " active" : "")" type="button"><i class="bi bi-grid" aria-hidden="true"></i><span>@T("Manage", "إدارة")</span><i class="bi bi-chevron-down caret" aria-hidden="true"></i></button>
                 <div class="app-drop-menu">
-                    <a href="~/live-dispatch"><i class="bi bi-broadcast" aria-hidden="true"></i>Live Service</a>
-                    <a href="~/management/maintenance-history"><i class="bi bi-clock-history" aria-hidden="true"></i>Maintenance History</a>
-                    <a href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i>Warranty Center</a>
-                    <a href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Repair vs Replace</a>
+                    <a href="~/live-dispatch"><i class="bi bi-broadcast" aria-hidden="true"></i>@T("Request Service", "طلب خدمة")</a>
+                    <a href="~/services-history"><i class="bi bi-tools" aria-hidden="true"></i>@T("Services & History", "الخدمات والسجل")</a>
+                    <a href="~/my-technicians"><i class="bi bi-person-badge" aria-hidden="true"></i>@T("Technicians", "الفنيون")</a>
+                    <a href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i>@T("Warranty Center", "مركز الضمان")</a>
                     <partial name="~/Views/Shared/_HmPreferences.cshtml" />
                 </div>
             </div>
         </nav>
 
         <div class="app-actions">
-            <a class="app-cta" href="~/live-dispatch"><i class="bi bi-tools" aria-hidden="true"></i><span>Request Service</span></a>
+            @if (path.StartsWith("/shop"))
+            {
+                <a class="shop-nav-action" href="~/shop/orders" aria-label="My orders" title="My orders"><i class="bi bi-receipt" aria-hidden="true"></i><span>@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "طلباتي" : "Orders")</span></a>
+                <a class="shop-nav-action" href="~/shop/cart" aria-label="Cart" title="Cart"><i class="bi bi-bag" aria-hidden="true"></i><span>@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "السلة" : "Cart")</span></a>
+            }
+            <a class="app-cta" href="~/live-dispatch"><i class="bi bi-tools" aria-hidden="true"></i><span>@T("Request Service", "طلب خدمة")</span></a>
             <a class="app-bell@(Active("/notifications"))" href="~/notifications" aria-label="Notifications"><i class="bi bi-bell" aria-hidden="true"></i>@if (unreadCount > 0) { <span class="dot"></span> }</a>
             <div class="app-drop">
                 <button class="app-avatar-btn" type="button" aria-label="Account menu">
                     <partial name="~/Views/Shared/_UserAvatar.cshtml" />
-                    <span class="app-user-copy"><strong>@fullName</strong><small>Home Owner</small></span>
+                    <span class="app-user-copy"><strong>@fullName</strong><small>@T("Home Owner", "صاحب المنزل")</small></span>
                     <i class="bi bi-chevron-down app-user-chevron" aria-hidden="true"></i>
                 </button>
                 <div class="app-drop-menu right">
-<div class="app-menu-head"><strong>@fullName</strong><small>Home Owner</small></div>
+<div class="app-menu-head"><strong>@fullName</strong><small>@T("Home Owner", "صاحب المنزل")</small></div>
 
-                    <a href="~/profile"><i class="bi bi-person" aria-hidden="true"></i>My Profile</a>
+                    <a href="~/profile"><i class="bi bi-person" aria-hidden="true"></i>@T("My Profile", "ملفي الشخصي")</a>
                     
-                    <a href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i>Notifications</a>
+                    <a href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i>@T("Notifications", "الإشعارات")</a>
                     <partial name="~/Views/Shared/_HmPreferences.cshtml" />
                     <hr>
+                    <a href="~/home"><i class="bi bi-house" aria-hidden="true"></i> @(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "الصفحة الرئيسية" : "Home page")</a>
                     <form action="/Account/Logout" method="post" style="margin: 0;">
 @Html.AntiForgeryToken()
-<button type="submit" class="danger" style="width:100%; background:none; border:none; padding:10px 12px; text-align:left; color:#dc3545;"><i class="bi bi-box-arrow-left"></i> Log out</button>
+<button type="submit" class="danger" style="width:100%; background:none; border:none; padding:10px 12px; text-align:left; color:#dc3545;"><i class="bi bi-box-arrow-left"></i> @T("Log out", "تسجيل الخروج")</button>
 </form>
                 </div>
             </div>

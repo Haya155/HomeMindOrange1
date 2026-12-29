@@ -1,15 +1,19 @@
 @model List<HomeMindOrange1.Models.ServiceRequest>
 @{
+    var insights = (HomeMindOrange1.Areas.Company.Controllers.CompanyInsights)ViewBag.Insights;
     var paid = Model.Where(r => r.Payment?.PaymentStatus == "Paid").ToList();
     var total = paid.Sum(r => r.Payment!.Amount);
+    var monthly = paid.Where(r => r.Payment!.PaidAt.HasValue).GroupBy(r => r.Payment!.PaidAt!.Value.AddHours(3).ToString("yyyy-MM")).OrderBy(g => g.Key).Select(g => new { Month = g.Key, Amount = g.Sum(r => r.Payment!.Amount) }).ToList();
+    var maxMonth = monthly.Count == 0 ? 1m : Math.Max(1m, monthly.Max(m => m.Amount));
     var start = DateTime.UtcNow.Date.AddMonths(-6);
-    var repairs = Model.Where(r => r.ServiceType == "Repair" && r.CreatedAt >= start && r.RequestStatus != "Cancelled").ToList();
+    var repairs = Model.Where(r => r.ServiceType == "Repair" && r.CreatedAt >= start && r.RequestStatus != "Cancelled" && r.RequestStatus != "Rejected").ToList();
     var repeated = repairs.GroupBy(r => r.DeviceId).Where(g => g.Count() >= 3).OrderByDescending(g => g.Count()).ToList();
     ViewData["Title"] = "Reports & Analytics | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
 }
 
 @section Head {
+<link href="~/css/company-report-pages.css" rel="stylesheet" asp-append-version="true" />
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -22,12 +26,12 @@
 <link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
-<link href="~/css/company-workspace.css" rel="stylesheet" />
+<link href="~/css/company-workspace.css" rel="stylesheet" asp-append-version="true" />
 }
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_b96e3c283c.cshtml" />
+<partial name="~/Areas/Company/Views/Shared/_CompanyNavbar.cshtml" />
 <main class="main-content">
 <header class="topbar">
 <div class="topbar-title">
@@ -35,21 +39,43 @@
 <h1>Reports &amp; Analytics</h1>
 </div>
 </header>
-<div class="page-stack">
-<section class="stats-grid"><article class="stat-card"><p class="stat-caption">Requests</p><p class="stat-value">@Model.Count</p><p class="stat-label">All service requests</p></article><article class="stat-card"><p class="stat-caption">Repairs</p><p class="stat-value">@repairs.Count</p><p class="stat-label">Repair requests in last 6 months</p></article><article class="stat-card"><p class="stat-caption">Repeated</p><p class="stat-value">@repeated.Count</p><p class="stat-label">Devices with 3+ repair requests</p></article><article class="stat-card"><p class="stat-caption">Paid</p><p class="stat-value">@total.ToString("N2")</p><p class="stat-label">Total paid (JOD)</p></article></section>
-<article class="panel"><div class="panel-header"><h2>Repeated repair requests</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Site</th><th>Requests</th><th>Last request</th></tr></thead><tbody>@if (repeated.Count == 0) { <tr><td colspan="4">No repeated repair requests.</td></tr> }
-@foreach (var g in repeated) { var d = g.First().Device; <tr><td>@d.Name</td><td>@(d.CompanyLocation?.Name ?? "—")</td><td>@g.Count()</td><td>@g.Max(r => r.CreatedAt).ToString("dd MMM yyyy")</td></tr> }</tbody></table></div></article><article class="panel"><div class="panel-header"><h2>Paid costs by category</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Category</th><th>Paid (JOD)</th></tr></thead><tbody>@if (paid.Count == 0) { <tr><td colspan="2">No payments recorded.</td></tr> }
-@foreach (var g in paid.GroupBy(r => r.Device.Category.Name)) { <tr><td>@g.Key</td><td>@g.Sum(r => r.Payment!.Amount).ToString("N2")</td></tr> }</tbody></table></div></article><article class="panel"><div class="panel-header"><h2>Requests by site</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Site</th><th>Requests</th><th>Completed</th><th>Paid (JOD)</th></tr></thead><tbody>@foreach (var g in Model.GroupBy(r => r.Device.CompanyLocation?.Name ?? "Unassigned")) { <tr><td>@g.Key</td><td>@g.Count()</td><td>@g.Count(r => r.RequestStatus == "Completed")</td><td>@g.Where(r => r.Payment?.PaymentStatus == "Paid").Sum(r => r.Payment!.Amount).ToString("N2")</td></tr> }</tbody></table></div></article>
+<div class="page-stack hm-report">
+<form method="get" class="panel d-flex flex-wrap gap-2 align-items-end">
+<div><label for="locationId">Branch</label><select class="form-select" id="locationId" name="locationId"><option value="" data-hm-translate-option>All branches</option>@foreach (var b in (List<HomeMindOrange1.Models.CompanyLocation>)ViewBag.BranchOptions) { <option value="@b.CompanyLocationId" selected="@(ViewBag.SelectedBranch == b.CompanyLocationId)">@b.Name</option> }</select></div>
+<div><label for="financial">Report type</label><select class="form-select" id="financial" name="financial"><option data-hm-translate-option value="false" selected="@(ViewBag.Financial != true)">Requests</option><option data-hm-translate-option value="true" selected="@(ViewBag.Financial == true)">Expenses</option></select></div>
+<div><label for="from">From</label><input class="form-control" id="from" type="date" name="from" value="@ViewBag.From" /></div>
+<div><label for="to">To</label><input class="form-control" id="to" type="date" name="to" value="@ViewBag.To" /></div>
+<button class="btn-outline-custom" type="submit">Filter</button><button class="btn-outline-custom" name="format" value="xlsx" type="submit"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Download Excel report</button><button class="btn-primary-custom" name="format" value="pdf" type="submit"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Download PDF report</button></form>
+<article class="panel hm-no-print"><h2>@ViewBag.CompanyName — Report contents</h2><p>The report includes request records for the selected branch, report type and dates; branch budgets for the current month; and current equipment costs, warranty dates and maintenance due dates. The workbook separates these into named sheets. Budget and equipment snapshots do not use the request date filter.</p></article>
+<div class="hm-report-toolbar hm-no-print"><div class="hm-report-tabs" role="group" aria-label="Report sections">@foreach(var tab in new[] { "Overview", "Costs", "Branches", "Budget", "Equipment", "Warranty", "Requests" }) { <button type="button" data-hm-tab="@tab">@tab</button> }</div></div>
+<div class="hm-print-heading"><h2>@ViewBag.CompanyName — Maintenance report</h2><p>Branch: @(((List<HomeMindOrange1.Models.CompanyLocation>)ViewBag.BranchOptions).FirstOrDefault(b => b.CompanyLocationId == (int?)ViewBag.SelectedBranch)?.Name ?? "All branches") | Period: @(ViewBag.From ?? "All dates") — @(ViewBag.To ?? "Present") | Issued: @DateTime.UtcNow.AddHours(3).ToString("yyyy-MM-dd")</p></div>
+<p>@(ViewBag.Financial == true ? "Expenses by payment date" : "Requests by creation date")</p>
+<section class="stats-grid" data-hm-section="Overview"><article class="stat-card"><p class="stat-caption">Requests</p><p class="stat-value">@Model.Count</p><p class="stat-label">All service requests</p></article><article class="stat-card"><p class="stat-caption">Repairs</p><p class="stat-value">@repairs.Count</p><p class="stat-label">Repair requests in last 6 months</p></article><article class="stat-card"><p class="stat-caption">Repeated</p><p class="stat-value">@repeated.Count</p><p class="stat-label">Devices with 3+ repair requests</p></article><article class="stat-card"><p class="stat-caption">Paid</p><p class="stat-value">@total.ToString("N2")</p><p class="stat-label">Paid for listed requests (JOD)</p></article></section>
+<article class="panel" data-hm-section="Equipment"><div class="panel-header"><h2>Repeated repair requests</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Site</th><th>Requests</th><th>Last request</th></tr></thead><tbody>@if (repeated.Count == 0) { <tr><td colspan="4">No repeated repair requests.</td></tr> }
+@foreach (var g in repeated) { var d = g.First().Device; <tr><td>@d.Name</td><td>@(d.CompanyLocation?.Name ?? "—")</td><td>@g.Count()</td><td>@g.Max(r => r.CreatedAt).ToString("dd MMM yyyy")</td></tr> }</tbody></table></div></article><article class="panel" data-hm-section="Costs"><div class="panel-header"><h2>Paid costs by category</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Category</th><th>Paid (JOD)</th></tr></thead><tbody>@if (paid.Count == 0) { <tr><td colspan="2">No payments recorded.</td></tr> }
+@foreach (var g in paid.GroupBy(r => r.Device.Category.Name)) { <tr><td>@g.Key</td><td>@g.Sum(r => r.Payment!.Amount).ToString("N2")</td></tr> }</tbody></table></div></article><article class="panel" data-hm-section="Branches"><div class="panel-header"><h2>Requests by site</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Site</th><th>Requests</th><th>Completed</th><th>Paid (JOD)</th></tr></thead><tbody>@foreach (var branch in ((List<HomeMindOrange1.Models.CompanyLocation>)ViewBag.BranchOptions).Where(b => ViewBag.SelectedBranch == null || b.CompanyLocationId == (int)ViewBag.SelectedBranch)) { var g = Model.Where(r => r.Device.CompanyLocationId == branch.CompanyLocationId).ToList(); <tr><td>@branch.Name</td><td>@g.Count()</td><td>@g.Count(r => r.RequestStatus == "Completed")</td><td>@g.Where(r => r.Payment?.PaymentStatus == "Paid").Sum(r => r.Payment!.Amount).ToString("N2")</td></tr> }@if (Model.Any(r => r.Device.CompanyLocationId == null)) { var g = Model.Where(r => r.Device.CompanyLocationId == null).ToList(); <tr><td>Unassigned</td><td>@g.Count</td><td>@g.Count(r => r.RequestStatus == "Completed")</td><td>@g.Where(r => r.Payment?.PaymentStatus == "Paid").Sum(r => r.Payment!.Amount).ToString("N2")</td></tr> }
+</tbody></table></div></article>
+
+<article class="panel" data-hm-section="Overview"><h2>Paid costs by month</h2><p>Payments for the selected requests, grouped by payment month.</p>@if (monthly.Count == 0) { <p>No dated payments in this selection.</p> }
+<div class="co-chart" role="img" aria-label="Paid maintenance costs by month">
+@foreach (var point in monthly) {
+    <div class="co-chart-column"><strong>@point.Amount.ToString("N2")</strong><div class="co-chart-track"><div style="height:@((Math.Clamp(point.Amount / maxMonth * 100, 0m, 100m)).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></div></div><span>@point.Month</span></div>
+}
+</div></article>
+<article class="panel" data-hm-section="Budget"><h2>Current monthly budget</h2><p>Current month snapshot; independent of report date filters.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Branch</th><th>Repairs this month</th><th>Budget (JOD)</th><th>Paid (JOD)</th><th>Remaining (JOD)</th></tr></thead><tbody>@foreach(var b in insights.Branches) { <tr><td>@b.Name</td><td>@b.RepairsThisMonth</td><td>@(b.Budget?.ToString("N2") ?? "Not set")</td><td>@b.Paid.ToString("N2")</td><td>@((b.Budget-b.Paid)?.ToString("N2") ?? "—")</td></tr> }</tbody></table></div></article>
+<article class="panel" data-hm-section="Equipment"><h2>Equipment lifetime costs</h2><p>Lifetime snapshot; independent of report date filters.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Branch</th><th>Repairs</th><th>Paid (JOD)</th><th>Purchase price (JOD)</th></tr></thead><tbody>@foreach(var a in insights.Assets.OrderByDescending(a => a.Paid)) { <tr><td>@a.Name</td><td>@a.Branch</td><td>@a.Repairs</td><td>@a.Paid.ToString("N2")</td><td>@(a.PurchasePrice?.ToString("N2") ?? "—")</td></tr> }</tbody></table></div></article>
+<article class="panel" data-hm-section="Warranty"><h2>Warranty and maintenance snapshot</h2><p>Current equipment; independent of report date filters.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Branch</th><th>Warranty end</th><th>Status</th><th>Maintenance due</th></tr></thead><tbody>@foreach(var a in insights.Assets.OrderBy(a => a.Warranty)) { <tr><td>@a.Name</td><td>@a.Branch</td><td>@(a.Warranty?.ToString("yyyy-MM-dd") ?? "—")</td><td>@(!a.Warranty.HasValue ? "Unknown" : a.Warranty.Value.Date >= insights.Today ? "Active" : "Expired")</td><td>@(a.Due?.ToString("yyyy-MM-dd") ?? "—")</td></tr> }</tbody></table></div></article>
+<article class="panel" data-hm-section="Requests"><h2>Service request details</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>Device</th><th>Branch</th><th>Date</th><th>Status</th><th>Warranty</th><th>Paid (JOD)</th></tr></thead><tbody>@foreach(var r in Model) { <tr><td>@r.ServiceRequestId</td><td>@r.Device.Name</td><td>@r.Device.CompanyLocation?.Name</td><td>@r.CreatedAt.AddHours(3).ToString("yyyy-MM-dd")</td><td>@r.RequestStatus</td><td>@r.WarrantyStatus</td><td>@(r.Payment?.PaymentStatus == "Paid" ? r.Payment.Amount.ToString("N2") : "0.00")</td></tr> }</tbody></table></div></article>
 </div>
 </main>
 <!-- ================= FOOTER ================= -->
 <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
 <!-- ================= MOBILE TAB BAR ================= -->
 <nav aria-label="Quick navigation" class="app-tabbar">
-<a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
-<a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
-<a class="tab tab-main" href="~/company-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
-<a class="tab active" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+<a class="tab" href="@Url.Content("~/company-dashboard" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab" href="@Url.Content("~/company-equipment" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
+<a class="tab tab-main" href="@Url.Content("~/company-requests" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
+<a class="tab active" href="@Url.Content("~/company-reports" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
 <label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
 </nav>
 <input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
@@ -58,18 +84,20 @@
 <div class="more-handle"></div>
 <p class="more-title">More</p>
 <div class="more-grid">
+<a class="more-item" href="@Url.Content("~/company-ai-assistant" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : ""))"><i aria-hidden="true" class="bi bi-stars"></i><span>AI Assistant</span></a>
 <a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
 <a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
-<a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
-<a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
+<a class="more-item" href="@Url.Content("~/company-maintenance" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
+<a class="more-item" href="@Url.Content("~/company-warranty" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
 <a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i><span>Company Profile</span></a>
 <a class="more-item" href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i><span>Company Overview</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="@Url.Content("~/Account/Logout")" method="post">@Html.AntiForgeryToken()<button class="more-item danger" type="submit"><i class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>
 
 @section Scripts {
+<script src="~/js/company-report-pages.js" asp-append-version="true"></script>
 <script src="~/js/animations.js"></script>
 <script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>

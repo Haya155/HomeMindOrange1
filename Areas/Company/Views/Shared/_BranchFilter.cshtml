@@ -1,0 +1,8 @@
+@{ var branches = ViewBag.BranchOptions as List<HomeMindOrange1.Models.CompanyLocation> ?? new(); int? selected = ViewBag.SelectedBranch; }
+<form method="get" class="panel d-flex flex-wrap gap-2 align-items-center">
+@if (ViewBag.Attention != null) { <input type="hidden" name="attention" value="@ViewBag.Attention" /> }
+@if (ViewBag.Schedule == true) { <input type="hidden" name="tab" value="schedule" /> }
+<label for="locationId">Branch</label>
+<select class="form-select" style="max-width:280px" id="locationId" name="locationId"><option value="" data-hm-translate-option>All branches</option>
+@foreach (var branch in branches) { <option value="@branch.CompanyLocationId" selected="@(selected == branch.CompanyLocationId)">@branch.Name</option> }
+</select><button class="btn-outline-custom" type="submit">Filter</button></form>

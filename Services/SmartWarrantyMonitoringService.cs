@@ -27,7 +27,7 @@ public sealed class SmartWarrantyMonitoringService
 
     public async Task<int> RunAsync(CancellationToken cancellationToken = default)
     {
-        var today = DateTime.UtcNow.Date;
+        var today = JordanTime.Today;
         var devices = await _db.Devices
             .Include(d => d.Manufacturer).Include(d => d.Category)
             .Include(d => d.User).Include(d => d.Company)
@@ -41,7 +41,7 @@ public sealed class SmartWarrantyMonitoringService
             cancellationToken.ThrowIfCancellationRequested();
             var days = (device.WarrantyEndDate!.Value.Date - today).Days;
             // Use the first due milestone when the app was offline for a few days.
-            var milestone = days <= 0 ? "expired" : days <= 1 ? "1-day" : days <= 7 ? "7-days" : days <= 10 ? "10-days" : days <= 30 ? "30-days" : null;
+            var milestone = days < 0 ? "expired" : days == 0 ? "ends-today" : days <= 1 ? "1-day" : days <= 7 ? "7-days" : days <= 10 ? "10-days" : days <= 30 ? "30-days" : null;
             if (milestone == null || !IsValidWarrantyDate(device)) continue;
             var ownerKey = device.UserId != null ? "user:" + device.UserId : device.CompanyId != null ? "company:" + device.CompanyId : null;
             var ownerId = device.UserId ?? device.Company?.UserId;
@@ -50,28 +50,15 @@ public sealed class SmartWarrantyMonitoringService
             if (await _db.WarrantyAlerts.AnyAsync(a => a.DeviceId == device.DeviceId && a.Milestone == milestone && a.WarrantyDate == device.WarrantyEndDate.Value.Date && a.OwnerKey == ownerKey, cancellationToken)) continue;
 
             var facts = Facts(device, days);
-            var title = days == 0 ? "Warranty expired" : $"Warranty expires in {days} day{(days == 1 ? "" : "s")}";
-            var fallback = days == 0
-                ? $"{facts.Name} warranty expired today. Review the device history and arrange service if it needs attention."
-                : $"{facts.Name} warranty expires in {days} day{(days == 1 ? "" : "s")}. Complete any necessary warranty-covered maintenance before {facts.Warranty:dd MMM yyyy}.";
+            var title = days < 0 ? "Warranty expired" : days == 0 ? "Warranty ends today" : $"Warranty expires in {days} days";
+            var fallback = days < 0
+                ? $"{facts.Name} warranty expired on {facts.Warranty:dd MMM yyyy}. Review the device history if service is needed."
+                : days == 0 ? $"{facts.Name} warranty ends today. Contact the authorized center about any existing issue."
+                : $"{facts.Name} warranty expires in {days} days, on {facts.Warranty:dd MMM yyyy}.";
             var message = await ExplainAsync(facts, title, fallback, cancellationToken);
-            var url = device.UserId != null ? $"/device-details/{device.DeviceId}" : "/company-equipment";
-            await using var tx = await _db.Database.BeginTransactionAsync(cancellationToken);
-            if (await _db.WarrantyAlerts.AnyAsync(a => a.DeviceId == device.DeviceId && a.Milestone == milestone && a.WarrantyDate == device.WarrantyEndDate.Value.Date && a.OwnerKey == ownerKey, cancellationToken)) continue;
-            _db.WarrantyAlerts.Add(new WarrantyAlert { DeviceId = device.DeviceId, OwnerKey = ownerKey, Milestone = milestone, WarrantyDate = device.WarrantyEndDate.Value.Date });
-            try
-            {
-                await _db.SaveChangesAsync(cancellationToken);
-                await tx.CommitAsync(cancellationToken);
-            }
-            catch (DbUpdateException)
-            {
-                // A second worker instance may have won the unique idempotency race.
-                if (await AlertAlreadyExistsAsync(device.DeviceId, milestone, device.WarrantyEndDate.Value.Date, ownerKey, cancellationToken)) continue;
-                throw;
-            }
-            await _notifications.CreateAsync(ownerId, "AI warranty reminder", message, url);
-            sent++;
+            var url = device.UserId != null ? $"/device-details/{device.DeviceId}" :  $"/company-equipment/details/{device.DeviceId}";
+            if (await SaveAlertAsync(device.DeviceId, ownerKey, milestone, device.WarrantyEndDate.Value.Date,
+                ownerId, "AI warranty reminder", message, url, cancellationToken)) sent++;
         }
         return sent + await RunInsightsAsync(cancellationToken);
     }
@@ -79,7 +66,7 @@ public sealed class SmartWarrantyMonitoringService
     // Maintenance reminders and repair-or-replace alerts (rules are in DeviceInsights).
     private async Task<int> RunInsightsAsync(CancellationToken ct)
     {
-        var today = DateTime.UtcNow.Date;
+        var today = JordanTime.Today;
         var devices = await _db.Devices
             .Include(d => d.Manufacturer).Include(d => d.Company)
             .Include(d => d.ServiceRequests).ThenInclude(r => r.Invoice)
@@ -98,22 +85,31 @@ public sealed class SmartWarrantyMonitoringService
             foreach (var insight in insights)
             {
                 if (await AlertAlreadyExistsAsync(device.DeviceId, insight.Milestone, insight.KeyDate, ownerKey, ct)) continue;
-                _db.WarrantyAlerts.Add(new WarrantyAlert { DeviceId = device.DeviceId, OwnerKey = ownerKey, Milestone = insight.Milestone, WarrantyDate = insight.KeyDate });
-                try { await _db.SaveChangesAsync(ct); }
-                catch (DbUpdateException)
-                {
-                    // A second worker instance won the race; the other one sends it.
-                    _db.ChangeTracker.Clear();
-                    continue;
-                }
                 var message = await AdviceAsync(insight);
-                var url = insight.Kind == "cost" ? $"/management/repair-replace?device={device.DeviceId}"
-                    : device.UserId != null ? $"/device-details/{device.DeviceId}" : "/company-equipment";
-                await _notifications.CreateAsync(ownerId, insight.Kind == "cost" ? "AI repair or replace alert" : "AI maintenance reminder", message, url);
-                sent++;
+                var url = insight.Kind == "cost" && device.UserId != null ? $"/management/repair-replace?device={device.DeviceId}"
+                    : device.UserId != null ? $"/device-details/{device.DeviceId}" :  $"/company-equipment/details/{device.DeviceId}";
+                if (await SaveAlertAsync(device.DeviceId, ownerKey, insight.Milestone, insight.KeyDate,
+                    ownerId, insight.Kind == "cost" ? "AI repair or replace alert" : "AI maintenance reminder", message, url, ct)) sent++;
             }
         }
         return sent;
+    }
+
+    private async Task<bool> SaveAlertAsync(int deviceId, string ownerKey, string milestone, DateTime date,
+        string uid, string title, string message, string url, CancellationToken ct)
+    {
+        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+        if (await AlertAlreadyExistsAsync(deviceId, milestone, date, ownerKey, ct)) return false;
+        _db.WarrantyAlerts.Add(new WarrantyAlert { DeviceId = deviceId, OwnerKey = ownerKey, Milestone = milestone, WarrantyDate = date });
+        _db.Notifications.Add(new Notification { UserId = uid, Title = title, Message = message, TargetUrl = url });
+        try { await _db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return true; }
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException sql && (sql.Number == 2601 || sql.Number == 2627))
+        {
+            await tx.RollbackAsync(ct);
+            _db.ChangeTracker.Clear();
+            if (await AlertAlreadyExistsAsync(deviceId, milestone, date, ownerKey, ct)) return false;
+            throw;
+        }
     }
 
     private async Task<string> AdviceAsync(DeviceInsight insight)
@@ -136,7 +132,7 @@ public sealed class SmartWarrantyMonitoringService
             var recommendation = (await _ai.AskAsync(prompt, title)).Trim();
             if (string.IsNullOrWhiteSpace(recommendation) || recommendation.Length > 800) return fallback;
             // Keep the date/count in a backend-computed sentence; AI supplies only the contextual recommendation.
-            var verified = facts.Warranty.Date <= DateTime.UtcNow.Date
+            var verified = facts.Warranty.Date < JordanTime.Today
                 ? $"{facts.Name} warranty expired on {facts.Warranty:dd MMM yyyy}."
                 : $"{facts.Name} warranty expires on {facts.Warranty:dd MMM yyyy}.";
             return verified + " " + recommendation;

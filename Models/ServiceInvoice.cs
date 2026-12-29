@@ -10,5 +10,9 @@ public class ServiceInvoice
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? ApprovedAt { get; set; }
+    [System.ComponentModel.DataAnnotations.MaxLength(160)] public string? CustomerSignature { get; set; }
+    public DateTime? CustomerSignedAt { get; set; }
+    [System.ComponentModel.DataAnnotations.MaxLength(160)] public string? TechnicianSignature { get; set; }
+    public DateTime? TechnicianSignedAt { get; set; }
     public ICollection<ServiceInvoiceItem> Items { get; set; } = new List<ServiceInvoiceItem>();
 }

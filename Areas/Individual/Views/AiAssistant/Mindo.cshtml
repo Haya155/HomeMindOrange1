@@ -1,5 +1,73 @@
-@{ Layout = null; var culture = System.Globalization.CultureInfo.CurrentUICulture; }
-<!doctype html><html lang="@culture.Name" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Mindo</title><link rel="stylesheet" href="~/css/theme.css"/><style>
-*{box-sizing:border-box}body{margin:0;background:var(--c-page);color:var(--c-text);font:14px system-ui;height:100dvh;display:flex;flex-direction:column;padding:16px;gap:12px}#messages{flex:1;overflow:auto;min-height:0}.bubble{padding:12px;background:var(--c-white);border:1px solid var(--c-border);border-radius:14px;margin:8px 24px 8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.mine{background:var(--c-mint);margin-inline-start:30px;margin-inline-end:0}button,input,select{font:inherit;border:1px solid var(--c-border);border-radius:9px;padding:10px;background:var(--c-white);color:var(--c-text)}button{cursor:pointer;color:var(--c-navy)}#actions{display:flex;flex-wrap:wrap;gap:7px}#actions button{border-radius:999px;font-size:12px;padding:8px 12px}#send{background:#123B5D;color:white;border-radius:999px}#question{border-radius:999px}form{display:flex;gap:6px}input{min-width:0;flex:1}#choices{display:flex;gap:6px;flex-wrap:wrap}a{color:var(--c-teal)}
-.record{background:var(--c-white);border:1px solid var(--c-border);border-inline-start:3px solid var(--c-teal);border-radius:12px;padding:12px;margin:8px 0;display:grid;gap:8px}.record strong{color:var(--c-navy);font-size:14px}.record-row{display:flex;justify-content:space-between;gap:12px;font-size:12px}.record-row span{color:var(--c-muted)}.record-row b{text-align:end;overflow-wrap:anywhere}.record a{border-top:1px solid var(--c-border);padding-top:8px;text-decoration:none;font-weight:600}.bubble{margin:8px 0;margin-inline-end:24px}.mine{margin-inline-start:30px;margin-inline-end:0}#actions a{font-size:12px;padding:8px}#messages{scrollbar-width:thin}
-</style></head><body>@Html.AntiForgeryToken()<div id="messages" aria-live="polite"></div><div id="actions"></div><div id="choices"></div><form id="mindoForm"><label for="scan" title="Scan photo" style="cursor:pointer;padding:8px">📷</label><input type="file" id="scan" accept="image/*" hidden/><button type="button" id="voice" title="Voice">🎙</button><input id="question" maxlength="1200" required/><button id="send">Send</button></form><script src="~/js/mindo-chat.js" asp-append-version="true"></script></body></html>
+@{
+    Layout = null;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var ar = culture.TextInfo.IsRightToLeft;
+}
+<!doctype html>
+<html lang="@culture.Name" dir="@(ar ? "rtl" : "ltr")">
+<head>
+    <script src="~/js/hm-theme-init.js"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mindo</title>
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <style>
+        *{box-sizing:border-box}html,body{height:100%;margin:0}
+        body{background:var(--c-page);color:var(--c-text);font:14px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;padding:12px;gap:10px}
+        #messages{flex:1;overflow:auto;min-height:0;scrollbar-width:thin}
+        .bubble{padding:12px;background:var(--c-white);border:1px solid var(--c-border);border-radius:14px;margin:8px 0;margin-inline-end:24px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+        .mine{background:var(--c-mint);margin-inline-start:30px;margin-inline-end:0}
+        button,input,select{font:inherit;border:1px solid var(--c-border);border-radius:10px;padding:9px;background:var(--c-white);color:var(--c-text)}
+        button{cursor:pointer;color:var(--c-text)}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2A9D8F;outline-offset:2px}
+        #actions,#choices{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+        #actions button{border-radius:999px;font-size:12px;padding:7px 10px}
+        #choices{max-height:26vh;overflow:auto}
+        #send{background:#123B5D;color:white;border-radius:999px}
+        #question{border-radius:999px;min-width:0;flex:1}
+        #mindoForm{display:flex;gap:6px;align-items:center;flex-shrink:0}
+        #mindoForm label{cursor:pointer;padding:7px;border:1px solid var(--c-border);border-radius:10px}
+        a{color:var(--c-teal);font-weight:600;text-decoration:none}
+        .record{background:var(--c-white);border:1px solid var(--c-border);border-inline-start:3px solid #2A9D8F;border-radius:12px;padding:12px;margin:8px 0;display:grid;gap:8px}
+        .record strong{color:var(--c-text);font-size:14px}.record-row{display:flex;justify-content:space-between;gap:12px;font-size:12px}
+        .record-row span{color:var(--c-muted)}.record-row b{text-align:end;overflow-wrap:anywhere}.record a{border-top:1px solid var(--c-border);padding-top:8px}
+        #actions button[data-primary]{border-color:var(--c-border);color:var(--c-text);font-weight:650;background:var(--c-white)}
+        #diagnosisContext{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--c-border);border-radius:10px;padding:8px 10px;background:var(--c-white);font-size:12px;flex-shrink:0}
+        #diagnosisContext[hidden]{display:none}
+        #diagnosisContext strong{display:block;color:var(--c-text);overflow-wrap:anywhere}
+        #diagnosisContext span{color:var(--c-muted)}
+        #diagnosisContext button{font-size:11px;padding:6px 9px;flex-shrink:0}
+        .mindo-service{display:block;margin-top:10px}
+        .mindo-service button{background:#123B5D;color:#fff;font-weight:600;white-space:normal}
+        .mindo-quota{font-size:12px;background:var(--c-white);border:1px solid var(--c-border);border-radius:12px;padding:8px 12px;flex-shrink:0}
+        .mindo-quota summary{cursor:pointer;list-style:none}.mindo-quota summary::-webkit-details-marker{display:none}.mindo-quota summary::before{content:"+";margin-inline-end:.4rem;color:#2A9D8F}.mindo-quota[open] summary::before{content:"−"}.mindo-quota progress{width:100%;height:8px;accent-color:#2A9D8F}.mindo-quota [data-notice]{color:var(--c-text);margin-top:3px}
+        @@media(max-width:360px){body{padding:8px;gap:7px}#mindoForm{gap:4px}#mindoForm button,#mindoForm label{padding:7px}}
+    </style>
+    <link rel="stylesheet" href="~/css/ai-device-picker.css" asp-append-version="true" />
+</head>
+<body class="hm-mindo-chat">
+    @Html.AntiForgeryToken()
+    <details id="aiSubscriptionStatus" class="mindo-quota hm-clean-disclosure" data-url="@Url.Content("~/ai-assistant/subscription")">
+        <summary><strong data-plan>@(ar ? "اشتراك الذكاء الاصطناعي" : "AI subscription")</strong> · <span data-ai-count aria-live="polite"></span></summary>
+        <div data-access></div><progress max="1" aria-label="@(ar ? "الرسائل المتبقية" : "Messages remaining")"></progress>
+        <div data-expiry></div><div data-notice role="status"></div>
+        <a href="@Url.Content("~/ai-plans")" target="_top">@(ar ? "عرض الباقات" : "View AI plans")</a>
+    </details>
+    <div id="messages" aria-live="polite" aria-label="@(ar ? "المحادثة" : "Conversation")"></div>
+    <div id="actions"></div>
+    <div id="choices"></div>
+    <div id="diagnosisContext" hidden>
+        <div><span>@(ar ? "تشخيص الجهاز" : "Device diagnosis")</span><strong id="diagnosisDeviceName"></strong><span id="diagnosisWarranty" class="hm-device-state"></span></div>
+        <button type="button" id="endDiagnosis">@(ar ? "إنهاء التشخيص" : "End diagnosis")</button>
+    </div>
+    <form id="mindoForm">
+        <label for="scan" title="@(ar ? "مسح صورة" : "Scan photo")" aria-label="@(ar ? "مسح صورة" : "Scan photo")">📷</label>
+        <input type="file" id="scan" accept="image/*" hidden />
+        <button type="button" id="voice" aria-label="@(ar ? "إدخال صوتي" : "Voice input")">🎙</button>
+        <input id="question" maxlength="1200" required dir="auto" aria-label="@(ar ? "رسالتك" : "Your message")" />
+        <button id="send" type="submit">@(ar ? "إرسال" : "Send")</button>
+    </form>
+    <script src="~/js/ai-subscription-status.js" asp-append-version="true"></script>
+    <script src="~/js/ai-device-picker.js" asp-append-version="true"></script>
+    <script src="~/js/mindo-chat.js" asp-append-version="true"></script>
+</body>
+</html>

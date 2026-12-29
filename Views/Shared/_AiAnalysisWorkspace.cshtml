@@ -1,0 +1,43 @@
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+}
+<section id="aiReportWorkspace" class="hm-analysis-workspace" hidden aria-label="@(ar ? "تحليل الجهاز" : "Device analysis")">
+    <div class="hm-report-inputs">
+        <div id="aiQuoteFields" class="hm-analysis-quotes" hidden>
+            <div class="hm-analysis-quote-grid">
+                <label for="aiRepairQuote">@(ar ? "تكلفة الإصلاح التقديرية (دينار)" : "Repair estimate (JOD)")
+                    <input id="aiRepairQuote" type="number" inputmode="decimal" min="0" max="1000000000" step="0.01" placeholder="@(ar ? "اختياري" : "Optional")" class="form-control" />
+                </label>
+                <label for="aiReplacementQuote">@(ar ? "تكلفة الاستبدال التقديرية (دينار)" : "Replacement estimate (JOD)")
+                    <input id="aiReplacementQuote" type="number" inputmode="decimal" min="0.01" max="1000000000" step="0.01" placeholder="@(ar ? "اختياري" : "Optional")" class="form-control" />
+                </label>
+            </div>
+        </div>
+  <div class="hm-ai-input-area hm-report-photo-card" hidden><h3><i class="bi bi-image" aria-hidden="true"></i> @(ar ? "صورة الجهاز" : "Device photo")</h3><div class="hm-photo-tools"><button type="button" id="aiPhotoButton" class="hm-photo-button" disabled><i class="bi bi-image" aria-hidden="true"></i><span id="aiPhotoButtonLabel">@(ar ? "رفع صورة" : "Upload a photo")</span><i id="aiPhotoLock" class="bi bi-lock" hidden></i></button><button type="button" id="aiCameraButton" class="hm-photo-button" disabled><i class="bi bi-camera"></i> @(ar ? "التقاط صورة" : "Take a photo")</button><small id="aiPhotoHint" aria-live="polite">Checking image access...</small><div id="aiImagePanel" hidden><div id="aiPhotoEmpty" class="hm-photo-empty"><i class="bi bi-image" aria-hidden="true"></i><strong>@(ar ? "ارفع صورة واضحة للمشكلة" : "Upload a clear photo of the issue")</strong><span>JPG / PNG</span></div><label for="aiImage" class="visually-hidden">Fault photo</label><input id="aiImage" type="file" accept="image/*,.heic,.heif,.tiff,.tif,.avif,.bmp,.webp,.gif" class="visually-hidden" tabindex="-1" /><div id="aiCameraPanel" hidden><video id="aiCamera" autoplay playsinline muted></video><div class="d-flex gap-2 my-2"><button type="button" id="aiCameraCapture" class="btn ai-analyze">@(ar ? "التقاط" : "Capture")</button><button type="button" id="aiCameraCancel" class="btn btn-outline-secondary">@(ar ? "إلغاء" : "Cancel")</button></div></div><div id="aiPhotoPreview" class="hm-photo-preview" hidden><img id="aiPhotoThumb" alt="Selected fault photo"/><span id="aiPhotoName"></span><button type="button" id="aiPhotoRemove" aria-label="Remove photo"><i class="bi bi-x-lg"></i></button></div></div></div></div>
+
+        <div class="hm-analysis-actions">
+            <button type="button" id="aiAnalyze" class="btn ai-analyze hm-analysis-run">
+                <i class="bi bi-stars" aria-hidden="true"></i> <span id="aiAnalyzeLabel">@(ar ? "تحليل الجهاز" : "Analyze device")</span>
+            </button>
+            <span id="aiAnalysisHint" aria-live="polite"></span>
+        </div>
+        <div id="aiReportStatus" class="hm-analysis-status" role="status" aria-live="polite" hidden></div>
+    </div>
+    <section id="aiReportResult" class="hm-analysis-result" aria-label="@(ar ? "نتيجة التحليل" : "Analysis result")" tabindex="-1" hidden>
+        <div class="hm-analysis-result-header">
+            <div><h3 id="aiReportTitle">@(ar ? "نتيجة التحليل" : "Analysis result")</h3><p id="aiReportDevice"></p></div>
+            <button type="button" id="aiReportTranslate" class="hm-report-translate" hidden><i class="bi bi-translate" aria-hidden="true"></i><span id="aiReportTranslateLabel"></span></button>
+        </div>
+        <p id="aiTranslationStatus" class="hm-analysis-note" role="status" hidden></p>
+        <div id="aiReportContent">
+            <div id="aiReportSummary" class="hm-report-summary" hidden></div>
+            <div class="hm-report-body">
+                <div id="aiReportCompare" class="hm-analysis-compare" hidden></div>
+                <div id="aiReportFacts" class="hm-analysis-facts" hidden></div>
+                <div id="aiReportAnswer" class="hm-analysis-answer" dir="auto"></div>
+            </div>
+            <details id="aiReportDetails" class="hm-report-details" hidden><summary id="aiReportDetailsLabel"></summary><div id="aiReportDetailsBody"></div></details>
+            <div class="hm-report-next"><p class="hm-analysis-note" id="aiReportNote"></p><a id="aiReportService" class="chat-service-action" target="_top" hidden></a></div>
+        </div>
+    </section>
+</section>

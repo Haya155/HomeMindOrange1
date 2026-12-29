@@ -1,3 +1,5 @@
+using HomeMindOrange1.Areas.Admin.Infrastructure;
+using HomeMindOrange1.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
@@ -21,50 +23,45 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
         }
 
         [HttpGet("admin-users")]
-        public async Task<IActionResult> Users(string? search, string? type, string? status)
+        public async Task<IActionResult> Users(string? search, string? type, string? status, int pageNumber = 1)
         {
-            var rows = new List<AdminUserViewModel>();
-            var individuals = await _users.GetUsersInRoleAsync("Individual");
-            var companyAdmins = await _users.GetUsersInRoleAsync("CompanyAdmin");
-
-            await AddUsers(rows, companyAdmins, "CompanyAdmin");
-            await AddUsers(rows, individuals, "Individual");
-
+            type = type == "CompanyAdmin" ? "CompanyAdmin" : "Individual";
+            var role = await _db.Roles.AsNoTracking().FirstOrDefaultAsync(r => r.Name == type);
+            var adminRole = await _db.Roles.AsNoTracking().FirstOrDefaultAsync(r => r.Name == "Admin");
+            var roleId = role?.Id ?? "";
+            var adminId = adminRole?.Id ?? "";
+            var query = _db.Users.AsNoTracking().Where(u =>
+                _db.UserRoles.Any(r => r.UserId == u.Id && r.RoleId == roleId) &&
+                !_db.UserRoles.Any(r => r.UserId == u.Id && r.RoleId == adminId));
+            // Company takes precedence for accounts with both customer roles, as before.
+            if (type == "Individual")
+            {
+                var companyRole = await _db.Roles.AsNoTracking().FirstOrDefaultAsync(r => r.Name == "CompanyAdmin");
+                var companyRoleId = companyRole?.Id ?? "";
+                query = query.Where(u => !_db.UserRoles.Any(r => r.UserId == u.Id && r.RoleId == companyRoleId));
+            }
             if (!string.IsNullOrWhiteSpace(search))
             {
-                rows = rows.Where(row => MatchesSearch(row, search)).ToList();
+                var term = search.Trim().ToUpper();
+                query = query.Where(u => u.FullName.ToUpper().Contains(term) || (u.Email ?? "").ToUpper().Contains(term) ||
+                    _db.Companies.Any(c => c.UserId == u.Id && c.Name.ToUpper().Contains(term)));
             }
-
-            if (!string.IsNullOrEmpty(type))
-            {
-                rows = rows.Where(row => row.Role == type).ToList();
-            }
-
-            if (status == "Active")
-            {
-                rows = rows.Where(row => !row.Suspended).ToList();
-            }
-            else if (status == "Suspended")
-            {
-                rows = rows.Where(row => row.Suspended).ToList();
-            }
-
+            var now = DateTimeOffset.UtcNow;
+            if (status == "Active") query = query.Where(u => !u.LockoutEnabled || u.LockoutEnd == null || u.LockoutEnd <= now);
+            else if (status == "Suspended") query = query.Where(u => u.LockoutEnabled && u.LockoutEnd > now);
+            var paged = await this.PageAsync(query.OrderByDescending(u => u.CreatedAt).ThenBy(u => u.Id), pageNumber);
+            var users = await paged.ToListAsync();
+            var rows = new List<AdminUserViewModel>();
+            await AddUsers(rows, users, type);
             foreach (var row in rows)
             {
-                if (row.Role == "CompanyAdmin")
-                {
-                    await LoadCompanyDetails(row);
-                }
-                else
-                {
-                    await LoadIndividualDetails(row);
-                }
+                if (row.Role == "CompanyAdmin") await LoadCompanyDetails(row);
+                else await LoadIndividualDetails(row);
             }
-
             ViewBag.Search = search;
             ViewBag.Type = type;
             ViewBag.Status = status;
-            return View(rows.OrderByDescending(r => r.User.CreatedAt).ToList());
+            return View(rows);
         }
 
         private async Task AddUsers(List<AdminUserViewModel> rows,
@@ -82,10 +79,12 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
                     continue;
                 }
 
-                var row = new AdminUserViewModel();
-                row.User = user;
-                row.Role = role;
-                row.Suspended = await _users.IsLockedOutAsync(user);
+                var row = new AdminUserViewModel
+                {
+                    User = user,
+                    Role = role,
+                    Suspended = await _users.IsLockedOutAsync(user)
+                };
 
                 if (role == "CompanyAdmin")
                 {
@@ -151,7 +150,7 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
 
         [HttpPost("admin-users/status")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangeStatus(string id, bool suspend, string? source = null)
+        public async Task<IActionResult> ChangeStatus(string id, bool suspend, [FromServices] AuditLogService audit, string? source = null)
         {
             var user = await _users.FindByIdAsync(id);
             if (user == null)
@@ -170,6 +169,7 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
                 return Forbid();
             }
 
+            var before = new { user.LockoutEnabled, user.LockoutEnd };
             var result = await _users.SetLockoutEnabledAsync(user, true);
 
             if (result.Succeeded)
@@ -193,12 +193,16 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
                 result = await _users.UpdateSecurityStampAsync(user);
             }
 
+            await audit.RecordOutcomeAsync(User, suspend ? "UserSuspended" : "UserReactivated", "User", id,
+                result.Succeeded ? "Account status updated." : "Account status update did not complete; partial changes may exist.",
+                before, result.Succeeded ? (object)new { user.LockoutEnabled, user.LockoutEnd } : new { RequestedSuspension = suspend }, result.Succeeded);
+
             if (!result.Succeeded)
             {
                 TempData["UserError"] = "Could not update account status.";
             }
 
-            return source == "agents" ? RedirectToAction("Agents", "Agents") : source == "technicians" ? RedirectToAction("Technicians", "Technicians") : RedirectToAction(nameof(Users));
+            return source == "agents" ? RedirectToAction("Agents", "Agents") : source == "technicians" ? RedirectToAction("Technicians", "Technicians") : RedirectToAction(nameof(Users), new { type = isCompanyAdmin ? "CompanyAdmin" : "Individual" });
         }
     }
 }

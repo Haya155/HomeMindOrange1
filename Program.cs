@@ -44,9 +44,14 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddHttpClient<OllamaService>();
 builder.Services.AddHttpClient<PayPalService>(client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddScoped<AiPromptService>();
+builder.Services.AddScoped<InvoiceCheckoutService>();
+builder.Services.AddScoped<ChatbotDataService>();
+builder.Services.AddScoped<ChatbotIntentService>();
+builder.Services.AddScoped<ChatbotContextService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<AISubscriptionService>();
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddScoped<SmartWarrantyMonitoringService>();
 builder.Services.AddHostedService<WarrantyMonitoringWorker>();
 builder.Services.AddDataProtection()
@@ -141,9 +146,23 @@ using (var scope = app.Services.CreateScope())
     await db.SaveChangesAsync();
     // Seed AI plans once; preserve future admin changes.
     if (!await db.AIPlans.AnyAsync(p => !p.IsPremium))
-        db.AIPlans.Add(new AIPlan { Name = "Free", MonthlyPrice = 0m, DailyMessageLimit = 5 });
+        db.AIPlans.Add(new AIPlan
+        {
+            Name = "Free",
+            MonthlyPrice = 0m,
+            DailyMessageLimit = 50
+        });
+
     if (!await db.AIPlans.AnyAsync(p => p.IsPremium))
-        db.AIPlans.Add(new AIPlan { Name = "Premium", MonthlyPrice = 5m, DailyMessageLimit = 50, TrialDays = 2, IsPremium = true });
+        db.AIPlans.Add(new AIPlan
+        {
+            Name = "Premium",
+            MonthlyPrice = 5m,
+            DailyMessageLimit = 250,
+            TrialDays = 2,
+            IsPremium = true
+        });
+
     await db.SaveChangesAsync();
 
     // Create a default location only for companies without locations.
@@ -255,7 +274,6 @@ else
 
 app.UseHttpsRedirection();
 
-app.UseStaticFiles();
 
 app.UseRouting();
 app.UseRequestLocalization();
@@ -273,6 +291,56 @@ app.Use(async (context, next) =>
 });
 
 app.UseAuthentication();
+// Render the branded error page only for empty browser-navigation 404 responses.
+app.Use(async (context, next) =>
+{
+    await next();
+    if (context.Response.StatusCode != 404 || context.Response.HasStarted ||
+        context.Response.ContentLength is > 0 || !string.IsNullOrEmpty(context.Response.ContentType) ||
+        !HttpMethods.IsGet(context.Request.Method) ||
+        context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/uploads") ||
+        string.Equals(context.Request.Headers["X-Requested-With"], "XMLHttpRequest", StringComparison.OrdinalIgnoreCase) ||
+        !context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase))
+        return;
+
+    context.Response.ContentLength = null;
+    context.Response.Headers["Cache-Control"] = "no-store";
+    var actionContext = new Microsoft.AspNetCore.Mvc.ActionContext(context,
+        new Microsoft.AspNetCore.Routing.RouteData(),
+        new Microsoft.AspNetCore.Mvc.Abstractions.ActionDescriptor());
+    var page = new Microsoft.AspNetCore.Mvc.ViewResult
+    {
+        ViewName = "~/Views/Shared/NotFound.cshtml",
+        StatusCode = 404,
+        ViewData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(
+            new Microsoft.AspNetCore.Mvc.ModelBinding.EmptyModelMetadataProvider(), actionContext.ModelState)
+    };
+    await page.ExecuteResultAsync(actionContext);
+});
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path;
+    if (path.StartsWithSegments("/uploads/devices", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWithSegments("/uploads/service-requests", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWithSegments("/uploads/problem-reports", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.Headers["Cache-Control"] = "private, no-store";
+        context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        context.Response.OnStarting(() =>
+        {
+            context.Response.Headers["Cache-Control"] = "private, no-store";
+            context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return Task.CompletedTask;
+        });
+        if (!await PrivateUploadAccess.AllowedAsync(context))
+        {
+            context.Response.StatusCode = context.User.Identity?.IsAuthenticated == true ? 404 : 401;
+            return;
+        }
+    }
+    await next();
+});
+app.UseStaticFiles();
 app.UseAuthorization();
 
 app.MapStaticAssets();

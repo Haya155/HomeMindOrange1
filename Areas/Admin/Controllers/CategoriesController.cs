@@ -1,3 +1,5 @@
+using HomeMindOrange1.Areas.Admin.Infrastructure;
+using HomeMindOrange1.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using HomeMindOrange1.Data;
@@ -18,7 +20,7 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
         }
 
         [HttpGet("admin-categories")]
-        public async Task<IActionResult> Categories(string? search)
+        public async Task<IActionResult> Categories(string? search, int pageNumber = 1)
         {
             var query = _db.Categories.AsNoTracking().Include(c => c.Devices)
                 .Include(c => c.TechnicianCategories).AsQueryable();
@@ -27,12 +29,13 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
                 query = query.Where(c => c.Name.Contains(search));
             }
             ViewBag.Search = search;
-            return View(await query.OrderBy(c => c.Name).ToListAsync());
+            var paged = await this.PageAsync(query.OrderBy(c => c.Name).ThenBy(c => c.CategoryId), pageNumber);
+            return View(await paged.ToListAsync());
         }
 
         [HttpPost("admin-categories/add")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Add(string? name, string? description)
+        public async Task<IActionResult> Add(string? name, string? description, [FromServices] AuditLogService audit)
         {
             if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100 || description?.Length > 500)
             {
@@ -46,15 +49,19 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
                 return RedirectToAction(nameof(Categories));
             }
             var category = new Category { Name = name, Description = description?.Trim() };
+            await using var tx = await _db.Database.BeginTransactionAsync();
             _db.Categories.Add(category);
             await _db.SaveChangesAsync();
+            audit.Stage(User, "CategoryCreated", "Category", category.CategoryId, "Category created.", newValues: new { category.Name });
+            await _db.SaveChangesAsync();
+            await tx.CommitAsync();
             TempData["CategoryMessage"] = "Category added.";
             return RedirectToAction(nameof(Categories));
         }
 
         [HttpPost("admin-categories/edit")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, string? name, string? description)
+        public async Task<IActionResult> Edit(int id, string? name, string? description, [FromServices] AuditLogService audit)
         {
             var category = await _db.Categories.FindAsync(id);
             if (category == null) return NotFound();
@@ -69,8 +76,11 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
                 TempData["CategoryMessage"] = "Category already exists.";
                 return RedirectToAction(nameof(Categories));
             }
+            var before = new { category.Name };
+            var descriptionChanged = category.Description != description?.Trim();
             category.Name = name;
             category.Description = description?.Trim();
+            audit.Stage(User, "CategoryUpdated", "Category", id, "Category updated.", before, new { category.Name, DescriptionChanged = descriptionChanged });
             await _db.SaveChangesAsync();
             TempData["CategoryMessage"] = "Category updated.";
             return RedirectToAction(nameof(Categories));
@@ -78,7 +88,7 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
 
         [HttpPost("admin-categories/delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, [FromServices] AuditLogService audit)
         {
             var category = await _db.Categories.FindAsync(id);
             if (category == null) return NotFound();
@@ -91,6 +101,7 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
             _db.Categories.Remove(category);
             try
             {
+                audit.Stage(User, "CategoryDeleted", "Category", id, "Category deleted.", new { category.Name });
                 await _db.SaveChangesAsync();
                 TempData["CategoryMessage"] = "Category deleted.";
             }

@@ -2,20 +2,30 @@ using HomeMindOrange1.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using HomeMindOrange1.Models;
 
 namespace HomeMindOrange1.Controllers
 {
     public class HomeController(ApplicationDbContext db) : Controller
     {
+        [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+        [Microsoft.AspNetCore.Mvc.IgnoreAntiforgeryToken]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        [Route("Home/Error")]
+        public IActionResult Error()
+        {
+            Response.StatusCode = 500;
+            return View("~/Views/Shared/Error.cshtml", new ErrorViewModel
+            {
+                RequestId = System.Diagnostics.Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
+        }
+
         [HttpGet("")]
         [HttpGet("home")]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            if (User.Identity?.IsAuthenticated == true)
-            {
-                return RedirectToDashboard();
-            }
-
+            await LoadPublicPlansAsync();
             return View();
         }
 
@@ -24,7 +34,7 @@ namespace HomeMindOrange1.Controllers
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                return RedirectToDashboard();
+                return IsPublicReturnUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToDashboard();
             }
 
             ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl)
@@ -33,6 +43,8 @@ namespace HomeMindOrange1.Controllers
 
             return View();
         }
+
+        internal static bool IsPublicReturnUrl(string? url) => url is "/" or "/home" or "/about-us" or "/contact-us" or "/home?chat=1";
 
         private IActionResult RedirectToDashboard()
         {
@@ -100,7 +112,8 @@ namespace HomeMindOrange1.Controllers
         [HttpPost("contact-us")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Contact(string? fullName, string? email, string? subject, string? message,
-            [FromServices] HomeMindOrange1.Services.IEmailService emailService)
+            [FromServices] HomeMindOrange1.Services.IEmailService emailService,
+            [FromServices] ILogger<HomeController> logger)
         {
             if (string.IsNullOrWhiteSpace(fullName) || fullName.Length > 160 ||
                 string.IsNullOrWhiteSpace(email) || email.Length > 254 ||
@@ -112,11 +125,35 @@ namespace HomeMindOrange1.Controllers
                 return View();
             }
             var body = $"<p>Name: {System.Net.WebUtility.HtmlEncode(fullName)}</p><p>Email: {System.Net.WebUtility.HtmlEncode(email)}</p><p>{System.Net.WebUtility.HtmlEncode(message)}</p>";
-            if (!await emailService.SendAsync("homemindadmin@gmail.com", "HOMEmind contact: " + subject, body))
+            db.ContactMessages.Add(new ContactMessage
             {
+                FullName = fullName.Trim(),
+                Email = email.Trim(),
+                Subject = subject.Trim(),
+                Message = message.Trim()
+            });
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+            {
+                logger.LogError(ex, "Unable to save a contact message.");
                 ViewData["ContactError"] = true;
                 return View();
             }
+
+            // The admin inbox is the source of truth. Email is an optional notification.
+            try
+            {
+                if (!await emailService.SendAsync("homemindadmin@gmail.com", "HOMEmind contact: " + subject, body))
+                    logger.LogWarning("Contact message saved, but the email notification was not sent.");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Contact message saved, but the email notification failed.");
+            }
+
             TempData["ContactSent"] = true;
             return RedirectToAction(nameof(Contact));
         }
@@ -126,6 +163,18 @@ namespace HomeMindOrange1.Controllers
 
 
         [HttpGet("terms")]
-        public IActionResult Terms() => View();
+        public async Task<IActionResult> Terms()
+        {
+            await LoadPublicPlansAsync();
+            return View();
+        }
+
+        private async Task LoadPublicPlansAsync()
+        {
+            ViewBag.Plans = await db.ProviderPlans.AsNoTracking()
+                .Where(p => p.IsActive)
+                .OrderBy(p => p.ProviderPlanId)
+                .ToListAsync();
+        }
     }
 }

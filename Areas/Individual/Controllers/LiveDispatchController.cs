@@ -27,13 +27,37 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             _environment = environment;
         }
 
+        [HttpPost("live-dispatch/cancel")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancel(int id)
+        {
+            var userId = _userManager.GetUserId(User);
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            var changed = await _context.ServiceRequests.Where(r => r.ServiceRequestId == id &&
+                r.UserId == userId && r.Device.UserId == userId &&
+                r.RequestStatus == "Pending")
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.RequestStatus, "Cancelled"));
+            if (changed == 0) return Conflict("Only your pending requests can be cancelled.");
+            _context.RequestStatusHistories.Add(new RequestStatusHistory
+            {
+                ServiceRequestId = id, Status = "Cancelled", Notes = "Cancelled by customer.", ChangedAt = DateTime.UtcNow
+            });
+            var provider = await _context.ServiceRequests.Where(r => r.ServiceRequestId == id)
+                .Select(r => new { UserId = r.ServiceCenter != null ? r.ServiceCenter.UserId : r.Technician != null ? r.Technician.UserId : null, r.ServiceCenterId }).SingleAsync();
+            if (!string.IsNullOrEmpty(provider.UserId))
+                _context.Notifications.Add(new Notification { UserId = provider.UserId, Title = "Request cancelled", Message = "The customer cancelled the service request.", TargetUrl = provider.ServiceCenterId.HasValue ? "/service-center-requests" : "/technician-requests" });
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return RedirectToAction(nameof(LiveDispatch));
+        }
+
         private async Task LoadLiveDispatchLists()
         {
             var userId = _userManager.GetUserId(User);
             ViewBag.MyServiceDevices = await _context.Devices.AsNoTracking()
                 .Include(d => d.Manufacturer).Include(d => d.Category)
                 .Where(d => d.UserId == userId).OrderBy(d => d.Name).ToListAsync();
-            ViewBag.ActiveRequests = await _context.ServiceRequests.AsNoTracking().Include(r => r.Device).Include(r => r.Technician).ThenInclude(t => t!.User).Include(r => r.ServiceCenter).Include(r => r.Payment).Where(r => r.UserId == userId && r.RequestStatus != "Cancelled" && (r.RequestStatus != "Completed" || (r.Payment != null && r.Payment.PaymentStatus != "Paid"))).OrderByDescending(r => r.CreatedAt).ToListAsync();
+            ViewBag.ActiveRequests = await _context.ServiceRequests.AsNoTracking().Include(r => r.Device).Include(r => r.Technician).ThenInclude(t => t!.User).Include(r => r.ServiceCenter).Include(r => r.Payment).Include(r => r.Invoice).Include(r => r.Estimates).Include(r => r.StatusHistory).Where(r => r.UserId == userId && r.RequestStatus != "Cancelled" && r.RequestStatus != "Rejected" && (r.RequestStatus != "Completed" || (r.Invoice != null && (r.Payment == null || r.Payment.PaymentStatus != "Paid")))).OrderByDescending(r => r.CreatedAt).ToListAsync();
             ViewBag.PublicReviews = await _context.Reviews.AsNoTracking().Where(r => r.ServiceRequest.Payment != null && r.ServiceRequest.Payment.PaymentStatus == "Paid").Select(r => new HomeMindOrange1.ViewModels.PublicProviderReview(r.ServiceRequest.TechnicianId, r.ServiceRequest.ServiceCenterId, r.Rating, r.Comment)).ToListAsync();
             var now = DateTime.UtcNow;
             ViewBag.LiveTechnicians = await _context.Technicians.AsNoTracking()
@@ -74,8 +98,14 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             if (!rejectedRequestId.HasValue && conversationId.HasValue && deviceId.HasValue)
             {
                 var marker = "DeviceId:" + deviceId.Value;
-                var chat = await _context.AIConversations.FirstOrDefaultAsync(c => c.AIConversationId == conversationId && c.UserId == userId && c.Messages.Any(m => m.Sender == "System" && m.Content == marker));
-                if (chat != null) { form.ConversationId = chat.AIConversationId; form.Problem = chat.Summary ?? ""; }
+                var chat = await _context.AIConversations.Include(c => c.Messages).FirstOrDefaultAsync(c => c.AIConversationId == conversationId && c.UserId == userId && c.Messages.Any(m => m.Sender == "System" && m.Content == marker));
+                if (chat != null)
+                {
+                    form.ConversationId = chat.AIConversationId;
+                    var latest = chat.Messages.Where(m => m.Sender == "User" || m.Sender == "AI").OrderByDescending(m => m.AIMessageId).FirstOrDefault()?.AIMessageId ?? 0;
+                    var valid = chat.Messages.Any(m => m.Sender == "System" && m.Content == "TechnicalSummaryGroundedV4:" + latest);
+                    form.Problem = valid && TempData.Peek("SummaryError") == null ? chat.Summary ?? "" : "";
+                }
             }
             return View(form);
         }
@@ -144,7 +174,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT DeviceId FROM dbo.Devices WITH (UPDLOCK, HOLDLOCK) WHERE DeviceId = {form.DeviceId}");
             if (await _context.ServiceRequests.AnyAsync(r => r.DeviceId == form.DeviceId &&
                 (r.RequestStatus == "Pending" || r.RequestStatus == "Assigned" ||
-                 r.RequestStatus == "InProgress" || r.RequestStatus == "WaitingApproval")))
+                 r.RequestStatus == "InProgress" || (r.RequestStatus == "WaitingApproval" || r.RequestStatus == "AwaitingPayment"))))
             {
                 await transaction.RollbackAsync();
                 ModelState.AddModelError("DeviceId", "This device already has an active service request.");

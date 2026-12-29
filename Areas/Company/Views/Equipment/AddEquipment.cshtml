@@ -1,6 +1,7 @@
 @model HomeMindOrange1.ViewModels.CompanyEquipmentForm
 @{
-    ViewData["Title"] = "Add Equipment | HOMEmind";
+    var editing = Model.DeviceId > 0;
+    ViewData["Title"] = editing ? "Edit Equipment | HOMEmind" : "Add Equipment | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
 }
 
@@ -17,17 +18,17 @@
     <link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true">
     <link href="~/css/theme.css" rel="stylesheet" />
     <link href="~/css/logo.css" rel="stylesheet" />
-<link href="~/css/company-workspace.css" rel="stylesheet" />
+<link href="~/css/company-workspace.css" rel="stylesheet" asp-append-version="true" />
 }
 
 <div class="dashboard-layout">
     <!-- ================= NAVBAR ================= -->
-    <partial name="~/Views/Shared/_SharedAppNavbar_829370217d.cshtml" />
+    <partial name="~/Areas/Company/Views/Shared/_CompanyNavbar.cshtml" />
     <main class="main-content">
         <header class="topbar">
             <div class="topbar-title">
                 <p class="eyebrow">COMPANY WORKSPACE</p>
-                <h1>Add Equipment</h1>
+                <h1>@(editing ? "Edit Equipment" : "Add Equipment")</h1>
             </div>
         </header>
         <div class="page-stack">
@@ -37,20 +38,32 @@
                 {
                     <div class="alert alert-warning">Add a company location before adding equipment. <a href="~/company-locations">Add location</a></div>
                 }
-                <form method="post" asp-area="Company" asp-controller="Equipment" asp-action="AddEquipment" class="form-grid">
+                <form method="post" asp-area="Company" asp-controller="Equipment" asp-action="@(editing ? "EditEquipment" : "AddEquipment")" asp-route-id="@(editing ? Model.DeviceId : (int?)null)" enctype="multipart/form-data" class="form-grid">
+                    <input asp-for="DeviceId" type="hidden" />
                     <div asp-validation-summary="All" class="text-danger full"></div>
                     <div><label asp-for="Name">Device name</label><input asp-for="Name" required /></div>
                     <div><label asp-for="CategoryId">Category</label><select asp-for="CategoryId" asp-items="ViewBag.Categories" required><option value="">Choose category</option></select></div>
                     <div><label asp-for="CompanyLocationId">Site</label><select asp-for="CompanyLocationId" asp-items="ViewBag.Locations" required><option value="">Choose location</option></select><a href="~/company-locations">Manage locations</a></div>
+                    <div><label asp-for="InternalLocation">Room / internal location</label><input asp-for="InternalLocation" /></div>
                     <div><label asp-for="ManufacturerId">Manufacturer</label><select asp-for="ManufacturerId" asp-items="ViewBag.Manufacturers" required><option value="">Choose manufacturer</option></select></div>
                     <div><label asp-for="ModelNumber">Model</label><input asp-for="ModelNumber" /></div>
                     <div><label asp-for="SerialNumber">Serial number</label><input asp-for="SerialNumber" /></div>
+                    <h3 class="full">Purchase &amp; Warranty</h3>
                     <div><label asp-for="PurchaseDate">Purchase date</label><input asp-for="PurchaseDate" type="date" /></div>
                     <div><label asp-for="WarrantyEndDate">Warranty ends</label><input asp-for="WarrantyEndDate" type="date" /></div>
                     <div><label asp-for="PurchasePrice">Purchase price (JOD)</label><input asp-for="PurchasePrice" type="number" min="0" step="0.01" /></div>
-                    <div><label asp-for="MaintenanceInterval">Periodic maintenance</label><select asp-for="MaintenanceInterval"><option>Every month</option><option>Every 3 months</option><option>Every 6 months</option><option>Every year</option><option>No schedule</option></select></div>
+                    <div><label asp-for="WarrantyProvider">Warranty Provider</label><input asp-for="WarrantyProvider" /></div>
+                    <h3 class="full">Maintenance Schedule</h3>
+                    <div><label asp-for="MaintenanceInterval">Periodic maintenance</label><select asp-for="MaintenanceInterval"><option value="">Select</option><option>Every month</option><option>Every 3 months</option><option>Every 6 months</option><option>Every year</option><option>No schedule</option></select></div>
+                    <div><label asp-for="LastServiceDate">Last Service Date</label><input asp-for="LastServiceDate" type="date" /></div>
+                    <div><label asp-for="ReminderLead">Remind Me Before</label><select asp-for="ReminderLead"><option value="">Select</option><option>1 week</option><option>2 weeks</option><option>1 month</option></select></div>
+                    <h3 class="full">Additional Information</h3>
+                    <div><label asp-for="DeviceImage">Device Image</label><input asp-for="DeviceImage" type="file" accept="image/jpeg,image/png,image/webp" />
+                    @if (!string.IsNullOrEmpty(Model.ExistingImagePath)) { <a href="@Model.ExistingImagePath" target="_blank" rel="noopener">View current file</a> <label><input asp-for="RemoveImage" /> Remove current image</label> }</div>
+                    <div><label asp-for="PurchaseProof">Purchase invoice or warranty card</label><input asp-for="PurchaseProof" type="file" accept="image/jpeg,image/png,image/webp,.pdf" />
+                    @if (!string.IsNullOrEmpty(Model.ExistingProofPath)) { <a href="@Model.ExistingProofPath" target="_blank" rel="noopener">View current file</a> <label><input asp-for="RemoveProof" /> Remove current proof</label> }</div>
                     <div class="full"><label asp-for="Notes">Notes</label><textarea asp-for="Notes" rows="3"></textarea></div>
-                    <div class="full"><button class="btn-primary-custom" type="submit" disabled="@(ViewBag.HasLocations != true)">Save Device</button> <a class="btn-outline-custom" href="~/company-equipment">Cancel</a></div>
+                    <div class="full"><button class="btn-primary-custom" type="submit" disabled="@(ViewBag.HasLocations != true)">@(editing ? "Save Changes" : "Save Device")</button> <a class="btn-outline-custom" href="@Url.Content("~/company-equipment" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")">Cancel</a></div>
                 </form>
             </article>
         </div>
@@ -60,10 +73,10 @@
     <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
     <!-- ================= MOBILE TAB BAR ================= -->
     <nav aria-label="Quick navigation" class="app-tabbar">
-        <a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
-        <a class="tab active" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
-        <a class="tab tab-main" href="~/company-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
-        <a class="tab" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+        <a class="tab" href="@Url.Content("~/company-dashboard" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+        <a class="tab active" href="@Url.Content("~/company-equipment" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
+        <a class="tab tab-main" href="@Url.Content("~/company-requests" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
+        <a class="tab" href="@Url.Content("~/company-reports" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
         <label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
     </nav>
     <input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox" />
@@ -72,13 +85,14 @@
         <div class="more-handle"></div>
         <p class="more-title">More</p>
         <div class="more-grid">
-            <a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
+            <a class="more-item" href="@Url.Content("~/company-ai-assistant" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : ""))"><i aria-hidden="true" class="bi bi-stars"></i><span>AI Assistant</span></a>
+<a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
             <a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
-            <a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
-            <a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
+            <a class="more-item" href="@Url.Content("~/company-maintenance" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
+            <a class="more-item" href="@Url.Content("~/company-warranty" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
             <a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i><span>Company Profile</span></a>
             <a class="more-item" href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i><span>Company Overview</span></a>
-            <a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+            <form action="@Url.Content("~/Account/Logout")" method="post">@Html.AntiForgeryToken()<button class="more-item danger" type="submit"><i class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
         </div>
     </div>
 </div>

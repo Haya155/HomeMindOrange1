@@ -1054,7 +1054,7 @@ a {
 /* Keep the empty/current state compact and leave secondary links lightweight. */
 main.services-history-page .section-block .section-label {
     margin-bottom: 5px;
-    font-size: 11px;
+    font-size:12px;
 }
 
 main.services-history-page .section-block .section-heading h2 {

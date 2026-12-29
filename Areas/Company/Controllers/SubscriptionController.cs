@@ -14,7 +14,7 @@ public class SubscriptionController : CompanyControllerBase
     public SubscriptionController(ApplicationDbContext db) : base(db) => _db = db;
 
     [HttpGet("company-subscription")]
-    public async Task<IActionResult> Subscription()
+    public async Task<IActionResult> Subscription([FromServices] HomeMindOrange1.Services.AISubscriptionService ai)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId == null) return Challenge();
@@ -25,6 +25,10 @@ public class SubscriptionController : CompanyControllerBase
         var subscriptions = await _db.ProviderSubscriptions.AsNoTracking().Include(s => s.Plan).Include(s => s.Payments)
             .Where(s => s.CompanyId == company.CompanyId && s.Plan.ProviderType == "Company")
             .OrderByDescending(s => s.StartDate).ToListAsync();
+        ViewBag.AiAccess = await ai.GetStatusAsync(userId);
+        ViewBag.AiPrice = await _db.AIPlans.Where(p => p.IsPremium).Select(p => p.MonthlyPrice).SingleAsync();
+        ViewBag.AiPayments = await _db.SubscriptionTransactions.AsNoTracking().Where(t => t.UserId == userId && t.Kind == "AI" && t.State == "Completed")
+            .OrderByDescending(t => t.CreatedAt).ToListAsync();
         return View(subscriptions);
     }
 }

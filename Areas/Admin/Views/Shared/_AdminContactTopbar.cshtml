@@ -1,0 +1,16 @@
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string T(string en, string arabic) => ar ? arabic : en;
+}
+<header class="topbar">
+    <div class="topbar-title">
+        <p class="eyebrow">@T("ADMIN WORKSPACE", "مساحة عمل الأدمن")</p>
+        <h1>@T("Contact Messages", "رسائل التواصل")</h1>
+    </div>
+    <div class="topbar-actions">
+        <a class="profile-chip" href="~/admin-profile">
+            <span class="avatar">A</span>
+            <span class="profile-copy"><strong>HOMEmind Admin</strong><small>@T("Administrator", "مدير النظام")</small></span>
+        </a>
+    </div>
+</header>

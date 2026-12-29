@@ -27,9 +27,9 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            var today = DateTime.Today;
-            var monthStart = new DateTime(today.Year, today.Month, 1);
-            var devices = _context.Devices.AsNoTracking().Where(d => d.UserId == user.Id);
+            var today = HomeMindOrange1.Services.JordanTime.Today;
+            var monthStart = new DateTime(today.Year, today.Month, 1).AddHours(-3);
+            var devices = _context.Devices.AsNoTracking().Where(d => d.UserId == user.Id && d.CompanyId == null);
             var requests = _context.ServiceRequests.AsNoTracking().Where(r => r.UserId == user.Id);
             var expiring = devices.Where(d => d.WarrantyEndDate >= today && d.WarrantyEndDate < today.AddDays(31));
 
@@ -38,9 +38,9 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                 FullName = user.FullName,
                 DeviceCount = await devices.CountAsync(),
                 RequestCount = await requests.CountAsync(r => r.CreatedAt >= monthStart && r.CreatedAt < monthStart.AddMonths(1)),
-                ActiveCount = await requests.CountAsync(r => r.RequestStatus == "Assigned" || r.RequestStatus == "InProgress" || r.RequestStatus == "WaitingApproval"),
+                ActiveCount = await requests.CountAsync(r => r.RequestStatus == "Assigned" || r.RequestStatus == "InProgress" || (r.RequestStatus == "WaitingApproval" || r.RequestStatus == "AwaitingPayment")),
                 WarrantyCount = await expiring.CountAsync(),
-                RecentServices = await requests.Include(r => r.Device).ThenInclude(d => d.Manufacturer).OrderByDescending(r => r.CreatedAt).Take(3).ToListAsync(),
+                RecentServices = await requests.Include(r => r.Device).ThenInclude(d => d.Manufacturer).Include(r => r.Estimates).Include(r => r.Payment).Include(r => r.Invoice).OrderByDescending(r => r.RequestStatus == "WaitingApproval" || r.RequestStatus == "AwaitingPayment").ThenByDescending(r => r.CreatedAt).Take(3).ToListAsync(),
                 ExpiringDevice = await expiring.Include(d => d.Manufacturer).OrderBy(d => d.WarrantyEndDate).FirstOrDefaultAsync(),
                 Devices = await devices.Include(d => d.Manufacturer).OrderByDescending(d => d.DeviceId).Take(3).ToListAsync()
             };

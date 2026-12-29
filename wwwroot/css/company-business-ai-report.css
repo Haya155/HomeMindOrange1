@@ -1,0 +1,63 @@
+body.role-company .hm-reports-page #aiFeatureCards{grid-template-columns:repeat(4,minmax(0,1fr))}
+#companyBusinessReport{display:grid;gap:18px;color:var(--c-text);min-width:0}
+#companyBusinessReport [hidden]{display:none!important}
+.hm-business-controls,.hm-business-section,.hm-business-result-header,.hm-business-kpi{background:var(--c-white);border:1px solid var(--c-border);border-radius:14px;padding:22px;min-width:0}
+.hm-business-controls h2,.hm-business-result-header h2{font-size:1.25rem;font-weight:750;margin:0 0 6px;color:var(--c-text)}
+.hm-business-controls p,.hm-business-result-header p{font-size:.9rem;color:var(--c-muted);margin:0}
+.hm-business-form{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-top:18px}
+.hm-business-form label{display:grid;gap:6px;font-size:.85rem;font-weight:650;flex:1;max-width:480px;min-width:200px}
+.hm-business-form select{min-height:45px;padding:10px 12px;border:1px solid var(--c-border);border-radius:9px;background:var(--c-white);color:var(--c-text);font:inherit}
+.hm-business-run{min-height:45px;border:0;border-radius:9px;padding:11px 20px;color:white;background:#187f74;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.hm-business-run:disabled{opacity:.55;cursor:not-allowed}
+.hm-business-controls .hm-business-hint{margin-top:12px;font-size:.8rem}
+.hm-business-controls .hm-business-status{padding:12px;background:var(--c-soft);border-radius:9px;margin-top:12px;color:var(--c-text)}
+.hm-business-controls .hm-business-status.is-error{color:#a13d38;background:#fcebea}
+#businessReportResult{display:grid;gap:14px;min-width:0}
+.hm-business-result-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hm-business-actions{display:flex;gap:8px;flex-wrap:wrap}
+.hm-business-actions :is(button,a){display:inline-flex;align-items:center;gap:6px;background:var(--c-white);color:var(--c-text);border:1px solid var(--c-border);padding:9px 13px;border-radius:8px;text-decoration:none;font-family:inherit;font-size:.83rem;font-weight:650;line-height:1.4;cursor:pointer}
+.hm-business-actions a{background:#123b5d;color:#fff;border-color:#123b5d}
+#businessReportContent{display:grid;gap:14px;min-width:0}
+.hm-business-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hm-business-kpi{padding:18px;display:grid;gap:8px}
+.hm-business-kpi span{font-size:.83rem;color:var(--c-muted)}
+.hm-business-kpi strong{font-size:clamp(1.1rem,2vw,1.65rem);line-height:1.3;font-weight:750;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:var(--c-text)}
+.hm-business-kpi.is-primary{background:linear-gradient(125deg,#0b2942,#123b5d 70%,#21796f);border-color:transparent}
+.hm-business-kpi.is-primary span{color:#c8e7e5}.hm-business-kpi.is-primary strong{color:white}
+.hm-business-section h3{font-size:1.12rem;font-weight:750;color:var(--c-text);margin:0 0 5px}
+.hm-business-section>p{font-size:.83rem;color:var(--c-muted);margin:0 0 14px}
+.hm-business-charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hm-business-chart-rows{display:grid;gap:14px;margin-top:18px;max-height:360px;overflow:auto;padding-inline-end:4px}
+.hm-business-bar-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:.86rem;overflow-wrap:anywhere}
+.hm-business-bar-label strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hm-business-bar{height:8px;background:var(--c-soft);border-radius:7px;margin-top:7px;overflow:hidden}
+.hm-business-bar span{display:block;height:100%;background:#2a9d8f;border-radius:7px}
+.hm-business-chart-rows.is-repairs .hm-business-bar span{background:#397caa}
+.hm-business-scroll{overflow-x:auto}
+.hm-business-table{width:100%;border-collapse:collapse;font-size:.86rem;text-align:start;min-width:640px}
+.hm-business-table th{font-size:.77rem;color:var(--c-muted);background:var(--c-soft);text-align:start;white-space:nowrap}
+.hm-business-table :is(th,td){padding:12px 11px;border-bottom:1px solid var(--c-border);vertical-align:middle}
+.hm-business-table td{font-variant-numeric:tabular-nums}
+.hm-business-table tr:last-child td{border-bottom:0}
+.hm-business-over{color:#ad4338;font-weight:750}
+.hm-business-alerts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+.hm-business-alert{padding:12px;border-radius:9px;background:var(--c-soft);display:grid;gap:6px}
+.hm-business-alert span{font-size:.78rem;color:var(--c-muted)}.hm-business-alert strong{font-size:1.3rem;color:var(--c-text)}
+.hm-business-alert.has-alert strong{color:#ad4338}
+.hm-business-detail{border-top:1px solid var(--c-border);padding:13px 0}
+.hm-business-detail:last-child{padding-bottom:0}
+.hm-business-detail summary{font-size:.91rem;cursor:pointer;font-weight:650;color:var(--c-text)}
+.hm-business-detail .hm-business-table{margin-top:10px;min-width:430px}
+.hm-business-empty{font-size:.85rem;color:var(--c-muted);padding:8px 0}
+.hm-business-recommendations{display:grid;gap:10px;margin-top:15px}
+.hm-business-recommendation{display:flex;align-items:flex-start;gap:12px;padding:15px;background:var(--c-soft);border:1px solid var(--c-border);border-radius:10px}
+.hm-business-recommendation i{font-size:1.15rem;color:var(--c-teal);flex:none}
+.hm-business-recommendation h4{font-size:.98rem;font-weight:750;margin:0 0 5px}
+.hm-business-recommendation p{font-size:.86rem;color:var(--c-muted);margin:0 0 5px;overflow-wrap:anywhere}
+.hm-business-recommendation p.evidence{font-weight:650;color:var(--c-text)}
+.hm-business-footnote{font-size:.8rem;color:var(--c-muted);line-height:1.55;margin:0 3px}
+html[data-hm-theme="dark"] .hm-business-alert.has-alert strong,html[data-hm-theme="dark"] .hm-business-over{color:#ffb5a8}
+@media(max-width:880px){body.role-company .hm-reports-page #aiFeatureCards{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-business-kpis,.hm-business-alerts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.hm-business-charts{grid-template-columns:1fr}.hm-business-controls,.hm-business-section,.hm-business-result-header{padding:15px}.hm-business-form label{max-width:none;min-width:0;flex-basis:100%}.hm-business-run{width:100%}.hm-business-kpi{padding:12px}.hm-business-actions{width:100%}.hm-business-actions a,.hm-business-actions button{flex:1;justify-content:center}}
+
+.hm-business-section>p.hm-business-chart-highlight{padding:10px 12px;border-radius:8px;background:var(--c-soft);color:var(--c-text);font-weight:700;margin:14px 0 0;overflow-wrap:anywhere}

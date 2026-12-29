@@ -1,0 +1,32 @@
+@model List<HomeMindOrange1.Models.ShopOrder>
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    ViewData["Title"] = (ar ? "طلباتي من المتجر" : "Store orders") + " | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual shop-page";
+    string Label(string s) => !ar ? s : s switch { "PendingPayment" => "بانتظار الدفع", "New" => "جديد", "Preparing" => "قيد التجهيز", "Ready" => "جاهز للتسليم", "Delivered" => "تم التسليم", "Cancelled" => "ملغي", "Pending" => "معلق", "Paid" => "مدفوع", "Cash" => "كاش", _ => s };
+}
+@section Head { <partial name="~/Views/Shared/_ShopHead.cshtml" /> }
+<div class="dashboard-layout">
+    <partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
+    <main class="main-content hm-shop" dir="@(ar ? "rtl" : "ltr")">
+        <nav class="shop-breadcrumb"><a href="~/shop">@(ar ? "المتجر" : "Shop")</a><i class="bi bi-chevron-right" aria-hidden="true"></i><span>@(ar ? "طلباتي" : "Orders")</span></nav>
+        <header class="shop-page-heading"><div><h1>@(ar ? "طلباتي من المتجر" : "Store orders")</h1><p>@(ar ? "تابع مشترياتك وفواتير الأجهزة التي تم تسليمها." : "Track your purchases and view invoices after delivery.")</p></div></header>
+        @if (TempData["ShopNotice"] is string notice) { <div class="shop-alert" role="status">@notice</div> }
+        @if (Model.Count == 0) { <div class="shop-empty">@(ar ? "ما عندك طلبات بعد." : "You have no store orders yet.") <a href="~/shop">@(ar ? "تصفح الأجهزة" : "Browse devices")</a></div> }
+        <div class="shop-orders-list">
+            @foreach (var o in Model)
+            {
+                <article class="shop-order">
+                    <header><div><span class="shop-kicker">@(ar ? "طلب" : "ORDER") #@o.ShopOrderId</span><h2>@o.ServiceCenter.Name</h2><small>@o.CreatedAt.AddHours(3).ToString("dd MMM yyyy")</small></div><span class="shop-status">@Label(o.Status)</span></header>
+                    <div class="shop-order-items">@foreach (var item in o.Items) { <p><span>@item.ProductName <small>× @item.Quantity</small></span><strong>@((item.UnitPriceJod * item.Quantity).ToString("0.00")) JOD</strong></p>@if (o.Status == "Delivered" && o.PaymentStatus == "Paid") { <a href="/shop/@item.ShopProductId#product-reviews" class="shop-outline">@(ar ? "قيّم المنتج" : "Rate product")</a> } }</div>
+                    <footer><div><small>@Label(o.PaymentMethod) · @Label(o.PaymentStatus)</small><strong>@o.TotalJod.ToString("0.00") JOD</strong></div><div class="shop-order-actions">
+                        @if (o.Status == "Delivered" && o.PaymentStatus == "Paid") { <a class="shop-outline" href="@Url.Action("Invoice", "Shop", new { area = "Individual", id = o.ShopOrderId })"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> @(ar ? "عرض الفاتورة" : "View invoice")</a> }
+                        @if (o.Status == "PendingPayment") { <form method="post" action="@Url.Action("PayPal", "Shop", new { area = "Individual", id = o.ShopOrderId })">@Html.AntiForgeryToken()<button class="shop-button" type="submit">@(ar ? "متابعة الدفع أو التحقق" : "Resume or verify payment")</button></form> }
+                        @if (o.Status == "New" && o.PaymentMethod == "Cash") { <form method="post" action="@Url.Action("Cancel", "Shop", new { area = "Individual", id = o.ShopOrderId })">@Html.AntiForgeryToken()<button class="shop-remove" type="submit">@(ar ? "إلغاء الطلب" : "Cancel order")</button></form> }
+                    </div></footer>
+                </article>
+            }
+        </div>
+    </main>
+    <partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" />
+</div>

@@ -8,6 +8,19 @@
     @await RenderSectionAsync("Head", required: false)
     <link rel="stylesheet" href="~/css/hm-preferences.css" />
     <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    @if (ViewData["BodyClass"] is string bodyClass && bodyClass.Contains("role-individual", StringComparison.Ordinal))
+    {
+        <link rel="stylesheet" href="~/css/individual-workspace.css" asp-append-version="true" />
+    }
+    @if (ViewData["BodyClass"] is string providerClass && (providerClass.Contains("role-technician", StringComparison.Ordinal) || providerClass.Contains("role-service-center", StringComparison.Ordinal) || providerClass.Contains("provider-access-page", StringComparison.Ordinal)))
+    {
+        <link rel="stylesheet" href="~/css/provider-workspace.css" asp-append-version="true" />
+    }
+    @if (ViewData["AdminModern"] is true)
+    {
+        <link rel="stylesheet" href="~/css/admin-modern.css" asp-append-version="true" />
+        <script src="~/js/admin-modern.js" asp-append-version="true" defer></script>
+    }
 </head>
 <body data-company-auth="@(User.Identity?.IsAuthenticated == true && User.IsInRole("CompanyAdmin") ? "true" : "false")" data-provider-role="@(User.Identity?.IsAuthenticated == true ? (User.IsInRole("Admin") ? "admin" : User.IsInRole("Technician") ? "technician" : User.IsInRole("ServiceCenter") ? "service-center" : "") : "")" class="@ViewData["BodyClass"]" data-individual-auth="@(User.Identity?.IsAuthenticated == true && User.IsInRole("Individual") ? "true" : "false")">
     @if (ViewData["PreferencesInNavbar"] is not true)

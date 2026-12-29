@@ -1,11 +1,13 @@
 @model IReadOnlyList<HomeMindOrange1.Models.Device>
 @{
+    var arFilters = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
     ViewData["Title"] = "My Devices | HOMEmind";
     ViewData["BodyClass"] = "app-page role-individual";
-    var today = DateTime.UtcNow.Date;
+    var today = HomeMindOrange1.Services.JordanTime.Today;
 }
 
 @section Head {
+<link rel="stylesheet" href="~/css/hm-cycle.css" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -81,7 +83,8 @@
                 ("Warranty Active", (int)ViewBag.Active, "teal", "bi-check-circle"),
                 ("Under Maintenance", (int)ViewBag.Maintenance, "orange", "bi-tools"),
                 ("Warranty Expired", (int)ViewBag.Expired, "red", "bi-shield-x"),
-                ("Expiring Soon", (int)ViewBag.Soon, "green", "bi-shield-check")
+                ("Expiring Soon", (int)ViewBag.Soon, "orange", "bi-shield-check"),
+                ("Warranty not recorded", (int)ViewBag.Unknown, "blue", "bi-question-circle")
             })
             {
                 <div class="device-stat-card">
@@ -91,36 +94,35 @@
             }
         </section>
 
-        <section id="devices-list" class="devices-section">
+        <section id="devices-list" class="devices-section ind-directory">
             <div class="section-top">
                 <div>
                     <h2>All Devices</h2>
                     <p>Your registered equipment and appliances, sorted by room.</p>
                 </div>
-                <form method="get" action="/my-devices" class="device-tools">
-                    <div class="search-box">
-                        <i class="bi bi-search"></i>
-                        <input name="q" value="@ViewBag.Query" placeholder="Search devices.." />
-                    </div>
-                    <select name="warranty" class="form-select" aria-label="Warranty filter">
-                        <option value="">All</option>
-                        <option value="active" selected="@(ViewBag.Warranty == "active")">Warranty active</option>
-                        <option value="expired" selected="@(ViewBag.Warranty == "expired")">Warranty expired</option>
-                    </select>
-                    <button class="filter-button" type="submit">Filter</button>
-                </form>
             </div>
+            <form method="get" action="/my-devices" class="ind-filter-bar ind-toolbar" aria-label="Filter devices">
+                    <label class="ind-search-field">@(arFilters ? "بحث" : "Search") <input class="form-control" type="search" name="q" value="@ViewBag.Query" placeholder="@(arFilters ? "ابحث عن جهاز..." : "Search devices...")" /></label>
+                    <label>@(arFilters ? "حالة الكفالة" : "Warranty status")
+                    <select name="warranty" class="form-select" aria-label="Warranty filter" onchange="this.form.requestSubmit()">
+                        <option value="">@(arFilters ? "كل الحالات" : "All statuses")</option>
+                        <option value="active" selected="@(ViewBag.Warranty == "active")">@(arFilters ? "الكفالة سارية" : "Warranty active")</option>
+                        <option value="expired" selected="@(ViewBag.Warranty == "expired")">@(arFilters ? "الكفالة منتهية" : "Warranty expired")</option>
+                        <option value="soon" selected="@(ViewBag.Warranty == "soon")">@(arFilters ? "تنتهي قريباً" : "Expiring soon")</option>
+                        <option value="unknown" selected="@(ViewBag.Warranty == "unknown")">@(arFilters ? "غير مسجلة" : "Not recorded")</option>
+                    </select></label>
+                    <div class="ind-filter-actions"><button class="ind-filter ind-filter-primary" type="submit">@(arFilters ? "تصفية" : "Filter")</button><a class="ind-filter" href="/my-devices">@(arFilters ? "مسح" : "Clear")</a></div>
+                </form>
 
             @if (!Model.Any())
             {
                 <div class="alert alert-info">No devices found. <a href="/add-device">Add your first device</a>.</div>
             }
 
-            @foreach (var room in Model.GroupBy(d => string.IsNullOrWhiteSpace(d.Location) ? "Other" : d.Location!))
+            @if (Model.Any())
             {
-                <h3 class="room-heading">@room.Key</h3>
-                <div class="devices-grid">
-                    @foreach (var device in room)
+                <div class="devices-grid ind-device-grid">
+                    @foreach (var device in Model)
                     {
                         var active = device.WarrantyEndDate >= today;
                         var expired = device.WarrantyEndDate < today;
@@ -131,23 +133,24 @@
                                 <div class="device-image">
                                     @if (!string.IsNullOrEmpty(device.ImagePath))
                                     {
-                                        <img src="@device.ImagePath" alt="@device.Name" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" />
+                                        <img src="@device.ImagePath" alt="@device.Name" onerror="this.hidden=true;this.nextElementSibling.hidden=false" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" /><i class="bi bi-cpu" hidden></i>
                                     }
                                     else
                                     {
                                         <i class="bi bi-cpu"></i>
                                     }
                                 </div>
-                                <span class="device-status @(maintenance ? "maintenance" : expired ? "expired" : "active")">
-                                    @(maintenance ? "Maintenance" : active ? "Warranty Active" : expired ? "Warranty Expired" : "No Warranty")
+                                <span class="device-status @(expired ? "expired" : !active ? "unknown" : device.WarrantyEndDate <= today.AddDays(30) ? "maintenance" : "active")">
+                                    @(active ? (device.WarrantyEndDate <= today.AddDays(30) ? "Expiring Soon" : "Warranty Active") : expired ? "Warranty Expired" : "Warranty not recorded")
                                 </span>
                             </div>
                             <div class="device-content">
                                 <p class="device-type">@device.Category.Name</p>
+                                @if (maintenance) { <span class="device-status maintenance"><i class="bi bi-tools"></i> @(arFilters ? "قيد الصيانة" : "Under maintenance")</span> }
                                 <h3>@device.Name</h3>
                                 <p class="device-brand">@device.Manufacturer.Name</p>
                                 <div class="device-info">
-                                    <div><i class="bi bi-geo-alt"></i> @room.Key</div>
+                                    <div><i class="bi bi-geo-alt"></i> @(string.IsNullOrWhiteSpace(device.Location) ? "Other" : device.Location)</div>
                                     <div><i class="bi bi-shield-check"></i> @(device.WarrantyEndDate?.ToString("MMM d, yyyy") ?? "Not provided")</div>
                                 </div>
                             </div>
@@ -158,6 +161,7 @@
                     }
                 </div>
             }
+            <partial name="~/Areas/Individual/Views/Shared/_IndividualPager.cshtml" model='@("pageNumber")' />
         </section>
     </main>
 
@@ -181,7 +185,6 @@
             <a class="more-item" href="~/notifications"><i class="bi bi-bell"></i><span>Notifications</span></a>
             <a class="more-item" href="~/management/maintenance-history"><i class="bi bi-clock-history"></i><span>Maintenance History</span></a>
             <a class="more-item" href="~/management/warranty"><i class="bi bi-shield-check"></i><span>Warranty Center</span></a>
-            <a class="more-item" href="~/management/repair-replace"><i class="bi bi-arrow-left-right"></i><span>Repair vs Replace</span></a>
             <a class="more-item" href="~/profile"><i class="bi bi-person"></i><span>My Profile</span></a>
             <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
         </div>
@@ -204,7 +207,7 @@
                     <div class="hm-device-popup-image">
                         @if (!string.IsNullOrEmpty(device.ImagePath))
                         {
-                            <img src="@device.ImagePath" alt="@device.Name" />
+                            <img src="@device.ImagePath" alt="@device.Name" onerror="this.hidden=true;this.nextElementSibling.hidden=false" /><i class="bi bi-cpu" hidden></i>
                         }
                         else
                         {
@@ -214,7 +217,7 @@
                     <div>
                         <h3>@device.Manufacturer.Name</h3>
                         <p>@device.Category.Name</p>
-                        <p>@(active ? "Warranty Active" : expired ? "Warranty Expired" : "No warranty date")</p>
+                        <p>@(active ? (device.WarrantyEndDate <= today.AddDays(30) ? "Expiring Soon" : "Warranty Active") : expired ? "Warranty Expired" : "Warranty not recorded")</p>
                     </div>
                 </div>
                 <div class="hm-device-popup-section">

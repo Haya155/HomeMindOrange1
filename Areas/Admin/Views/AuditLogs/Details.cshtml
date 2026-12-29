@@ -1,0 +1,45 @@
+@using HomeMindOrange1.ViewModels
+@model HomeMindOrange1.Models.AuditLog
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string T(string en, string arabic) => ar ? arabic : en;
+    var actorName = (string?)ViewBag.ActorName;
+    var timeZone = (string?)ViewBag.TimeZone ?? "";
+    var displayZone = (TimeZoneInfo)ViewBag.DisplayZone;
+    ViewData["Title"] = T("Audit Log Details | HOMEmind", "تفاصيل سجل التدقيق | HOMEmind");
+}
+@section Head {
+    <partial name="~/Areas/Admin/Views/Shared/_AdminContactHead.cshtml" />
+    <link href="~/css/admin-audit-log.css" rel="stylesheet" asp-append-version="true" />
+}
+<div class="dashboard-layout">
+    @await Component.InvokeAsync("AdminSidebar")
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-title"><h1>@T("Audit log details", "تفاصيل سجل التدقيق")</h1></div>
+            <div class="topbar-actions"><a class="btn-outline-custom" asp-route="AdminAuditLogs" asp-route-timeZone="@timeZone" data-audit-zone-link>@T("Back to audit log", "العودة إلى سجل التدقيق")</a></div>
+        </header>
+        <div class="page-stack hm-audit" data-audit-zone="@timeZone">
+            <article class="panel hm-audit-panel">
+                <h2>@AuditLogDisplay.Action(Model.Action, ar) <small class="hm-audit-muted">#@Model.AuditLogId</small></h2>
+                <p>@Model.Description</p>
+                <dl class="hm-audit-details">
+                    <div><dt>@T("Administrator", "الأدمن")</dt><dd dir="auto">@(string.IsNullOrWhiteSpace(actorName) ? T("Unknown administrator", "أدمن غير متاح") : actorName)</dd><small class="hm-audit-muted">@T("Admin ID", "معرف الأدمن"): <span dir="auto" data-hm-no-translate>@Model.UserId</span></small></div>
+                    <div><dt>@T("Entity", "نوع السجل")</dt><dd>@AuditLogDisplay.Entity(Model.EntityType, ar)</dd></div>
+                    <div><dt>@T("Entity ID", "معرف السجل")</dt><dd dir="auto">@Model.EntityId</dd></div>
+                    <div><dt>@T("Date & time", "التاريخ والوقت")</dt><dd><time dir="ltr" datetime="@AuditLogDisplay.UtcIso(Model.CreatedAt)" data-audit-time data-hm-no-translate>@AuditLogDisplay.DisplayTime(Model.CreatedAt, displayZone)</time></dd><small class="hm-audit-muted" data-audit-zone-note data-local-label="@T("Times shown in your device's time zone.", "الأوقات بتوقيت جهازك.")" data-zone-label="@T("Time zone:", "المنطقة الزمنية:")">@T("Time zone:", "المنطقة الزمنية:") @displayZone.Id</small></div>
+                    <div><dt>@T("Result", "النتيجة")</dt><dd><span class="hm-audit-result @(Model.IsSuccessful ? "ok" : "failed")">@(Model.IsSuccessful ? T("Success", "نجاح") : T("Not completed", "لم تكتمل"))</span></dd></div>
+                </dl>
+                <div class="hm-audit-values">
+                    <section><h3>@T("Before", "قبل التغيير")</h3><pre dir="ltr" data-hm-no-translate>@AuditLogDisplay.FormatValues(Model.OldValues)</pre></section>
+                    <section><h3>@T("After / outcome", "بعد التغيير / النتيجة")</h3><pre dir="ltr" data-hm-no-translate>@AuditLogDisplay.FormatValues(Model.NewValues)</pre></section>
+                </div>
+            </article>
+        </div>
+        <partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
+    </main>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin-audit-log.js" asp-append-version="true"></script>
+}

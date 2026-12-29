@@ -1,0 +1,13 @@
+body.role-company .chat-main .ai-plan-details{margin:0 0 16px;border:1px solid var(--c-border);border-radius:16px;background:var(--c-white);overflow:hidden} 
+body.role-company .hm-view-dialog{position:fixed;inset:0;margin:auto;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+body.role-company #companySmartInsights[hidden]{display:none!important}
+body.role-company .ai-stat{min-width:0;overflow-wrap:anywhere}
+body.role-company .ai-stat strong,body.role-company [data-ai-count]{font-variant-numeric:tabular-nums}
+body.role-company #companyBusinessAiStatus{margin:8px 0 0;color:var(--c-muted)}
+html[data-hm-theme="dark"] body.role-company .hm-view-dialog,html[data-hm-theme="dark"] body.role-company .hm-view-dialog__bar{background:var(--c-white);color:var(--c-text);border-color:var(--c-border)}
+@media(max-width:576px){body.role-company .ai-workspace{padding:12px}body.role-company .ai-stat{padding:8px}body.role-company .ai-stat strong{font-size:1.2rem}}
+body.role-company .hm-view-dialog[open]{position:fixed;inset:0;margin:auto;width:min(960px,calc(100vw - 24px));height:min(820px,calc(100dvh - 24px));padding:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--c-border);border-radius:16px;background:var(--c-white)}
+body.role-company .hm-view-dialog__bar{flex:0 0 auto}
+body.role-company .hm-view-dialog__frame{flex:1 1 0;min-height:0;width:100%;height:100%;border:0}
+
+body.role-company .company-ai-scope{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:0 0 16px;color:var(--c-text);font-size:.9rem}body.role-company .chat-device-row[hidden]{display:none!important}body.role-company .chat-bubble p{white-space:pre-wrap;overflow-wrap:anywhere}body.role-company [data-feature="BusinessAI"]{width:100%}

@@ -1,5 +1,9 @@
 @functions { string T(string en, string ar) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? ar : en; }
-<nav class="navbar navbar-expand-xl home-navbar">
+@{
+    var dashboard = User.IsInRole("Individual") ? "/dashboard" : User.IsInRole("Technician") ? "/technician-dashboard" : User.IsInRole("CompanyAdmin") ? "/company-dashboard" : User.IsInRole("ServiceCenter") ? "/service-center-dashboard" : User.IsInRole("Admin") ? "/admin-dashboard" : null;
+    var roleLabel = User.IsInRole("Individual") ? T("Individual", "فرد") : User.IsInRole("Technician") ? T("Technician", "فني") : User.IsInRole("CompanyAdmin") ? T("Company", "شركة") : User.IsInRole("ServiceCenter") ? T("Service Center", "مركز صيانة") : T("Admin", "مدير النظام");
+}
+<nav class="navbar navbar-expand-xl home-navbar" aria-label="@T("Main navigation", "التنقل الرئيسي")">
     <div class="container">
         <!-- LOGO -->
         <a class="navbar-brand home-logo" href="~/home">
@@ -11,7 +15,7 @@
             </span>
         </a>
         <!-- MOBILE BUTTON -->
-        <button class="navbar-toggler" data-bs-target="#mainNavbar" data-bs-toggle="collapse" type="button" aria-label="Toggle navigation" aria-controls="mainNavbar" aria-expanded="false">
+        <button class="navbar-toggler" data-bs-target="#mainNavbar" data-bs-toggle="collapse" type="button" aria-label="@T("Toggle navigation", "فتح أو إغلاق قائمة التنقل")" aria-controls="mainNavbar" aria-expanded="false">
             <i aria-hidden="true" class="bi bi-list"></i>
         </button>
         <!-- NAVIGATION -->
@@ -20,14 +24,26 @@
                 <li class="nav-item"><a class="nav-link @(ViewData["PublicPage"] as string == "home" ? "active" : "")" href="~/home">@T("Home", "الرئيسية")</a></li>
                 <li class="nav-item"><a class="nav-link" href="~/home#services">@T("Services", "الخدمات")</a></li>
                 <li class="nav-item"><a class="nav-link" href="~/home#how-it-works">@T("How It Works", "كيف يعمل")</a></li>
-                <li class="nav-item"><a class="nav-link" href="~/home#roles">@T("Join Us", "انضم إلينا")</a></li>
-                <li class="nav-item"><a class="nav-link" href="~/company-plans">@T("For Companies", "للشركات")</a></li>
+                <li class="nav-item dropdown hm-nav-features">
+                    <button type="button" class="nav-link dropdown-toggle hm-nav-features-toggle" id="hmFeaturesMenu" data-bs-toggle="dropdown" aria-expanded="false">@T("Features", "المميزات")</button>
+                    <ul class="dropdown-menu" aria-labelledby="hmFeaturesMenu">
+                        <li><a class="dropdown-item" href="~/home#ai-experience"><i class="bi bi-stars" aria-hidden="true"></i><span>@T("AI Assistant", "المساعد الذكي")</span></a></li>
+                        <li><a class="dropdown-item" href="~/home#smart-decision"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>@T("Repair or Replace", "إصلاح أم استبدال")</span></a></li>
+                    </ul>
+                </li>
                 <li class="nav-item"><a class="nav-link @(ViewData["PublicPage"] as string == "about" ? "active" : "")" href="~/about-us">@T("About Us", "من نحن")</a></li>
-<li class="nav-item"><a class="nav-link @(ViewData["PublicPage"] as string == "contact" ? "active" : "")" href="~/contact-us">@T("Contact Us", "تواصل معنا")</a></li>
+                <li class="nav-item"><a class="nav-link @(ViewData["PublicPage"] as string == "contact" ? "active" : "")" href="~/contact-us">@T("Contact Us", "تواصل معنا")</a></li>
             </ul>
             <!-- NAV BUTTONS -->
             <div class="navbar-actions">
                 <partial name="~/Views/Shared/_HmPreferences.cshtml" />
+                @if (User.Identity?.IsAuthenticated == true && dashboard != null)
+                {
+                    <span class="login-link"><i class="bi bi-person-circle" aria-hidden="true"></i> @roleLabel</span>
+                    <a class="btn-primary-custom hero-btn" href="@Url.Content("~" + dashboard)">@T("Dashboard", "لوحة التحكم")</a>
+                }
+                else
+                {
                 <a class="login-link" href="~/login">
                     @T("Login", "تسجيل الدخول")
                 </a>
@@ -35,6 +51,7 @@
                     @T("Get Started", "ابدأ الآن")
                     <i aria-hidden="true" class="bi bi-arrow-right"></i>
                 </a>
+                }
             </div>
         </div>
     </div>

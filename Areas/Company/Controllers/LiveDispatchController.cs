@@ -27,12 +27,36 @@ namespace HomeMindOrange1.Areas.Company.Controllers
             _environment = environment;
         }
 
-        private async Task LoadLiveDispatchLists()
+        [HttpPost("company-live-dispatch/cancel")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancel(int id, int? locationId)
+        {
+            var userId = _userManager.GetUserId(User);
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            var changed = await _context.ServiceRequests.Where(r => r.ServiceRequestId == id &&
+                r.UserId == userId && r.Device.Company != null && r.Device.Company.UserId == userId &&
+                r.RequestStatus == "Pending")
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.RequestStatus, "Cancelled"));
+            if (changed == 0) return Conflict("Only your pending requests can be cancelled.");
+            _context.RequestStatusHistories.Add(new RequestStatusHistory
+            {
+                ServiceRequestId = id, Status = "Cancelled", Notes = "Cancelled by customer.", ChangedAt = DateTime.UtcNow
+            });
+            var provider = await _context.ServiceRequests.Where(r => r.ServiceRequestId == id)
+                .Select(r => new { UserId = r.ServiceCenter != null ? r.ServiceCenter.UserId : r.Technician != null ? r.Technician.UserId : null, r.ServiceCenterId }).SingleAsync();
+            if (!string.IsNullOrEmpty(provider.UserId))
+                _context.Notifications.Add(new Notification { UserId = provider.UserId, Title = "Request cancelled", Message = "The customer cancelled the service request.", TargetUrl = provider.ServiceCenterId.HasValue ? "/service-center-requests" : "/technician-requests" });
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return RedirectToAction("Requests", "Requests", new { locationId });
+        }
+
+        private async Task LoadLiveDispatchLists(int? locationId = null)
         {
             var userId = _userManager.GetUserId(User);
             ViewBag.MyServiceDevices = await _context.Devices.AsNoTracking()
-                .Include(d => d.Manufacturer).Include(d => d.Category)
-                .Where(d => d.Company != null && d.Company.UserId == userId).OrderBy(d => d.Name).ToListAsync();
+                .Include(d => d.Manufacturer).Include(d => d.Category).Include(d => d.CompanyLocation)
+                .Where(d => d.Company != null && d.Company.UserId == userId && (!locationId.HasValue || d.CompanyLocationId == locationId)).OrderBy(d => d.Name).ToListAsync();
             var now = DateTime.UtcNow;
             ViewBag.LiveTechnicians = await _context.Technicians.AsNoTracking()
                 .Include(t => t.User).Include(t => t.Categories)
@@ -53,17 +77,23 @@ namespace HomeMindOrange1.Areas.Company.Controllers
         }
 
         [HttpGet("company-live-dispatch")]
-        public async Task<IActionResult> LiveDispatch(int? deviceId, int? conversationId, int? rejectedRequestId, int? technicianId)
+        public async Task<IActionResult> LiveDispatch(int? deviceId, int? conversationId, int? rejectedRequestId, int? technicianId, int? locationId, int? serviceCenterId)
         {
-            await LoadLiveDispatchLists();
+            await LoadLiveDispatchLists(locationId);
             var form = new ServiceRequestFormViewModel();
             if (technicianId.HasValue && ((List<HomeMindOrange1.Models.Technician>)ViewBag.LiveTechnicians).Any(t => t.TechnicianId == technicianId.Value))
                 form.TechnicianId = technicianId.Value;
-            if (deviceId.HasValue) form.DeviceId = deviceId.Value;
+            if (serviceCenterId.HasValue && ((List<HomeMindOrange1.Models.ServiceCenter>)ViewBag.LiveCenters).Any(c => c.ServiceCenterId == serviceCenterId.Value))
+                form.ServiceCenterId = serviceCenterId.Value;
+            if (deviceId.HasValue)
+            {
+                if (!await _context.Devices.AnyAsync(d => d.DeviceId == deviceId && d.Company != null && d.Company.UserId == _userManager.GetUserId(User) && (!locationId.HasValue || d.CompanyLocationId == locationId))) return NotFound();
+                form.DeviceId = deviceId.Value;
+            }
             var userId = _userManager.GetUserId(User);
             if (rejectedRequestId.HasValue)
             {
-                var rejected = await _context.ServiceRequests.AsNoTracking().FirstOrDefaultAsync(r => r.ServiceRequestId == rejectedRequestId && r.UserId == userId && r.Device.Company != null && r.Device.Company.UserId == userId && r.RequestStatus == "Escalated" && r.WarrantyClaim != null && r.WarrantyClaim.Status == "Rejected");
+                var rejected = await _context.ServiceRequests.AsNoTracking().FirstOrDefaultAsync(r => r.ServiceRequestId == rejectedRequestId && r.UserId == userId && r.Device.Company != null && r.Device.Company.UserId == userId && (!locationId.HasValue || r.Device.CompanyLocationId == locationId) && r.RequestStatus == "Escalated" && r.WarrantyClaim != null && r.WarrantyClaim.Status == "Rejected");
                 if (rejected == null) return NotFound();
                 form.RejectedRequestId = rejected.ServiceRequestId;
                 form.DeviceId = rejected.DeviceId;
@@ -74,8 +104,19 @@ namespace HomeMindOrange1.Areas.Company.Controllers
             if (!rejectedRequestId.HasValue && conversationId.HasValue && deviceId.HasValue)
             {
                 var marker = "DeviceId:" + deviceId.Value;
-                var chat = await _context.AIConversations.FirstOrDefaultAsync(c => c.AIConversationId == conversationId && c.UserId == userId && c.Messages.Any(m => m.Sender == "System" && m.Content == marker));
-                if (chat != null) { form.ConversationId = chat.AIConversationId; form.Problem = chat.Summary ?? ""; }
+                var chat = await _context.AIConversations.Include(c => c.Messages).FirstOrDefaultAsync(c => c.AIConversationId == conversationId && c.UserId == userId && c.Messages.Any(m => m.Sender == "System" && m.Content == marker));
+                if (chat != null) {
+                    form.ConversationId = chat.AIConversationId;
+                    var latest = chat.Messages.Where(m => m.Sender == "User" || m.Sender == "AI").OrderBy(m => m.AIMessageId).LastOrDefault()?.AIMessageId ?? 0;
+                    var valid = chat.Messages.Any(m => m.Sender == "System" && m.Content == "TechnicalSummaryGroundedV4:" + latest);
+                    form.Problem = valid && TempData.Peek("SummaryError") == null ? chat.Summary ?? "" : "";
+                }
+            }
+            var selectedDevice = ((List<Device>)ViewBag.MyServiceDevices).FirstOrDefault(d => d.DeviceId == form.DeviceId);
+            if (selectedDevice?.CompanyLocation != null)
+                {
+                var address = string.Join(", ", new[] { selectedDevice.CompanyLocation.City, selectedDevice.CompanyLocation.Address }.Where(x => !string.IsNullOrWhiteSpace(x)));
+                form.Location = address[..Math.Min(250, address.Length)];
             }
             return View(form);
         }
@@ -83,10 +124,10 @@ namespace HomeMindOrange1.Areas.Company.Controllers
         [HttpPost("company-live-dispatch")]
         [ValidateAntiForgeryToken]
         [RequestSizeLimit(6 * 1024 * 1024)]
-        public async Task<IActionResult> LiveDispatch(ServiceRequestFormViewModel form)
+        public async Task<IActionResult> LiveDispatch(ServiceRequestFormViewModel form, int? locationId)
         {
             var userId = _userManager.GetUserId(User);
-            var device = await _context.Devices.FirstOrDefaultAsync(d => d.DeviceId == form.DeviceId && d.Company != null && d.Company.UserId == userId);
+            var device = await _context.Devices.FirstOrDefaultAsync(d => d.DeviceId == form.DeviceId && d.Company != null && d.Company.UserId == userId && (!locationId.HasValue || d.CompanyLocationId == locationId));
             if (form.ConversationId.HasValue)
             {
                 var marker = "DeviceId:" + form.DeviceId;
@@ -109,7 +150,7 @@ namespace HomeMindOrange1.Areas.Company.Controllers
             bool underWarranty = device != null && device.WarrantyEndDate.HasValue && device.WarrantyEndDate.Value.Date >= JordanTime.Today;
             if (form.RejectedRequestId.HasValue)
             {
-                var rejected = await _context.ServiceRequests.AsNoTracking().FirstOrDefaultAsync(r => r.ServiceRequestId == form.RejectedRequestId && r.UserId == userId && r.Device.Company != null && r.Device.Company.UserId == userId && r.RequestStatus == "Escalated" && r.WarrantyClaim != null && r.WarrantyClaim.Status == "Rejected");
+                var rejected = await _context.ServiceRequests.AsNoTracking().FirstOrDefaultAsync(r => r.ServiceRequestId == form.RejectedRequestId && r.UserId == userId && r.Device.Company != null && r.Device.Company.UserId == userId && (!locationId.HasValue || r.Device.CompanyLocationId == locationId) && r.RequestStatus == "Escalated" && r.WarrantyClaim != null && r.WarrantyClaim.Status == "Rejected");
                 if (rejected == null || rejected.DeviceId != form.DeviceId) return BadRequest("Invalid rejected warranty request.");
                 ViewBag.RejectedDeviceId = rejected.DeviceId;
                 underWarranty = false;
@@ -136,19 +177,31 @@ namespace HomeMindOrange1.Areas.Company.Controllers
                 ModelState.AddModelError("Location", "Choose a complete map location or enter an address only.");
             if (!ModelState.IsValid)
             {
-                await LoadLiveDispatchLists();
+                await LoadLiveDispatchLists(locationId);
                 return View(form);
             }
             // Serialize creation for the same device, including simultaneous submissions.
             await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
             await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT DeviceId FROM dbo.Devices WITH (UPDLOCK, HOLDLOCK) WHERE DeviceId = {form.DeviceId}");
+            await _context.Entry(device!).ReloadAsync();
+            if (_context.Entry(device!).State == EntityState.Detached || !await _context.Devices.AnyAsync(d => d.DeviceId == form.DeviceId && d.Company != null && d.Company.UserId == userId && (!locationId.HasValue || d.CompanyLocationId == locationId)))
+                return Conflict("The device or its branch changed. Reload the form.");
+            if (!form.RejectedRequestId.HasValue && underWarranty != (device!.WarrantyEndDate.HasValue && device.WarrantyEndDate.Value.Date >= JordanTime.Today))
+                return Conflict("Warranty details changed. Reload the form.");
+            ServiceRequest? previous = null;
+            if (form.RejectedRequestId.HasValue)
+            {
+                previous = await _context.ServiceRequests.SingleOrDefaultAsync(r => r.ServiceRequestId == form.RejectedRequestId && r.DeviceId == form.DeviceId && r.UserId == userId && r.RequestStatus == "Escalated" && r.WarrantyClaim != null && r.WarrantyClaim.Status == "Rejected");
+                if (previous == null) return Conflict("The rejected warranty request is no longer eligible.");
+            }
             if (await _context.ServiceRequests.AnyAsync(r => r.DeviceId == form.DeviceId &&
                 (r.RequestStatus == "Pending" || r.RequestStatus == "Assigned" ||
-                 r.RequestStatus == "InProgress" || r.RequestStatus == "WaitingApproval")))
+                 r.RequestStatus == "InProgress" || (r.RequestStatus == "WaitingApproval" || r.RequestStatus == "AwaitingPayment") ||
+                 (r.RequestStatus == "Escalated" && !(form.RejectedRequestId.HasValue && r.ServiceRequestId == form.RejectedRequestId.Value)))))
             {
                 await transaction.RollbackAsync();
                 ModelState.AddModelError("DeviceId", "This device already has an active service request.");
-                await LoadLiveDispatchLists();
+                await LoadLiveDispatchLists(locationId);
                 return View(form);
             }
             string? photoPath = null;
@@ -165,7 +218,7 @@ namespace HomeMindOrange1.Areas.Company.Controllers
                 if (!((jpg && (ext == ".jpg" || ext == ".jpeg")) || (png && ext == ".png") || (webp && ext == ".webp")))
                 {
                     ModelState.AddModelError("ServicePhoto", "Invalid image file.");
-                    await LoadLiveDispatchLists();
+                    await LoadLiveDispatchLists(locationId);
                     return View(form);
                 }
                 var webRoot = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
@@ -197,6 +250,11 @@ namespace HomeMindOrange1.Areas.Company.Controllers
             };
             try
             {
+                if (previous != null)
+                {
+                    previous.RequestStatus = "Rejected";
+                    _context.RequestStatusHistories.Add(new RequestStatusHistory { ServiceRequestId = previous.ServiceRequestId, Status = "Rejected", Notes = "Rejected warranty claim replaced by an independent repair request.", ChangedAt = DateTime.UtcNow });
+                }
                 _context.ServiceRequests.Add(request);
                 _context.RequestStatusHistories.Add(new RequestStatusHistory
                 {
@@ -230,7 +288,7 @@ namespace HomeMindOrange1.Areas.Company.Controllers
                 throw;
             }
             TempData["Success"] = "Service request HM-" + request.ServiceRequestId + " submitted successfully.";
-            return RedirectToAction("Requests", "Requests");
+            return RedirectToAction("Requests", "Requests", new { locationId = device!.CompanyLocationId });
         }
     }
 }

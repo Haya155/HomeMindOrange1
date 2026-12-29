@@ -62,3 +62,16 @@ button, input, select, textarea { font-size: inherit; }
 }
 
 .hm-request-confirmation{display:flex;align-items:flex-start;gap:12px;margin:16px 0 20px;padding:15px 18px;border:1px solid #cfe8df;border-radius:13px;background:#f0faf6;color:#315c50}.hm-request-confirmation>i{margin-top:2px;color:#23977f;font-size:20px}.hm-request-confirmation strong{display:block;margin-bottom:3px;color:#176b5d;font-size:14px}.hm-request-confirmation p{margin:0;color:#58766d;font-size:12px;line-height:1.6}
+
+/* Clear, keyboard accessible disclosure controls across the workspaces. */
+details.hm-clean-disclosure > summary { list-style:none; display:inline-flex; align-items:center; gap:.45rem; cursor:pointer; font-weight:600; color:#123B5D; }
+details.hm-clean-disclosure > summary::-webkit-details-marker { display:none; }
+details.hm-clean-disclosure > summary::marker { content:""; }
+details.hm-clean-disclosure > summary::before { content:"+"; display:inline-grid; place-items:center; width:1.35rem; height:1.35rem; border:1px solid #b8d7d4; border-radius:6px; color:#2A9D8F; font-weight:700; line-height:1; }
+details.hm-clean-disclosure[open] > summary::before { content:"−"; }
+details.hm-clean-disclosure > summary:focus-visible { outline:2px solid #2A9D8F; outline-offset:3px; border-radius:4px; }
+details.hm-clean-disclosure > summary + * { margin-top:.65rem; }
+html[data-hm-theme="dark"] details.hm-clean-disclosure > summary { color:#e8f7f5; }
+.hm-admin-add.hm-clean-disclosure > summary::before { display:none; }
+
+.provider-add-staff.hm-clean-disclosure > summary::before, .co-tech-provider .hm-clean-disclosure > summary:has(> i.bi)::before { display:none; }

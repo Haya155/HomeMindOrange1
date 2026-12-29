@@ -17,6 +17,8 @@
         public string? Notes { get; set; }
         public string? ImagePath { get; set; }
         public string? PurchaseProofPath { get; set; }
+        public int? ShopOrderItemId { get; set; }
+        public int? ShopOrderUnit { get; set; }
         public string? UserId { get; set; }
         public ApplicationUser? User { get; set; }
         public int? CompanyId { get; set; }

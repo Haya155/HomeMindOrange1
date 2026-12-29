@@ -34,7 +34,12 @@
    "Completed" => ar ? "تم الخصم" : "Paid (charged)",
    "Cancelled" => ar ? "أُلغيت (لم يُخصم)" : "Cancelled (not charged)",
    "Failed" => ar ? "فشلت. راسل الدعم إذا خُصم مبلغ" : "Failed. Contact support if you were charged",
-   _ => ar ? "لم تكتمل (لم يُخصم)" : "Not completed (not charged)" };
-  <tr><td>@item.CreatedAt.AddHours(3).ToString("dd MMM yyyy HH:mm")</td><td>@item.Amount.ToString("0.##")</td><td>@Math.Round(item.Amount * (decimal)ViewBag.Rate, 2).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</td><td>@label @if (item.State == "Completed") { <text> · <a href="/subscription-checkout/receipt/@item.Id">@(ar ? "الإيصال" : "Receipt")</a></text> }</td><td>@(item.MessageId ?? item.Id.ToString("N")[..8])</td></tr> }
+   _ => ar ? "تحتاج تحققًا؛ لا تدفع مرة أخرى" : "Unresolved; verify before paying again" };
+  <tr><td>@item.CreatedAt.AddHours(3).ToString("dd MMM yyyy HH:mm")</td><td>@item.Amount.ToString("0.##")</td><td>@((item.AmountUsd ?? Math.Round(item.Amount * (decimal)ViewBag.Rate, 2)).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))</td><td>@label
+  @if (item.State is "Created" or "Capturing") {
+    <form method="post" action="/subscription-checkout/verify">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@item.Id" /><button type="submit">@(ar ? "التحقق من الدفع" : "Verify payment")</button></form>
+    <a href="/subscription-checkout/cancel?key=@item.Id&amp;kind=@item.Kind">@(ar ? "إلغاء المحاولة" : "Cancel attempt")</a>
+  }
+  @if (item.State == "Completed") { <text> · <a href="/subscription-checkout/receipt/@item.Id">@(ar ? "الإيصال" : "Receipt")</a></text> }</td><td>@(item.MessageId ?? item.Id.ToString("N")[..8])</td></tr> }
  </tbody></table>
 </main>

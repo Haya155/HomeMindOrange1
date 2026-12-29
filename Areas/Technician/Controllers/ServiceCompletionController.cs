@@ -25,7 +25,7 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             return _context.ServiceRequests.Where(r => r.Technician != null &&
                 r.Technician.UserId == userId && r.Technician.IsApproved && !r.Technician.IsRejected &&
-                r.RequestStatus == "InProgress" && r.Invoice == null);
+                r.RequestStatus == "InProgress" && r.StatusHistory.Any(h => h.Status == "RepairStarted") && r.Invoice == null);
         }
 
         [HttpGet("service-completion")]
@@ -44,7 +44,7 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
         [HttpPost("service-completion")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ServiceCompletion(int id, string faultFound, string? partsReplaced,
-            string workDescription, decimal invoiceTotal, string? invoiceNotes, bool qualityCheck)
+            string workDescription, decimal invoiceTotal, string? invoiceNotes, bool qualityCheck, decimal? partsCost, decimal? laborCost)
         {
             await using var transaction = await _context.Database.BeginTransactionAsync();
             var request = await EligibleRequests().AsNoTracking().Include(r => r.Estimates)
@@ -54,7 +54,11 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
                 .OrderByDescending(e => e.ServiceEstimateId).FirstOrDefault();
             if (estimate == null) return BadRequest("An approved estimate is required.");
             if (!ModelState.IsValid || !qualityCheck || string.IsNullOrWhiteSpace(faultFound) ||
-                string.IsNullOrWhiteSpace(workDescription) || invoiceTotal < 0 ||
+                string.IsNullOrWhiteSpace(workDescription) || faultFound.Length > 1000 || workDescription.Length > 2000 ||
+                (partsReplaced?.Length ?? 0) > 1000 || (invoiceNotes?.Length ?? 0) > 1000 ||
+                !partsCost.HasValue || !laborCost.HasValue || partsCost < 0 || laborCost < 0 ||
+                decimal.Round(partsCost.GetValueOrDefault(), 2) != partsCost || decimal.Round(laborCost.GetValueOrDefault(), 2) != laborCost ||
+                invoiceTotal != partsCost.GetValueOrDefault() + laborCost.GetValueOrDefault() || invoiceTotal < 0 ||
                 invoiceTotal > estimate.EstimatedAmount || decimal.Round(invoiceTotal, 2) != invoiceTotal)
             {
                 TempData["Error"] = "Complete all required fields, confirm testing and enter an amount no higher than the approved estimate.";
@@ -62,8 +66,8 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
             }
             var now = DateTime.UtcNow;
             var changed = await EligibleRequests().Where(r => r.ServiceRequestId == id)
-                .ExecuteUpdateAsync(s => s.SetProperty(r => r.RequestStatus, "Completed")
-                    .SetProperty(r => r.CompletedAt, (DateTime?)now));
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.RequestStatus, "AwaitingPayment")
+                    .SetProperty(r => r.CompletedAt, (DateTime?)null));
             if (changed == 0) return Conflict();
             _context.ServiceInvoices.Add(new ServiceInvoice
             {
@@ -72,14 +76,25 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
                 Status = "PendingApproval",
                 CreatedAt = now,
                 Notes = $"Fault: {faultFound}\nParts replaced: {partsReplaced}\nWork completed: {workDescription}\nNotes: {invoiceNotes}",
-                Items = new List<ServiceInvoiceItem> { new ServiceInvoiceItem { Description = "Completed repair", Quantity = 1, UnitPrice = invoiceTotal } }
+                Items = new List<ServiceInvoiceItem> {
+                    new ServiceInvoiceItem { Description = "Parts: " + (string.IsNullOrWhiteSpace(partsReplaced) ? "No parts replaced" : partsReplaced.Trim()), Quantity = 1, UnitPrice = partsCost!.Value },
+                    new ServiceInvoiceItem { Description = "Labor / repair work", Quantity = 1, UnitPrice = laborCost!.Value }
+                }
             });
             _context.RequestStatusHistories.Add(new RequestStatusHistory
             {
                 ServiceRequestId = id,
-                Status = "Completed",
+                Status = "AwaitingPayment",
                 ChangedAt = now,
                 Notes = "Repair completed. Invoice awaiting customer approval."
+            });
+            var companyId = await _context.Devices.Where(d => d.DeviceId == request.DeviceId).Select(d => d.CompanyId).SingleAsync();
+            _context.Notifications.Add(new Notification
+            {
+                UserId = request.UserId,
+                Title = "Invoice ready",
+                Message = "Your service invoice is ready for review.",
+                TargetUrl = $"{(companyId.HasValue ? "/company-invoice-payment" : "/invoice-payment")}?id={id}"
             });
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();

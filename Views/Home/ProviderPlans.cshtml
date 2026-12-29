@@ -11,7 +11,7 @@
     var price = plan == null ? "Unavailable" : $"{plan.MonthlyPrice:0.##} {plan.Currency}";
     var home = technician ? "~/technician-dashboard" : "~/service-center-dashboard";
 
-    ViewData["Title"] = "Subscription | HOMEmind";
+    ViewData["Title"] = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "الاشتراك | HOMEmind" : "Subscription | HOMEmind";
     ViewData["BodyClass"] = "provider-access-page";
     ViewData["PreferencesInNavbar"] = true;
 }
@@ -43,7 +43,7 @@
 <main class="pp-main">
   <div class="pp-heading">
     <span class="pp-eyebrow">@(technician ? "Technician" : "Authorized agent")</span>
-    <h1>@(active != null ? "Your subscription is active" : "Subscription required")</h1>
+    <h1>@(active != null ? (paid ? "Your subscription is active" : "Your free trial is active") : "Subscription required")</h1>
   </div>
   <section class="pp-card">
     <div class="pp-card-top">
@@ -52,7 +52,7 @@
     </div>
     <div class="pp-price">
       <strong>@price <small>/ month</small></strong>
-      @if (plan != null && !paid && active != null) { <span>Free trial: @days days remaining</span> } else if (paid) { <span>Current paid plan</span> }
+      @if (paid) { <span>Current paid plan</span> }
     </div>
     @if (plan != null && !paid && active != null) {
       <ol class="pp-timeline">
@@ -61,7 +61,6 @@
         <li><b>Every month</b><span>@price</span></li>
       </ol>
     }
-    @if (paid) { <div class="pp-status success">@days days remaining in your paid subscription.</div> }
     <ul class="pp-features">
       @foreach (var feature in technician ? new[] { "Receive new service requests", "Manage active jobs and history", "Customers pay you directly" } : new[] { "Receive warranty requests for your brands", "Assign jobs to your own technicians", "Record every service report" }) {
         <li><i class="bi bi-check-circle-fill"></i>@feature</li>
@@ -71,16 +70,16 @@
       <div class="pp-status success" role="status">@paymentNotice</div>
     }
     @if (active != null && end.HasValue) {
-      <div class="pp-status success" role="status">@(paid ? "Paid until" : "Free trial ends on") @end.Value.ToString("dd MMM yyyy") (UTC) (@days days left).</div>
-      <a class="pp-button" style="display:block;text-align:center;text-decoration:none" href="@Url.Content(home)">Open workspace</a>
+      <div class="pp-status success" role="status">@(paid ? "Paid until" : "Free trial ends on") @end.Value.AddHours(3).ToString("dd MMM yyyy HH:mm") (Jordan) (@days days left).</div>
+      <a class="pp-button" href="@Url.Content(home)">Open workspace</a>
       @if (paid && days <= 7 && current != null && plan != null && plan.IsActive) {
-        <a class="pp-button" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="~/subscription-checkout?kind=Provider">Renew with PayPal — @price</a>
+        <a class="pp-button" href="~/subscription-checkout?kind=Provider">Renew with PayPal — @price</a>
       }
     } else {
       <div class="pp-status warning" role="status">Your free trial has ended. Renew your subscription to continue using the workspace.</div>
-      @if (current != null) { <p>Trial ended: @current.TrialEndDate.ToString("dd MMM yyyy") (UTC)</p> }
+      @if (current != null) { <p>Trial ended: @current.TrialEndDate.AddHours(3).ToString("dd MMM yyyy HH:mm") (Jordan)</p> }
       @if (current != null && plan != null && plan.IsActive) {
-        <a class="pp-button" style="display:block;text-align:center;text-decoration:none" href="~/subscription-checkout?kind=Provider">Pay with PayPal — @price</a>
+        <a class="pp-button" href="~/subscription-checkout?kind=Provider">Pay with PayPal — @price</a>
       }
     }
   </section>

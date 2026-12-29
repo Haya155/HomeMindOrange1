@@ -1,14 +1,17 @@
 @model List<HomeMindOrange1.Models.Device>
 @{
     var today = DateTime.UtcNow.AddHours(3).Date;
-    var active = Model.Count(d => d.WarrantyEndDate.HasValue && d.WarrantyEndDate.Value.Date >= today);
-    var soon = Model.Count(d => d.WarrantyEndDate.HasValue && d.WarrantyEndDate.Value.Date >= today && d.WarrantyEndDate.Value.Date <= today.AddDays(30));
-    var expired = Model.Count(d => d.WarrantyEndDate.HasValue && d.WarrantyEndDate.Value.Date < today);
+    var active = (int)ViewBag.Active;
+    var soon = (int)ViewBag.Soon;
+    var expired = (int)ViewBag.Expired;
+    var schedule = (bool)ViewBag.Schedule;
+    var dueDates = (Dictionary<int, DateTime?>)ViewBag.DueDates;
     ViewData["Title"] = "Warranty & Schedule | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
 }
 
 @section Head {
+<link href="~/css/company-report-pages.css" rel="stylesheet" asp-append-version="true" />
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -21,12 +24,12 @@
 <link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
-<link href="~/css/company-workspace.css" rel="stylesheet" />
+<link href="~/css/company-workspace.css" rel="stylesheet" asp-append-version="true" />
 }
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_79b8ca5e23.cshtml" />
+<partial name="~/Areas/Company/Views/Shared/_CompanyNavbar.cshtml" />
 <main class="main-content">
 <header class="topbar">
 <div class="topbar-title">
@@ -35,27 +38,34 @@
 </div>
 </header>
 <div class="page-stack">
-<section class="stats-grid"><article class="stat-card"><p class="stat-caption">Active</p><p class="stat-value">@active</p><p class="stat-label">Valid warranties</p></article><article class="stat-card"><p class="stat-caption">Expiring</p><p class="stat-value">@soon</p><p class="stat-label">Within 30 days</p></article><article class="stat-card"><p class="stat-caption">Expired</p><p class="stat-value">@expired</p><p class="stat-label">Expired warranties</p></article></section>
-<article class="panel"><div class="panel-header"><h2>Warranty end dates</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Brand</th><th>Site</th><th>Warranty ends</th><th>Status</th><th>Service route</th></tr></thead><tbody>@if (Model.Count == 0) { <tr><td colspan="6">No equipment yet.</td></tr> }
+<partial name="~/Areas/Company/Views/Shared/_BranchFilter.cshtml" />
+@if (ViewBag.Attention != null) { <a href="@Url.Content("~/company-warranty" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")">Clear attention filter</a> }
+<section class="stats-grid co-stats-4"><article class="stat-card"><p class="stat-caption">Active</p><p class="stat-value">@active</p><p class="stat-label">Valid warranties</p></article><article class="stat-card"><p class="stat-caption">Expiring</p><p class="stat-value">@soon</p><p class="stat-label">Within 30 days</p></article><article class="stat-card"><p class="stat-caption">Expired</p><p class="stat-value">@expired</p><p class="stat-label">Expired warranties</p></article><article class="stat-card"><p class="stat-caption">Unknown</p><p class="stat-value">@ViewBag.Unknown</p><p class="stat-label">Warranty not recorded</p></article></section>
+<div class="co-tabs">
+<a class="btn-outline-custom" asp-action="Warranty" asp-route-locationId="@ViewBag.SelectedBranch" asp-route-tab="warranty">Warranty end dates</a>
+<a class="btn-outline-custom" asp-action="Warranty" asp-route-locationId="@ViewBag.SelectedBranch" asp-route-tab="schedule">Periodic maintenance</a>
+</div>
+<article class="panel">
+<h2>@(schedule ? "Periodic maintenance" : "Warranty end dates")</h2>
+<div class="table-wrap"><table class="data-table" data-server-page><thead><tr><th>Device</th><th>Site</th><th>@(schedule ? "Interval" : "Brand")</th><th>@(schedule ? "Next due" : "Warranty ends")</th><th>Status</th><th>Action</th></tr></thead><tbody>
+@if (Model.Count == 0) { <tr><td colspan="6">No matching equipment.</td></tr> }
 @foreach (var d in Model) {
-var valid = d.WarrantyEndDate.HasValue && d.WarrantyEndDate.Value.Date >= today;
-var status = !d.WarrantyEndDate.HasValue ? "Not recorded" : !valid ? "Expired" : d.WarrantyEndDate.Value.Date <= today.AddDays(30) ? "Expiring soon" : "Valid";
-<tr><td>@d.Name</td><td>@d.Manufacturer.Name</td><td>@(d.CompanyLocation?.Name ?? "—")</td><td>@(d.WarrantyEndDate?.ToString("dd MMM yyyy") ?? "—")</td><td>@status</td><td>@(valid ? "Authorized service center" : "Check warranty / technician")</td></tr>
-}</tbody></table></div></article><article class="panel"><div class="panel-header"><h2>Periodic maintenance</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Interval</th><th>Next due</th></tr></thead><tbody>@foreach (var d in Model) {
-var months = d.MaintenanceInterval switch { "Every month" => 1, "Every 3 months" => 3, "Every 6 months" => 6, "Every year" => 12, _ => 0 };
-var last = d.ServiceRequests.Where(r => r.RequestStatus == "Completed" && r.CompletedAt.HasValue).Select(r => r.CompletedAt).Max() ?? d.LastServiceDate ?? d.PurchaseDate;
-if (months > 0) { <tr><td>@d.Name</td><td>@d.MaintenanceInterval</td><td>@(last?.AddMonths(months).ToString("dd MMM yyyy") ?? "Not recorded")</td></tr> }
-}</tbody></table></div></article>
+    var date = schedule ? dueDates[d.DeviceId] : d.WarrantyEndDate;
+    var status = !date.HasValue ? "Not recorded" : date.Value.Date < today ? (schedule ? "Overdue" : "Expired") : schedule ? (date.Value.Date == today ? "Due today" : "Scheduled") : date.Value.Date <= today.AddDays(30) ? "Expiring soon" : "Valid";
+    <tr><td><a asp-controller="Equipment" asp-action="Details" asp-route-id="@d.DeviceId">@d.Name</a></td><td>@(d.CompanyLocation?.Name ?? "—")</td><td>@(schedule ? d.MaintenanceInterval : d.Manufacturer.Name)</td><td>@(date?.ToString("dd MMM yyyy") ?? "—")</td><td><span class="co-status @(status is "Overdue" or "Expired" ? "co-danger" : status is "Expiring soon" or "Due today" ? "co-warning" : "co-neutral")">@status</span></td><td><a class="btn-outline-custom" asp-controller="LiveDispatch" asp-action="LiveDispatch" asp-route-deviceId="@d.DeviceId" asp-route-locationId="@d.CompanyLocationId">Request service</a></td></tr>
+}
+</tbody></table></div><partial name="~/Areas/Company/Views/Shared/_CompanyPager.cshtml" model='@("pageNumber")' />
+</article>
 </div>
 </main>
 <!-- ================= FOOTER ================= -->
 <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
 <!-- ================= MOBILE TAB BAR ================= -->
 <nav aria-label="Quick navigation" class="app-tabbar">
-<a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
-<a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
-<a class="tab tab-main" href="~/company-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
-<a class="tab" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+<a class="tab" href="@Url.Content("~/company-dashboard" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab" href="@Url.Content("~/company-equipment" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
+<a class="tab tab-main" href="@Url.Content("~/company-requests" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
+<a class="tab" href="@Url.Content("~/company-reports" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
 <label class="tab active" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
 </nav>
 <input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
@@ -64,18 +74,20 @@ if (months > 0) { <tr><td>@d.Name</td><td>@d.MaintenanceInterval</td><td>@(last?
 <div class="more-handle"></div>
 <p class="more-title">More</p>
 <div class="more-grid">
+<a class="more-item" href="@Url.Content("~/company-ai-assistant" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : ""))"><i aria-hidden="true" class="bi bi-stars"></i><span>AI Assistant</span></a>
 <a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
 <a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
-<a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
-<a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
+<a class="more-item" href="@Url.Content("~/company-maintenance" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
+<a class="more-item" href="@Url.Content("~/company-warranty" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
 <a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i><span>Company Profile</span></a>
 <a class="more-item" href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i><span>Company Overview</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="@Url.Content("~/Account/Logout")" method="post">@Html.AntiForgeryToken()<button class="more-item danger" type="submit"><i class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>
 
 @section Scripts {
+<script src="~/js/company-report-pages.js" asp-append-version="true"></script>
 <script src="~/js/animations.js"></script>
 <script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>

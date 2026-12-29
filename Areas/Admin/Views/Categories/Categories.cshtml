@@ -10,45 +10,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="~/css/workspace.css">
     <link rel="stylesheet" href="~/css/mobile-menu.css" asp-append-version="true">
   <link rel="stylesheet" href="~/css/global-polish.css">
-<link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
 }
 
     <div class="dashboard-layout">
-        <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Open menu">
-        <label for="menu-toggle" class="menu-burger" aria-label="Open menu"><i class="bi bi-list" aria-hidden="true"></i></label>
-        <label for="menu-toggle" class="menu-overlay" aria-label="Close menu"></label>
-        <aside class="sidebar">
-            <a class="brand" href="~/admin-dashboard" aria-label="HOMEmind admin">
-                <span class="brand-mark"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span>
-                <span class="brand-name">HOME<span>mind</span></span>
-            </a>
-            <nav class="sidebar-nav" aria-label="Admin navigation">
-<p class="nav-group">Overview</p>
-<a class="nav-link" href="~/admin-dashboard"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span></a>
-<p class="nav-group">Operations</p>
-<a class="nav-link" href="~/admin-requests"><i class="bi bi-inbox" aria-hidden="true"></i><span>Service Requests</span></a>
-<a class="nav-link" href="~/admin-payments"><i class="bi bi-credit-card" aria-hidden="true"></i><span>Payments</span></a>
-<a class="nav-link" href="~/admin-subscriptions"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i><span>Subscriptions</span></a>
-<p class="nav-group">People</p>
-<a class="nav-link" href="~/admin-users"><i class="bi bi-people" aria-hidden="true"></i><span>Users</span></a>
-
-<a class="nav-link" href="~/admin-technicians"><i class="bi bi-person-vcard" aria-hidden="true"></i><span>Technicians</span></a>
-<a class="nav-link" href="~/admin-agents"><i aria-hidden="true" class="bi bi-patch-check"></i><span>Agents</span></a>
-<p class="nav-group">Platform</p>
-<a class="nav-link active" aria-current="page" href="~/admin-categories"><i class="bi bi-tags" aria-hidden="true"></i><span>Categories</span></a>
-<a class="nav-link" href="~/admin-reports"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Reports</span></a>
-<p class="nav-group">Account</p>
-<a class="nav-link" href="~/admin-profile"><i class="bi bi-person-circle" aria-hidden="true"></i><span>My Profile</span></a>
-</nav>
-            <a class="logout-link" href="~/home"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Back to Home</span></a>
-        </aside>
+        @await Component.InvokeAsync("AdminSidebar")
 
         <main class="main-content">
             <header class="topbar">
@@ -65,16 +37,16 @@
                     <div class="alert alert-info">@TempData["CategoryMessage"]</div>
                 }
                 <article class="panel">
-                    <div class="panel-header"><h2>Add a device category</h2></div>
+                    <details class="hm-admin-add hm-clean-disclosure"><summary><i class="bi bi-plus-lg"></i> Add a device category</summary>
                     <form class="form-grid" method="post" action="@Url.Action("Add", "Categories", new { area = "Admin" })">
                         @Html.AntiForgeryToken()
                         <div><label for="name">Category name</label><input id="name" name="name" maxlength="100" required></div>
                         <div><label for="description">Description / example devices</label><input id="description" name="description" maxlength="500"></div>
                         <div class="full"><button class="btn-primary-custom" type="submit">Add category</button></div>
-                    </form>
+                    </form></details>
                 </article>
                 <article class="panel">
-                    <div class="panel-header"><h2>Device categories (@Model.Count)</h2></div>
+                    <div class="panel-header"><h2>Device categories (@ViewData["AdminTotal"])</h2></div>
                     <form method="get" action="@Url.Action("Categories", "Categories", new { area = "Admin" })" class="form-grid mb-3">
                         <div><label for="search">Search categories</label><input id="search" name="search" value="@ViewBag.Search" placeholder="Category name"></div>
                         <div class="d-flex align-items-end gap-2"><button class="btn-primary-custom">Search</button><a class="btn-outline-custom" href="~/admin-categories">Clear</a></div>
@@ -82,7 +54,7 @@
                     <div class="table-wrap"><table class="data-table"><thead><tr><th>Category</th><th>Description</th><th>Devices</th><th>Technicians</th><th>Action</th></tr></thead><tbody>
                     @foreach (var category in Model)
                     {
-                        <tr><td><strong>@category.Name</strong></td><td>@category.Description</td><td>@category.Devices.Count</td><td>@category.TechnicianCategories.Count</td><td>
+                        <tr><td><strong>@category.Name</strong></td><td>@(string.IsNullOrWhiteSpace(category.Description) ? "—" : category.Description)</td><td>@category.Devices.Count</td><td>@category.TechnicianCategories.Count</td><td>
                             <div class="d-flex gap-2 flex-wrap">
                                 <button type="button" class="btn-outline-custom" onclick="document.getElementById('edit-@category.CategoryId').showModal()">Edit</button>
                                 @if (category.Devices.Count == 0 && category.TechnicianCategories.Count == 0)
@@ -95,6 +67,8 @@
                     }
                     @if (Model.Count == 0) { <tr><td colspan="5">No categories found.</td></tr> }
                     </tbody></table></div>
+<partial name="~/Areas/Admin/Views/Shared/_AdminPagination.cshtml" />
+
                 </article>
                 @foreach (var category in Model)
                 {
@@ -125,5 +99,4 @@
 @section Scripts {
     <script src="~/js/animations.js"></script>
 <script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
-<script src="~/js/ai-floating-assistant.js"></script>
 }

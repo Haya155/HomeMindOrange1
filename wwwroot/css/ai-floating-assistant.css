@@ -45,3 +45,20 @@ body.hm-ai-panel-open{overflow:hidden}
  .hm-ai-panel__close { flex-shrink:0; }
 }
 
+
+@media(max-width:1099px){body.app-page:not(.hm-burger-ready):has(.app-tabbar) .hm-ai-float{bottom:calc(90px + env(safe-area-inset-bottom,0px));}}
+
+
+/* Personal assistant uses the existing floating shell, with logical positioning for Arabic. */
+.hm-mindo-panel{top:auto;bottom:16px;inset-inline-end:16px;inset-inline-start:auto;height:min(720px,calc(100dvh - 32px));width:min(440px,calc(100vw - 32px));border-radius:20px;overflow:hidden;background:var(--c-white)}
+.hm-mindo-panel .hm-ai-panel__header{background:#123B5D;border:0}
+.hm-mindo-panel .hm-ai-panel__identity strong,.hm-mindo-panel .hm-ai-panel__identity small{color:#fff}
+.hm-mindo-panel .hm-ai-panel__frame{flex:1;min-height:0;height:auto}
+@media(max-width:520px){.hm-mindo-panel{inset-inline:0;bottom:0;width:100%;height:100dvh;border-radius:0}}
+
+/* Customer roles keep their original assistant and a separately loaded diagnosis conversation. */
+.hm-ai-panel__tabs { display:flex; gap:5px; padding:8px 12px; flex:0 0 auto; background:var(--c-white); border-bottom:1px solid var(--c-border); }
+.hm-ai-panel__tabs button { flex:1; min-height:36px; padding:6px 8px; border:1px solid var(--c-border); background:var(--c-white); color:var(--c-text); font:600 12px/1.3 system-ui,sans-serif; border-radius:9px; cursor:pointer; }
+.hm-ai-panel__tabs button[aria-pressed="true"] { background:var(--c-mint); color:var(--c-navy); border-color:#2A9D8F; }
+.hm-ai-panel__tabs button:focus-visible { outline:2px solid #2A9D8F; outline-offset:2px; }
+.hm-ai-panel .hm-ai-panel__frame[hidden] { display:none !important; }

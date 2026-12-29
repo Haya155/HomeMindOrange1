@@ -1,0 +1,17 @@
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var type = Context.Request.Query["type"].ToString();
+    var key = controller == "Technicians" ? "tech" : controller == "Agents" ? "agent" : type == "CompanyAdmin" ? "company" : "individual";
+    var tabs = new[] {
+        ("individual", "~/admin-users?type=Individual", ar ? "الأفراد" : "Individuals", "bi-person"),
+        ("company", "~/admin-users?type=CompanyAdmin", ar ? "الشركات" : "Companies", "bi-buildings"),
+        ("tech", "~/admin-technicians", ar ? "الفنيون" : "Technicians", "bi-tools"),
+        ("agent", "~/admin-agents", ar ? "الوكلاء" : "Service centers", "bi-patch-check")
+    };
+}
+<nav class="hm-admin-tabs" aria-label="@(ar ? "أنواع الحسابات" : "Account types")">
+@foreach(var tab in tabs) {
+    <a href="@Url.Content(tab.Item2)" class="@(key == tab.Item1 ? "active" : "")" aria-current="@(key == tab.Item1 ? "page" : null)"><i class="bi @tab.Item4" aria-hidden="true"></i> @tab.Item3</a>
+}
+</nav>

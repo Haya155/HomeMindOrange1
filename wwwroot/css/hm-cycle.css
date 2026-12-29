@@ -1,0 +1,46 @@
+/* Scoped lifecycle and invoice visual language */
+.hm-cycle { --cycle-ink:#123b5d; --cycle-muted:#536879; --cycle-line:#dbe5e9; --cycle-bg:#f7fafb; margin:12px 0; width:100%; min-width:0;}
+.hm-cycle-card-track { flex:1 0 100%; min-width:0; width:100%; }
+.service-card:has(.hm-cycle-card-track),.job-card:has(.hm-cycle-card-track) { flex-wrap:wrap; }
+.hm-cycle-now { display:flex; align-items:center; gap:13px; padding:15px 18px; border-radius:12px; background:#e8f4f2; color:#12685f; }
+.hm-cycle-now.waiting { background:#fff3d8;color:#79520a; }
+.hm-cycle-now.closed { background:#fbeae7;color:#953b32; }
+.hm-cycle-now.pending { background:#e8f0f6;color:#123b5d; }
+.hm-cycle-now i { font-size:1.5rem; flex:none; }
+.hm-cycle-now strong,.hm-cycle-now small { display:block; }
+.hm-cycle-now strong { font-size:.98rem;font-weight:750; }
+.hm-cycle-now small { margin-top:4px;font-size:.83rem;line-height:1.45; }
+.hm-cycle-steps { list-style:none; margin:12px 0 0; padding:14px 8px; display:flex; border:1px solid var(--cycle-line); background:var(--cycle-bg); border-radius:12px; }
+.hm-cycle-steps li { flex:1; min-width:0; position:relative; display:flex; flex-direction:column; align-items:center; gap:7px;text-align:center;color:var(--cycle-muted);font-size:.76rem;font-weight:600; }
+.hm-cycle-steps li:not(:last-child)::after { content:"";position:absolute;top:14px;inset-inline-start:calc(50% + 15px);width:calc(100% - 30px); height:2px;background:var(--cycle-line); }
+.hm-cycle-steps li.done:not(:last-child)::after { background:#2a9d8f; }
+.hm-cycle-dot { width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:var(--cycle-bg);border:1px solid var(--cycle-line); }
+.hm-cycle-steps li.done .hm-cycle-dot { color:white;background:#2a9d8f;border-color:#2a9d8f; }
+.hm-cycle-steps li.current .hm-cycle-dot { color:#14867a;border:2px solid #2a9d8f; }
+.hm-cycle-steps li.current { color:var(--cycle-ink);font-weight:750; }
+.hm-cycle-badge { display:inline-flex;align-items:center;max-width:100%;white-space:normal;text-align:start;padding:5px 10px;border-radius:7px;color:#123b5d;background:#e8f0f6;font-size:.78rem;font-weight:700; }
+.hm-cycle-badge.done,.hm-cycle-badge.repair { background:#dff3ec;color:#12685f; }
+.hm-cycle-badge.waiting { background:#fff3d8;color:#79520a; }
+.hm-cycle-badge.closed { background:#fbeae7;color:#953b32; }
+.hm-dash-service-action { display:grid;gap:5px;justify-items:end;max-width:48%; }
+.hm-estimate-total { display:inline-block;font-size:1.6rem;font-weight:750;color:#2a9d8f;margin:.25rem 0; }
+.hm-cycle-motion { animation:hm-cycle-repair 2.4s ease-in-out infinite; }
+@keyframes hm-cycle-repair { 0%,100%{transform:rotate(0)} 45%{transform:rotate(-10deg)} 60%{transform:rotate(10deg)} }
+@media(prefers-reduced-motion:reduce){ .hm-cycle-motion { animation:none; } }
+@media(max-width:570px){.hm-cycle-steps{flex-wrap:wrap;gap:8px;padding:12px;}.hm-cycle-steps li{flex:1 1 28%;}.hm-cycle-steps li::after{display:none;}.hm-dash-service-action{max-width:100%;justify-items:start;}}
+html[data-hm-theme="dark"] .hm-cycle { --cycle-ink:#e5f2f6;--cycle-muted:#aabfcb;--cycle-line:#355368;--cycle-bg:#183448; }
+html[data-hm-theme="dark"] :is(.hm-cycle-now,.hm-cycle-badge).repair,html[data-hm-theme="dark"] .hm-cycle-badge.done { background:#174a49;color:#a1e6d9; }
+html[data-hm-theme="dark"] :is(.hm-cycle-now,.hm-cycle-badge).waiting { background:#4a391d;color:#ffda90; }
+html[data-hm-theme="dark"] :is(.hm-cycle-now,.hm-cycle-badge).pending { background:#25465a;color:#d5ebf3; }
+html[data-hm-theme="dark"] :is(.hm-cycle-now,.hm-cycle-badge).closed { background:#593435;color:#ffc3ba; }
+.hm-device-thumb { display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0; }
+.hm-device-thumb img { width:100%;height:100%;object-fit:contain;background:#f7fafb;border-radius:inherit; }
+.hm-history-device { display:flex;align-items:center;gap:9px; }
+.hm-history-device .hm-device-thumb { width:36px;height:42px;border-radius:6px; }
+.hm-provider-avatar { font-size:1.2rem;font-weight:800;letter-spacing:.02em; }
+.ind-provider-grid .device-card,.ind-device-grid .device-card { height:100%;display:flex;flex-direction:column; }
+.ind-provider-grid .device-card .device-content,.ind-device-grid .device-card .device-content { flex:1; }
+.hm-cycle-card-track .hm-clean-disclosure { margin-top:12px; }
+.job-card:has(.hm-cycle-card-track) .job-actions { flex-wrap:wrap; width:100%; justify-content:flex-end; align-items:center; }
+.service-card:has(.hm-cycle-card-track) .service-side { width:100%; flex-wrap:wrap; }
+html[data-hm-theme="dark"] .hm-device-thumb img { background:#25465a; }

@@ -5,11 +5,12 @@
 @inject UserManager<ApplicationUser> UserManager
 @inject ApplicationDbContext Db
 @{
+    string T(string en, string ar) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? ar : en;
     var account = await UserManager.GetUserAsync(User);
     var center = account == null ? null : await Db.ServiceCenters.Include(c => c.Brands).ThenInclude(b => b.Manufacturer).FirstOrDefaultAsync(c => c.UserId == account.Id);
     var centerName = center?.Name ?? "Service Center";
     var brands = center == null ? "" : string.Join(", ", center.Brands.Select(b => b.Manufacturer.Name));
-    var subtitle = string.IsNullOrWhiteSpace(brands) ? "Authorized service center" : "Authorized by " + brands;
+    var subtitle = string.IsNullOrWhiteSpace(brands) ? T("Authorized service center", "مركز صيانة معتمد") : T("Authorized by ", "معتمد لـ ") + brands;
     var initials = new string(centerName.Where(char.IsLetterOrDigit).Take(2).ToArray()).ToUpperInvariant();
     var pending = center == null ? 0 : await Db.ServiceRequests.CountAsync(r => r.ServiceCenterId == center.ServiceCenterId && r.RequestStatus == "Pending");
     var unread = account == null ? 0 : await Db.Notifications.CountAsync(n => n.UserId == account.Id && !n.IsRead);
@@ -21,10 +22,14 @@
 <div class="app-nav-inner">
 <a aria-label="HOMEmind" class="app-logo" href="~/service-center-dashboard"><span class="app-logo-icon"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span><span class="app-logo-text">HOME<span>mind</span></span></a>
 <nav aria-label="Main navigation" class="app-links">
-<a class="app-link @Active("/service-center-dashboard")" href="~/service-center-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Dashboard</span></a>
-<a class="app-link @Active("/service-center-requests")" href="~/service-center-requests"><i aria-hidden="true" class="bi bi-inbox"></i><span>Requests</span>@if (pending > 0) { <span class="count">@pending</span> }</a>
-<a class="app-link @Active("/service-center-staff")" href="~/service-center-staff"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
-<a class="app-link @Active("/service-center-history")" href="~/service-center-history"><i aria-hidden="true" class="bi bi-clock-history"></i><span>History</span></a>
+<a class="app-link @Active("/service-center-dashboard")" href="~/service-center-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>@T("Dashboard", "لوحة التحكم")</span></a>
+<a class="app-link @Active("/service-center-requests")" href="~/service-center-requests"><i aria-hidden="true" class="bi bi-inbox"></i><span>@T("Requests", "الطلبات")</span>@if (pending > 0) { <span class="count">@pending</span> }</a>
+<a class="app-link @Active("/service-center-staff")" href="~/service-center-staff"><i aria-hidden="true" class="bi bi-people"></i><span>@T("Technicians", "الفنيون")</span></a>
+<a class="app-link @Active("/service-center-history")" href="~/service-center-history"><i aria-hidden="true" class="bi bi-clock-history"></i><span>@T("History", "السجل")</span></a>
+<div class="app-drop">
+<button class="app-link @(path.StartsWith("/service-center-products") || path.StartsWith("/service-center-shop-orders") ? "active" : "")" type="button"><i class="bi bi-bag" aria-hidden="true"></i><span>@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "المتجر" : "Store")</span><i class="bi bi-chevron-down caret" aria-hidden="true"></i></button>
+<div class="app-drop-menu"><a href="~/service-center-products"><i class="bi bi-box-seam"></i> @(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "الأجهزة المعروضة" : "Products")</a><a href="~/service-center-shop-orders"><i class="bi bi-receipt"></i> @(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "طلبات البيع" : "Sales orders")</a></div>
+</div>
 </nav>
 <div class="app-actions">
 <a aria-label="Notifications" class="app-bell" href="~/service-center-notifications"><i aria-hidden="true" class="bi bi-bell"></i>@if (unread > 0) { <span class="dot"></span> }</a>
@@ -39,12 +44,13 @@ else { <span class="app-avatar">@initials</span> }<span class="app-user-copy"><s
 
 <partial name="~/Views/Shared/_HmPreferences.cshtml" />
 
-<a href="~/service-center-profile"><i aria-hidden="true" class="bi bi-building"></i>Agent Profile</a>
+<a href="~/service-center-profile"><i aria-hidden="true" class="bi bi-building"></i>@T("Agent Profile", "ملف الوكيل")</a>
 <a href="~/provider-plans?type=service-center"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i>Subscription @if (plan != null) { <span class="sub-pill">@plan.MonthlyPrice.ToString("0.##") @plan.Currency</span> }</a>
-<a href="~/service-center-notifications"><i aria-hidden="true" class="bi bi-bell"></i>Notifications</a>
+<a href="~/service-center-notifications"><i aria-hidden="true" class="bi bi-bell"></i>@T("Notifications", "الإشعارات")</a>
 <hr/>
-<form action="@Url.Content("~/Account/Logout")" method="post" style="margin:0">
+<a href="~/home"><i class="bi bi-house" aria-hidden="true"></i> @(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "الصفحة الرئيسية" : "Home page")</a>
+                    <form action="@Url.Content("~/Account/Logout")" method="post" style="margin:0">
 @Html.AntiForgeryToken()
-<button type="submit" class="danger" style="width:100%;background:none;border:none;padding:10px 12px;text-align:left;cursor:pointer;color:#dc3545"><i class="bi bi-box-arrow-left"></i> Log out</button>
+<button type="submit" class="danger" style="width:100%;background:none;border:none;padding:10px 12px;text-align:left;cursor:pointer;color:#dc3545"><i class="bi bi-box-arrow-left"></i> @T("Log out", "تسجيل الخروج")</button>
 </form>
 </div></div></div></div></header>

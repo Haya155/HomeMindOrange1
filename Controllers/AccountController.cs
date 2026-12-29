@@ -45,7 +45,7 @@ namespace HomeMindOrange1.Controllers
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                return LocalRedirect("/");
+                return HomeController.IsPublicReturnUrl(returnUrl) ? LocalRedirect(returnUrl!) : LocalRedirect(GetDashboardUrl(new[] { "Individual", "Technician", "CompanyAdmin", "ServiceCenter", "Admin" }.FirstOrDefault(User.IsInRole) ?? ""));
             }
 
             ViewData["ReturnUrl"] = Url.IsLocalUrl(returnUrl)
@@ -106,6 +106,12 @@ namespace HomeMindOrange1.Controllers
                 return LoginError("Invalid email or password.");
             }
 
+            // Never issue a cookie for Failed, LockedOut or any other unsuccessful result.
+            if (!result.Succeeded)
+                return LoginError("Invalid email or password, or this account is unavailable.");
+            if (await _userManager.GetTwoFactorEnabledAsync(user))
+                return LoginError("This account requires two-factor authentication. Contact support to complete sign-in.");
+
             // 1b) The email must be confirmed before anyone can sign in
             if (!user.EmailConfirmed)
             {
@@ -151,6 +157,8 @@ namespace HomeMindOrange1.Controllers
             await _signInManager.SignInAsync(user, model.RememberMe);
 
             string dashboardUrl = GetDashboardUrl(selectedRole);
+
+            if (HomeController.IsPublicReturnUrl(returnUrl)) return LocalRedirect(returnUrl!);
 
             if (Url.IsLocalUrl(returnUrl) &&
                 returnUrl.StartsWith(dashboardUrl, StringComparison.OrdinalIgnoreCase) &&
@@ -383,7 +391,7 @@ namespace HomeMindOrange1.Controllers
                     _context.Technicians.Add(technician);
                     await _context.SaveChangesAsync();
 
-                    await AddSubscriptionAsync("Technician", technicianId: technician.TechnicianId);
+                    // The first technician trial starts only after admin approval.
                 }
 
                 if (registrationRole == "ServiceCenter")

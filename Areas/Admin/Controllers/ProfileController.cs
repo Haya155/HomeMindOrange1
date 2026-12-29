@@ -1,3 +1,4 @@
+using HomeMindOrange1.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
@@ -25,7 +26,7 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
         }
         [HttpPost("admin-profile/save")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Save(string fullName, string? phone, string? city)
+        public async Task<IActionResult> Save(string fullName, string? phone, string? city, [FromServices] AuditLogService audit)
         {
             var user = await _users.GetUserAsync(User);
             if (user == null) return Challenge();
@@ -38,6 +39,7 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
             user.PhoneNumber = phone;
             user.City = city;
             var result = await _users.UpdateAsync(user);
+            await audit.RecordOutcomeAsync(User, "AdminProfileUpdated", "User", user.Id, "Admin profile update result.", success: result.Succeeded);
             if (result.Succeeded)
             {
                 await _signIn.RefreshSignInAsync(user);
@@ -48,7 +50,7 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
         }
         [HttpPost("admin-profile/password")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Password(string currentPassword, string newPassword, string confirmPassword)
+        public async Task<IActionResult> Password(string currentPassword, string newPassword, string confirmPassword, [FromServices] AuditLogService audit)
         {
             var user = await _users.GetUserAsync(User);
             if (user == null) return Challenge();
@@ -58,6 +60,7 @@ namespace HomeMindOrange1.Areas.Admin.Controllers
                 return RedirectToAction(nameof(Profile));
             }
             var result = await _users.ChangePasswordAsync(user, currentPassword, newPassword);
+            await audit.RecordOutcomeAsync(User, "AdminPasswordChanged", "User", user.Id, "Admin password change result.", success: result.Succeeded);
             if (result.Succeeded)
             {
                 await _signIn.RefreshSignInAsync(user);

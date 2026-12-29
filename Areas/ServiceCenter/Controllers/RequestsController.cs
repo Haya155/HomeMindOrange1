@@ -1,3 +1,4 @@
+using HomeMindOrange1.Areas.Individual.Controllers;
 using HomeMindOrange1.Data;
 using HomeMindOrange1.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -19,16 +20,18 @@ namespace HomeMindOrange1.Areas.ServiceCenter.Controllers
             .Select(c => (int?)c.ServiceCenterId).FirstOrDefaultAsync();
 
         [HttpGet("service-center-requests")]
-        public async Task<IActionResult> Requests()
+        public async Task<IActionResult> Requests(string? status = null, int pageNumber = 1)
         {
             var id = await CenterId();
             if (id == null) return NotFound();
             ViewBag.Staff = await _context.Technicians.Include(t => t.Categories)
                 .Where(t => t.ServiceCenterId == id && t.TechnicianType == "Authorized" && t.IsAvailable && t.IsApproved && !t.IsRejected).ToListAsync();
-            var requests = await _context.ServiceRequests.Include(r => r.Device).ThenInclude(d => d.Category)
+            var query = _context.ServiceRequests.Include(r => r.Device).ThenInclude(d => d.Category)
                 .Include(r => r.User).Include(r => r.Technician).Include(r => r.WarrantyClaim)
-                .Where(r => r.ServiceCenterId == id && r.WarrantyStatus == "UnderWarranty" && r.RequestStatus != "Completed" && r.RequestStatus != "Cancelled" && r.RequestStatus != "Escalated")
-                .OrderByDescending(r => r.CreatedAt).ToListAsync();
+                .Where(r => r.ServiceCenterId == id && r.WarrantyStatus == "UnderWarranty" && r.RequestStatus != "Completed" && r.RequestStatus != "Cancelled" && r.RequestStatus != "Rejected" && r.RequestStatus != "Escalated");
+            if (status is "Assigned" or "InProgress" or "WaitingApproval" or "Pending") query = query.Where(r => r.RequestStatus == status);
+            var paged = await IndividualPaging.Apply(query.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.ServiceRequestId), ViewData, pageNumber);
+            var requests = await paged.ToListAsync();
             return View(requests);
         }
 

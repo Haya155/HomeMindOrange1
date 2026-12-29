@@ -1,0 +1,97 @@
+@model List<HomeMindOrange1.Models.Device>
+@{
+    Layout = null;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var ar = culture.TextInfo.IsRightToLeft;
+    bool company = ViewBag.CompanyDiagnosis is true;
+    int? branch = company ? (int?)ViewBag.SelectedBranch : null;
+    var reportPath = company ? "~/company-ai-assistant" : "~/ai-assistant";
+    var backPath = company ? "~/provider-ai-assistant?mode=work" : "~/mindo";
+    var reportQuery = branch.HasValue ? "?locationId=" + branch.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+}
+<!doctype html>
+<html lang="@culture.Name" dir="@(ar ? "rtl" : "ltr")">
+<head>
+    <script src="~/js/hm-theme-init.js"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ar ? "تشخيص الأجهزة" : "Device diagnosis") | HOMEmind</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ai-chat.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ai-diagnosis-chat.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ai-device-picker.css" asp-append-version="true" />
+</head>
+<body class="hm-diagnosis-chat">
+    <main class="hm-diagnosis-layout">
+        <header class="hm-diagnosis-header">
+            <div>
+                <h1 id="aiChatModeTitle">@(ar ? "تشخيص الأجهزة" : "Device diagnosis")</h1>
+                <p id="aiChatModeDescription">@(ar ? "اختر جهازك وصف العطل للبدء." : "Choose your device and describe the fault.")</p>
+            </div>
+            <button id="clearChat" class="hm-diagnosis-new" type="button" aria-label="@(ar ? "محادثة جديدة" : "New chat")"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> @(ar ? "جديدة" : "New")</button>
+        </header>
+        <details id="aiSubscriptionStatus" class="hm-diagnosis-plan" data-url="@Url.Content(company ? "~/company-ai-assistant/subscription" : "~/ai-assistant/subscription")">
+            <summary><strong data-plan>@(ar ? "باقة الذكاء الاصطناعي" : "AI plan")</strong><span data-ai-count aria-live="polite"></span></summary>
+            <div data-access></div><progress max="1" aria-label="@(ar ? "الرسائل المتبقية" : "Messages remaining")"></progress>
+            <div data-expiry></div><div data-notice role="status"></div>
+            <a href="@Url.Content("~/ai-plans")" target="_top">@(ar ? "عرض الباقات" : "View AI plans")</a>
+        </details>
+        @if (company)
+        {
+            <div id="companyAiScope" data-location-id="@branch" data-business-url="@Url.Content("~/company-ai-assistant/business")">
+                <label for="aiFeature" class="hm-mode-selector">@(ar ? "المحادثة" : "Conversation type")</label>
+                <select id="aiFeature" class="hm-mode-selector" data-customer-ai="true">
+                    <option value="AdvancedDiagnosis">@(ar ? "تشخيص الأجهزة" : "Device diagnosis")</option>
+                    <option value="BusinessAI" selected="@(ViewBag.BusinessMode is true)">@(ar ? "مساعد الأعمال" : "Business AI Assistant")</option>
+                </select>
+                <small class="hm-company-chat-scope">@(ar ? "نطاق التحليل:" : "Scope:") @(ViewBag.BranchName ?? (ar ? "جميع الفروع" : "All branches"))</small>
+            </div>
+        }
+        else
+        {
+            <select id="aiFeature" data-customer-ai="true" hidden aria-label="@(ar ? "نوع المحادثة" : "Conversation type")"><option value="AdvancedDiagnosis">@(ar ? "تشخيص الأجهزة" : "Device diagnosis")</option></select>
+        }
+        <div class="chat-device-row hm-diagnosis-device">
+            <label for="chatDevice">@(ar ? "الجهاز" : "Device")</label>
+            <partial name="~/Views/Shared/_AiDeviceSelect.cshtml" model="Model" />
+        </div>
+        <div id="chatMessages" class="chat-messages" aria-live="polite">
+            <div class="chat-message assistant">
+                <div class="chat-avatar"><span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span></div>
+                <div class="chat-bubble"><strong>HOMEmind AI</strong><p>@(ar ? "اختر جهازك وأخبرني بما يحدث. سنتابع التشخيص خطوة بخطوة." : "Choose a device and tell me what is happening. We’ll troubleshoot it step by step.")</p></div>
+            </div>
+        </div>
+        <div id="chatSuggestions" hidden></div>
+        @if(company){
+          <div id="businessQuickQuestions" hidden class="hm-business-prompts">
+            <button type="button" data-question="@(ar ? "أي فرع لديه أعلى تكاليف صيانة هذا الشهر؟" : "Which branch spent the most this month?")">@(ar ? "أعلى مصاريف" : "Highest expenses")</button>
+            <button type="button" data-question="@(ar ? "أي فرع لديه أكثر إصلاحات مكتملة هذا الشهر؟" : "Which branch has the most completed repairs this month?")">@(ar ? "أكثر إصلاحات" : "Most repairs")</button>
+            <button type="button" data-question="@(ar ? "ما الأجهزة ذات الإصلاحات المتكررة؟" : "Which devices have repeated repairs?")">@(ar ? "أعطال متكررة" : "Repeated repairs")</button>
+          </div>
+        }
+        <form id="chatForm" class="chat-composer">
+            @Html.AntiForgeryToken()
+            <textarea id="chatInput" rows="2" maxlength="1200" dir="auto" placeholder="@(ar ? "صف العطل…" : "Describe the issue…")" aria-label="@(ar ? "رسالتك" : "Your message")"></textarea>
+            <button type="submit" aria-label="@(ar ? "إرسال" : "Send message")"><i class="bi bi-send-fill" aria-hidden="true"></i></button>
+        </form>
+        <div class="hm-diagnosis-bottom">
+            <button type="button" id="aiStopVoice">@(ar ? "إيقاف الصوت" : "Stop audio")</button>
+            <a href="@Url.Content(reportPath + reportQuery)" target="_top">@(ar ? "تقارير الذكاء الاصطناعي" : "AI reports")</a>
+            <a href="@Url.Content(backPath)" data-hm-chat-back>@(ar ? "المساعد" : "Assistant")</a>
+        </div>
+        <p class="hm-diagnosis-note">@(ar ? "إرشادات أولية آمنة؛ يؤكد الفني السبب الفعلي للعطل." : "Safe preliminary guidance; a technician confirms the actual fault.")</p>
+    </main>
+    @if (company)
+    {
+        <script src="~/js/ai-company-chat.js" asp-append-version="true"></script>
+        <script src="~/js/ai-company-subscription.js" asp-append-version="true"></script>
+    }
+    else
+    {
+        <script src="~/js/ai-individual-chat.js" asp-append-version="true"></script>
+        <script src="~/js/ai-subscription-status.js" asp-append-version="true"></script>
+    }
+    <script src="~/js/ai-device-picker.js" asp-append-version="true"></script>
+</body>
+</html>

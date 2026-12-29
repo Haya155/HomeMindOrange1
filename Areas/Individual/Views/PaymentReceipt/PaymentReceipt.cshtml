@@ -1,4 +1,7 @@
+@model HomeMindOrange1.Models.ServiceRequest
 @{
+    var payment = Model.Payment!;
+    var paid = payment.PaymentStatus == "Paid";
     ViewData["Title"] = "Payment Receipt | HOMEmind";
     ViewData["BodyClass"] = "app-page";
 }
@@ -35,7 +38,7 @@
             <div>
                 <p class="page-label">RECEIPT</p>
                 <h1>Payment Receipt</h1>
-                <p class="page-description">Keep this record. It becomes final when the technician confirms they received your payment.</p>
+                <p class="page-description">Payment is confirmed and the service request is closed. Keep this receipt for your records.</p>
             </div>
             <a href="~/services-history" class="back-button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Services</a>
         </div>
@@ -46,33 +49,44 @@
             <div class="form-card-header">
                 <div class="form-icon"><i class="bi bi-receipt-cutoff" aria-hidden="true"></i></div>
                 <div>
-                    <h2 id="receiptHeading">Receipt RC-2026-0198</h2>
-                    <p id="receiptSubtitle">Service HM-198 · Water Heater · Repair</p>
+                    <h2 id="receiptHeading">Receipt #@payment.PaymentId</h2>
+                    <p id="receiptSubtitle">Service HM-@Model.ServiceRequestId · @Model.Device.Name · @Model.ServiceType</p>
                 </div>
             </div>
 
             <div class="form-section">
                 <div class="receipt-ok">
                     <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                    <div><strong id="receiptPaidAmount">Payment reported · 40.00 JOD</strong><small id="receiptPaymentMethod">Cash</small></div>
+                    <div><strong id="receiptPaidAmount">@(paid ? "Payment confirmed" : "Payment reported") · @payment.Amount.ToString("F2") JOD</strong><small id="receiptPaymentMethod">@payment.PaymentMethod</small></div>
                 </div>
                 <div class="service-summary">
-                    <div><span>Technician</span><strong>Omar Saleh</strong></div>
-                    <div><span>Service</span><strong id="receiptService">Water Heater · Repair</strong></div>
-                    <div><span>Date</span><strong>Sep 28, 2026</strong></div>
-                    <div><span>Paid by</span><strong id="receiptPaidBy">Cash</strong></div>
-                    <div><span>Status</span><strong id="receiptStatus">Waiting for technician confirmation</strong></div>
+                    <div><span>Technician</span><strong>@Model.Technician?.User?.FullName</strong></div>
+                    <div><span>Service</span><strong id="receiptService">@Model.Device.Name · @Model.ServiceType</strong></div>
+                    <div><span>Date</span><strong>@(payment.PaidAt?.ToString("yyyy-MM-dd") ?? "—")</strong></div>
+                    <div><span>Paid by</span><strong id="receiptPaidBy">@payment.PaymentMethod</strong></div>
+                    <div><span>Status</span><strong id="receiptStatus">@(paid ? "Paid" : payment.PaymentStatus)</strong></div>
                 </div>
+                @if (Model.Invoice?.CustomerSignedAt != null || Model.Invoice?.TechnicianSignedAt != null)
+                {
+                    <div class="service-summary">
+                        <div><span>Customer signature</span><strong>@(Model.Invoice?.CustomerSignature)</strong><small>@(Model.Invoice?.CustomerSignedAt?.AddHours(3).ToString("dd MMM yyyy HH:mm"))</small></div>
+                        <div><span>Technician signature</span><strong>@(Model.Invoice?.TechnicianSignature)</strong><small>@(Model.Invoice?.TechnicianSignedAt?.AddHours(3).ToString("dd MMM yyyy HH:mm"))</small></div>
+                    </div>
+                }
                 <div class="invoice-lines">
-                    <div class="invoice-total"><span>Total paid</span><strong id="receiptTotal">40.00 JOD</strong></div>
+                    <div class="invoice-total"><span>@(paid ? "Total paid" : "Reported amount")</span><strong id="receiptTotal">@payment.Amount.ToString("F2") JOD</strong></div>
                 </div>
                 
             </div>
 
             <div class="form-actions">
+                <a class="cancel-button" href="@Url.Content("~/service-invoice/" + Model.ServiceRequestId + ".pdf")" download>Download invoice PDF</a>
+                <a class="cancel-button" href="@Url.Content("~/service-invoice/" + Model.ServiceRequestId + "/receipt.pdf")" download>Download receipt PDF</a>
                 <a href="~/services-history" class="cancel-button">Back to Services</a>
-                <a href="~/report-problem" class="cancel-button">Report a problem</a>
-                <a href="~/rate-technician" class="save-button"><i class="bi bi-star" aria-hidden="true"></i> Rate your technician</a>
+                @if (Model.ProblemReport == null && Model.CompletedAt.HasValue && Model.CompletedAt.Value <= DateTime.UtcNow && Model.CompletedAt.Value.AddDays(14) >= DateTime.UtcNow)
+                { <a href="/report-problem?serviceRequestId=@Model.ServiceRequestId" class="cancel-button">Report a problem</a> }
+                @if (paid && Model.TechnicianId != null && Model.Review == null)
+                { <a href="/rate-technician?serviceRequestId=@Model.ServiceRequestId" class="save-button">Rate your technician</a> }
             </div>
         </section>
 
@@ -101,7 +115,6 @@
         <a class="more-item" href="~/notifications"><i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span></a>
         <a class="more-item" href="~/management/maintenance-history"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Maintenance History</span></a>
         <a class="more-item" href="~/management/warranty"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Warranty Center</span></a>
-        <a class="more-item" href="~/management/repair-replace"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Repair vs Replace</span></a>
         <a class="more-item" href="~/profile"><i class="bi bi-person" aria-hidden="true"></i><span>My Profile</span></a>
         <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Log out</span></button></form>
     </div>
@@ -109,8 +122,8 @@
 </div>
 
 @section Scripts {
-    <script src="~/js/animations.js"></script>
-<script src="~/js/payment-receipt.js"></script>
+    <script src="~/js/animations.js" asp-append-version="true"></script>
+
 <script src="~/js/demo-auth.js"></script><script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
 }

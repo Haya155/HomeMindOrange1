@@ -35,7 +35,7 @@
 <header class="topbar"><div class="topbar-title"><p class="eyebrow">AUTHORIZED SERVICE CENTER</p><h1>Agent Profile</h1></div></header>
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
 @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
-<div class="profile-layout" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start">
+<div class="profile-layout provider-profile-layout">
 <aside class="profile-side">
 <article class="panel profile-identity">
 @if (!string.IsNullOrWhiteSpace(Model.User.ProfilePicturePath)) {
@@ -50,17 +50,17 @@
 <article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">BRANDS</p><h2>Authorized brands</h2></div></div><ul class="chip-list">@foreach (var brand in Model.Brands) { <li>@brand.Manufacturer.Name</li> }</ul>@if (!Model.Brands.Any()) { <p>No brands registered.</p> }</article>
 </aside>
 <article class="panel"><div class="panel-header"><div><p class="panel-eyebrow">ACCOUNT INFORMATION</p><h2>Center details</h2></div></div>
-<form method="post" action="@Url.Content("~/service-center-profile")" enctype="multipart/form-data">
+<form method="post" action="@Url.Content("~/service-center-profile")" enctype="multipart/form-data" class="provider-profile-fields">
 @Html.AntiForgeryToken()
 <div class="mb-3"><label class="form-label" for="name">Center name</label><input class="form-control" id="name" name="name" value="@Model.Name" readonly="@(!edit)" required maxlength="200" /></div>
 <div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" id="email" value="@Model.User.Email" readonly /></div>
 <div class="mb-3"><label class="form-label" for="phoneNumber">Phone number</label><input class="form-control" id="phoneNumber" name="phoneNumber" value="@(Model.PhoneNumber ?? Model.User.PhoneNumber)" readonly="@(!edit)" maxlength="50" /></div>
 <div class="mb-3"><label class="form-label" for="city">City</label><input class="form-control" id="city" name="city" value="@Model.User.City" readonly="@(!edit)" maxlength="100" /></div>
-<div class="mb-3"><label class="form-label" for="address">Address</label><input class="form-control" id="address" name="address" value="@Model.Address" readonly="@(!edit)" maxlength="500" /></div>
+<div class="mb-3 provider-field-wide"><label class="form-label" for="address">Address</label><input class="form-control" id="address" name="address" value="@Model.Address" readonly="@(!edit)" maxlength="500" /></div>
 @if (edit) {
-<div class="mb-3"><label class="form-label" for="profilePicture">Profile picture (optional)</label><input class="form-control" type="file" id="profilePicture" name="profilePicture" accept="image/jpeg,image/png" /><small>JPG or PNG, up to 5 MB.</small></div>
-<div class="d-flex gap-2"><button class="btn btn-primary" style="background:#2A9D8F;border-color:#2A9D8F" type="submit">Save Changes</button><a class="btn-outline-custom" href="~/service-center-profile">Cancel</a></div>
-} else { <a class="btn-outline-custom" href="~/service-center-profile?edit=true">Edit Profile</a> }
+<div class="mb-3 provider-field-wide"><label class="form-label" for="profilePicture">Profile picture (optional)</label><input class="form-control" type="file" id="profilePicture" name="profilePicture" accept="image/jpeg,image/png" /><small>JPG or PNG, up to 5 MB.</small></div>
+<div class="d-flex gap-2 provider-field-wide"><button class="btn btn-primary" style="background:#2A9D8F;border-color:#2A9D8F" type="submit">Save Changes</button><a class="btn-outline-custom" href="~/service-center-profile">Cancel</a></div>
+} else { <a class="btn-outline-custom provider-edit-link" href="~/service-center-profile?edit=true">Edit Profile</a> }
 </form></article></div>
 <partial name="~/Views/Shared/_SharedAdminFooter_519a2a9992.cshtml" />
 </main>

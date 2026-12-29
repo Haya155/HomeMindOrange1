@@ -50,7 +50,10 @@ public class ServiceCenterSubscriptionFilter : IAsyncActionFilter
             s.IsActive && s.Plan.IsActive && s.Plan.ProviderType == "ServiceCenter" &&
             s.StartDate <= now && (s.TrialEndDate >= now || s.PaidUntil >= now));
 
-        if (!active)
+        var settling = context.Controller is Areas.ServiceCenter.Controllers.CompletionController or Areas.ServiceCenter.Controllers.HistoryController or Areas.ServiceCenter.Controllers.NotificationsController ||
+            (context.Controller is Areas.ServiceCenter.Controllers.RequestsController && context.ActionDescriptor.RouteValues["action"] is "Requests" or "Reject");
+        var enabled = active || await _db.ProviderSubscriptions.AnyAsync(s => s.ServiceCenterId == center.ServiceCenterId && s.IsActive && s.Plan.IsActive && s.StartDate <= now);
+        if (!active && !(settling && enabled))
         {
             context.Result = new RedirectToActionResult("Subscription", "Subscription", new { area = "ServiceCenter" });
             return;

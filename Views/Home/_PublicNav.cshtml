@@ -1,4 +1,8 @@
 @functions { string T(string en, string ar) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? ar : en; }
+@{
+    var dashboard = User.IsInRole("Individual") ? "/dashboard" : User.IsInRole("Technician") ? "/technician-dashboard" : User.IsInRole("CompanyAdmin") ? "/company-dashboard" : User.IsInRole("ServiceCenter") ? "/service-center-dashboard" : User.IsInRole("Admin") ? "/admin-dashboard" : null;
+    var roleLabel = User.IsInRole("Individual") ? T("Individual", "فرد") : User.IsInRole("Technician") ? T("Technician", "فني") : User.IsInRole("CompanyAdmin") ? T("Company", "شركة") : User.IsInRole("ServiceCenter") ? T("Service Center", "مركز صيانة") : T("Admin", "مدير النظام");
+}
 <nav class="navbar navbar-expand-xl home-navbar">
     <div class="container">
         <!-- LOGO -->
@@ -27,6 +31,13 @@
             <!-- NAV BUTTONS -->
             <div class="navbar-actions">
                 <partial name="~/Views/Shared/_HmPreferences.cshtml" />
+                @if (User.Identity?.IsAuthenticated == true && dashboard != null)
+                {
+                    <span class="login-link"><i class="bi bi-person-circle" aria-hidden="true"></i> @roleLabel</span>
+                    <a class="btn-primary-custom hero-btn" href="@Url.Content("~" + dashboard)">@T("Dashboard", "لوحة التحكم")</a>
+                }
+                else
+                {
                 <a class="login-link" href="~/login">
                     @T("Login", "تسجيل الدخول")
                 </a>
@@ -34,6 +45,7 @@
                     @T("Get Started", "ابدأ الآن")
                     <i aria-hidden="true" class="bi bi-arrow-right"></i>
                 </a>
+                }
             </div>
         </div>
     </div>

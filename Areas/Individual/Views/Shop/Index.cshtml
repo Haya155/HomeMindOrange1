@@ -1,0 +1,119 @@
+@model List<HomeMindOrange1.Models.ShopProduct>
+@using HomeMindOrange1.Models
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var favorites = ViewBag.FavoriteIds as List<int> ?? new();
+    var brands = ViewBag.Brands as List<Manufacturer> ?? new();
+    var categories = ViewBag.Categories as List<Category> ?? new();
+    var agents = ViewBag.Agents as List<ServiceCenter> ?? new();
+    var ratings = ViewBag.Ratings as Dictionary<int, ShopRating> ?? new();
+    ViewData["Title"] = (ar ? "تسوّق الأجهزة المنزلية" : "Shop home appliances") + " | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual shop-page";
+}
+@section Head { <partial name="~/Views/Shared/_ShopHead.cshtml" /> }
+<div class="dashboard-layout">
+    <partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
+    <main class="main-content hm-shop" dir="@(ar ? "rtl" : "ltr")">
+        <header class="shop-intro">
+            <div>
+                <span class="shop-kicker">HOMEmind · @(ar ? "متجر الأجهزة" : "DEVICE STORE")</span>
+                <h1>@(ar ? "تسوّق الأجهزة المنزلية" : "Shop home appliances")</h1>
+                <p>@(ar ? "أجهزة منزلية من وكلاء معتمدين، مع أسعار وعروض واضحة." : "Home appliances from authorized agents, with clear prices and offers.")</p>
+            </div>
+            <span class="shop-intro-mark" aria-hidden="true"><i class="bi bi-house-gear"></i></span>
+        </header>
+
+        @if (TempData["ShopNotice"] is string notice) { <div class="shop-alert" role="status">@notice</div> }
+
+        <div class="shop-columns">
+            <aside class="shop-filters">
+                <details class="shop-filter-disclosure" open>
+                <summary><i class="bi bi-sliders2" aria-hidden="true"></i> @(ar ? "تصفية الأجهزة" : "Filters") <i class="bi bi-chevron-down shop-filter-chevron" aria-hidden="true"></i></summary>
+                <form id="shop-filter" method="get" action="@Url.Content("~/shop")">
+                    <label>@(ar ? "ابحث عن جهاز" : "Search devices")<input name="q" type="search" value="@ViewBag.Query" maxlength="80" placeholder="@(ar ? "الاسم أو الموديل" : "Name or model")" /></label>
+                    <label>@(ar ? "العلامة التجارية" : "Brand")<select name="brand"><option value="">@(ar ? "كل العلامات" : "All brands")</option>@foreach (var b in brands) { <option value="@b.ManufacturerId" selected="@(b.ManufacturerId == ViewBag.Brand)">@b.Name</option> }</select></label>
+                    <label>@(ar ? "الفئة" : "Category")<select name="category"><option value="">@(ar ? "كل الفئات" : "All categories")</option>@foreach (var c in categories) { <option value="@c.CategoryId" selected="@(c.CategoryId == ViewBag.Category)">@c.Name</option> }</select></label>
+                    <label>@(ar ? "الوكيل" : "Agent")<select name="agent"><option value="">@(ar ? "كل الوكلاء" : "All agents")</option>@foreach (var a in agents) { <option value="@a.ServiceCenterId" selected="@(a.ServiceCenterId == ViewBag.Agent)">@a.Name</option> }</select></label>
+                    <div class="shop-price">
+                        <label>@(ar ? "من (د.أ)" : "From (JOD)")<input name="min" type="number" min="0" step="0.01" value="@ViewBag.Min" /></label>
+                        <label>@(ar ? "إلى (د.أ)" : "To (JOD)")<input name="max" type="number" min="0" step="0.01" value="@ViewBag.Max" /></label>
+                    </div>
+                    <label>@(ar ? "الترتيب" : "Sort by")
+                        <select name="sort">
+                            <option value="new" selected="@(ViewBag.Sort == "new")">@(ar ? "الأحدث" : "Newest")</option>
+                            <option value="low" selected="@(ViewBag.Sort == "low")">@(ar ? "السعر: الأقل" : "Price: low to high")</option>
+                            <option value="high" selected="@(ViewBag.Sort == "high")">@(ar ? "السعر: الأعلى" : "Price: high to low")</option>
+                        </select>
+                    </label>
+                    <button class="shop-button" type="submit">@(ar ? "عرض النتائج" : "Show devices")</button>
+                    <a class="shop-clear" href="~/shop">@(ar ? "مسح الفلاتر" : "Clear filters")</a>
+                </form>
+                </details>
+            </aside>
+
+            <section class="shop-results" aria-label="@(ar ? "الأجهزة" : "Devices")">
+                <div class="shop-results-bar">
+                    <div><h2>@(ar ? "الأجهزة المتوفرة" : "Available devices")</h2><small>@ViewBag.Count @(ar ? "جهاز" : "devices")</small></div>
+                </div>
+                <form id="shop-compare-form" action="/shop/compare" method="get" class="shop-compare-toolbar"><span>@(ar ? "اختر 2–4 أجهزة من نفس الفئة للمقارنة" : "Select 2–4 devices in the same category")</span><button type="submit" class="shop-outline" disabled>@(ar ? "قارن الأجهزة" : "Compare devices")</button></form>
+                <div class="shop-grid">
+                    @foreach (var p in Model)
+                    {
+                        <article class="shop-card card">
+                            <a class="shop-card-link" href="@Url.Action("Details", "Shop", new { area = "Individual", id = p.ShopProductId })">
+                            <div class="shop-photo">
+                                @if (p.ImagePath != null) { <img src="@p.ImagePath" alt="@p.Name" loading="lazy" /> }
+                                else { <i class="bi bi-house-gear" aria-hidden="true"></i> }
+                                @if (p.DiscountPercent > 0) { <span class="shop-badge">-@p.DiscountPercent%</span> }
+                            </div>
+                            <div class="shop-card-body">
+                                <small>@p.Manufacturer.Name · @p.ServiceCenter.Name</small>
+                                <h3>@p.Name</h3>
+                                @if (!string.IsNullOrWhiteSpace(p.ModelNumber)) { <span class="shop-model">@p.ModelNumber</span> }
+                                @if (ratings.TryGetValue(p.ShopProductId, out var score)) { <span class="shop-rating"><i class="bi bi-star-fill"></i> @score.Average.ToString("0.0") (@score.Count)</span> } else { <span class="shop-model">@(ar ? "لا تقييمات بعد" : "No reviews yet")</span> }
+                                <div class="shop-card-footer">
+                                    <div><strong>@p.CurrentPrice.ToString("0.00") JOD</strong>@if (p.DiscountPercent > 0) { <del>@p.Price.ToString("0.00") JOD</del> }</div>
+
+                                </div>
+                                <span class="shop-view-product">@(ar ? "عرض المنتج" : "View product") <i class="bi bi-arrow-right"></i></span>
+                            </div>
+                            </a>
+                            <div class="shop-card-actions">
+                                <form method="post" action="/shop/favorites/toggle">@Html.AntiForgeryToken()<input type="hidden" name="productId" value="@p.ShopProductId" /><input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" /><button type="submit" aria-label="@(favorites.Contains(p.ShopProductId) ? (ar ? "إزالة من المفضلة" : "Remove from favorites") : (ar ? "أضف للمفضلة" : "Add to favorites"))"><i class="bi @(favorites.Contains(p.ShopProductId) ? "bi-heart-fill" : "bi-heart")"></i></button></form>
+                                <label><input type="checkbox" name="ids" value="@p.ShopProductId" form="shop-compare-form" data-category="@p.CategoryId" /> @(ar ? "قارن" : "Compare")</label>
+                            </div>
+                        </article>
+                    }
+                    @if (Model.Count == 0) { <p class="shop-empty">@(ar ? "ما في أجهزة مطابقة للفلاتر حاليًا." : "No devices match your filters yet.")</p> }
+                </div>
+                @if (ViewBag.Page > 1 || ViewBag.HasNext)
+                {
+                    <nav class="shop-pages" aria-label="Pages">
+                        <a href="@Url.Action("Index", new { agent = ViewBag.Agent, brand = ViewBag.Brand, category = ViewBag.Category, min = ViewBag.Min, max = ViewBag.Max, q = ViewBag.Query, sort = ViewBag.Sort, page = ViewBag.Page - 1 })" aria-disabled="@(ViewBag.Page <= 1)">@(ar ? "السابق" : "Previous")</a>
+                        <span>@ViewBag.Page</span>
+                        <a href="@Url.Action("Index", new { agent = ViewBag.Agent, brand = ViewBag.Brand, category = ViewBag.Category, min = ViewBag.Min, max = ViewBag.Max, q = ViewBag.Query, sort = ViewBag.Sort, page = ViewBag.Page + 1 })" aria-disabled="@(!ViewBag.HasNext)">@(ar ? "التالي" : "Next")</a>
+                    </nav>
+                }
+            </section>
+        </div>
+        <script>
+        if (window.matchMedia('(max-width: 820px)').matches) document.querySelector('.shop-filter-disclosure').open = false;
+        const compareForm = document.querySelector('#shop-compare-form');
+        const comparisons = [...document.querySelectorAll('.shop-card-actions input[name=ids]')];
+        function updateComparison() {
+            const selected = comparisons.filter(x => x.checked);
+            comparisons.forEach(x => x.disabled = !x.dataset.category || (!x.checked && (selected.length >= 4 || (selected.length > 0 && x.dataset.category !== selected[0].dataset.category))));
+            compareForm.querySelector('button').disabled = selected.length < 2 || selected.length > 4 || selected.some(x => x.dataset.category !== selected[0].dataset.category);
+        }
+        comparisons.forEach(x => x.addEventListener('change', updateComparison)); updateComparison();
+        document.querySelector('#shop-compare-form')?.addEventListener('submit', function (event) {
+            const chosen = [...document.querySelectorAll('.shop-card-actions input[name=ids]:checked')];
+            if (chosen.length < 2 || chosen.length > 4 || chosen.some(input => !input.dataset.category || input.dataset.category !== chosen[0].dataset.category)) {
+                event.preventDefault(); alert(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(ar ? "اختاري جهازين إلى أربعة من نفس الفئة" : "Select 2 to 4 devices from the same category")));
+            }
+        });
+        </script>
+    </main>
+    <partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" />
+</div>

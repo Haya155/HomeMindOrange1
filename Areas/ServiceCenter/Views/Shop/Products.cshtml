@@ -1,0 +1,36 @@
+@model List<HomeMindOrange1.Models.ShopProduct>
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var ratings = ViewBag.Ratings as Dictionary<int, HomeMindOrange1.Models.ShopRating> ?? new();
+    ViewData["Title"] = (ar ? "إدارة الأجهزة المعروضة" : "Manage store devices") + " | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-service-center shop-page";
+}
+@section Head { <partial name="~/Views/Shared/_ShopHead.cshtml" /> }
+<div class="dashboard-layout">
+    <partial name="~/Views/Shared/_SharedAppNavbar_a4906b1000.cshtml" />
+    <main class="main-content hm-shop" dir="@(ar ? "rtl" : "ltr")">
+        <header class="shop-page-heading shop-agent-heading">
+            <div><span class="shop-kicker">HOMEmind · @(ar ? "متجر الوكيل" : "AGENT STORE")</span><h1>@(ar ? "إدارة الأجهزة المعروضة" : "Manage store devices")</h1><p>@(ar ? "اعرض أجهزة شركتك وحدّث الصور والأسعار والمخزون." : "Add your devices and keep photos, prices and stock up to date.")</p></div>
+            <a class="shop-button" href="~/service-center-products/edit"><i class="bi bi-plus-lg" aria-hidden="true"></i> @(ar ? "إضافة جهاز" : "Add device")</a>
+        </header>
+        @if (TempData["ShopNotice"] is string notice) { <div class="shop-alert" role="status">@notice</div> }
+        <a class="shop-outline mb-3" href="/service-center-products/reviews"><i class="bi bi-star"></i> @(ar ? "مراجعات المنتجات" : "Product reviews")</a>
+        <div class="shop-agent-summary"><span><strong>@Model.Count</strong> @(ar ? "كل الأجهزة" : "Total devices")</span><span><strong>@Model.Count(p => p.IsPublished)</strong> @(ar ? "منشور" : "Published")</span><span><strong>@Model.Count(p => !p.IsPublished)</strong> @(ar ? "مسودة" : "Drafts")</span></div>
+        @if (Model.Count == 0) { <div class="shop-empty">@(ar ? "ابدأ بإضافة أول جهاز لعرضه في المتجر." : "Add your first device to list it in the store.")</div> }
+        else
+        {
+            <div class="shop-agent-list">
+                @foreach (var p in Model)
+                {
+                    <article class="shop-agent-row">
+                        <div class="shop-agent-image">@if (p.ImagePath != null) { <img src="@p.ImagePath" alt="@p.Name" loading="lazy" /> } else { <i class="bi bi-house-gear" aria-hidden="true"></i> }</div>
+                        <div class="shop-agent-info"><span class="shop-kicker">@p.Manufacturer.Name @if (!string.IsNullOrWhiteSpace(p.ModelNumber)) { <span>· @p.ModelNumber</span> }</span><h2>@p.Name</h2><span class="shop-status @(p.IsPublished ? "" : "shop-draft")">@(p.IsPublished ? ar ? "منشور" : "Published" : ar ? "مسودة" : "Draft")</span></div>
+                        <div class="shop-agent-numbers"><strong>@p.CurrentPrice.ToString("0.00") JOD</strong>@if (p.DiscountPercent > 0) { <small><del>@p.Price.ToString("0.00") JOD</del> · -@p.DiscountPercent%</small> }<small>@(ar ? "المخزون:" : "Stock:") @p.Stock</small></div>
+                        <div class="shop-agent-actions"><a class="shop-outline" href="/service-center-products/reviews?productId=@p.ShopProductId">@if (ratings.TryGetValue(p.ShopProductId, out var rating)) { <span class="shop-rating"><i class="bi bi-star-fill"></i> @rating.Average.ToString("0.0") (@rating.Count)</span> } else { <span>@(ar ? "لا تقييمات" : "No reviews")</span> }</a><a class="shop-outline" href="@Url.Action("Edit", "Shop", new { area = "ServiceCenter", id = p.ShopProductId })"><i class="bi bi-pencil" aria-hidden="true"></i> @(ar ? "تعديل" : "Edit")</a></div>
+                    </article>
+                }
+            </div>
+        }
+    </main>
+    <partial name="~/Views/Shared/_SharedAppFooter_1234b78853.cshtml" />
+</div>

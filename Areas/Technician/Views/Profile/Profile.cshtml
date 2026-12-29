@@ -124,7 +124,7 @@
                 </div>
             }
             <h2>@fullName</h2>
-            <p class="profile-role">@(Model.Specialization ?? "Independent Technician")</p>
+            <p class="profile-role">Independent Technician</p>
             @if (Model.IsApproved && !Model.IsRejected)
             {
                 <span class="badge badge-paid verified-pill"><i class="bi bi-patch-check-fill"></i> Verified by HOMEmind</span>
@@ -177,7 +177,7 @@
                     <div><label>Specialty</label>
                     @if (isEditing) {
                         @await Html.PartialAsync("~/Views/Shared/_SpecialtyPicker.cshtml", Model.Categories.Select(c => c.CategoryId).ToArray())
-                    } else { <p>@(Model.Specialization ?? "Not selected")</p> }
+                    } else { <div class="provider-chips">@foreach (var specialty in (Model.Specialization ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) { <span>@specialty</span> } @if (string.IsNullOrWhiteSpace(Model.Specialization)) { <span>Not selected</span> }</div> }
                     </div>
                     <div><label for="yearsOfExperience">Years of experience</label><input class="form-control" id="yearsOfExperience" name="yearsOfExperience" type="number" min="0" value="@Model.YearsOfExperience" required /></div>
                     <div><label for="serviceArea">Service area</label><input class="form-control" id="serviceArea" name="serviceArea" value="@Model.ServiceArea" /></div>

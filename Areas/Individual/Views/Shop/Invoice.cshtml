@@ -1,0 +1,24 @@
+@model HomeMindOrange1.Models.ShopOrder
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    ViewData["Title"] = (ar ? "فاتورة شراء" : "Purchase invoice") + " #" + Model.ShopOrderId + " | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual shop-page";
+}
+@section Head { <partial name="~/Views/Shared/_ShopHead.cshtml" /> }
+<div class="dashboard-layout">
+    <partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
+    <main class="main-content hm-shop" dir="@(ar ? "rtl" : "ltr")">
+        <div class="shop-invoice-actions">
+            <a class="shop-back" href="~/shop/orders">@(ar ? "العودة إلى طلباتي" : "Back to my orders")</a>
+            <button class="shop-button" type="button" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> @(ar ? "طباعة أو حفظ PDF" : "Print or save PDF")</button>
+        </div>
+        <article class="shop-invoice" aria-label="@(ar ? "فاتورة شراء" : "Purchase invoice")">
+            <header class="shop-invoice-head"><div><span class="shop-kicker">HOMEmind</span><h1>@(ar ? "فاتورة شراء" : "Purchase invoice")</h1><p>@(ar ? "طلب" : "Order") #@Model.ShopOrderId</p></div><div><span class="shop-status">@(ar ? "مدفوعة · تم التسليم" : "Paid · Delivered")</span><p>@Model.CreatedAt.AddHours(3).ToString("dd MMM yyyy")</p></div></header>
+            <div class="shop-invoice-parties"><section><h2>@(ar ? "البائع" : "Seller")</h2><p><strong>@Model.ServiceCenter.Name</strong></p>@if(!string.IsNullOrWhiteSpace(Model.ServiceCenter.Address)){<p>@Model.ServiceCenter.Address</p>}@if(!string.IsNullOrWhiteSpace(Model.ServiceCenter.PhoneNumber)){<p>@Model.ServiceCenter.PhoneNumber</p>}</section><section><h2>@(ar ? "المشتري والتوصيل" : "Buyer and delivery")</h2><p><strong>@Model.RecipientName</strong></p><p>@Model.Phone</p><p>@Model.DeliveryAddress</p></section></div>
+            <div class="shop-invoice-table-wrap"><table class="shop-invoice-table"><thead><tr><th>@(ar ? "الجهاز" : "Device")</th><th>@(ar ? "سعر الوحدة" : "Unit price")</th><th>@(ar ? "الكمية" : "Qty")</th><th>@(ar ? "الإجمالي" : "Amount")</th></tr></thead><tbody>@foreach(var item in Model.Items){<tr><td>@item.ProductName</td><td>@item.UnitPriceJod.ToString("0.00") JOD</td><td>@item.Quantity</td><td>@((item.UnitPriceJod * item.Quantity).ToString("0.00")) JOD</td></tr>}</tbody></table></div>
+            <div class="shop-invoice-totals"><p><span>@(ar ? "طريقة الدفع" : "Payment method")</span><strong>@(Model.PaymentMethod == "Cash" ? ar ? "كاش" : "Cash" : "PayPal")</strong></p><p class="shop-invoice-grand"><span>@(ar ? "المجموع المدفوع" : "Total paid")</span><strong>@Model.TotalJod.ToString("0.00") JOD</strong></p></div>
+            <footer>@(ar ? "هذه الفاتورة تعرض تفاصيل الطلب المسجلة لدى HOMEmind بعد تأكيد الوكيل التسليم والدفع." : "This invoice reflects the order recorded by HOMEmind after the agent confirmed delivery and payment.")</footer>
+        </article>
+    </main>
+    <partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" />
+</div>

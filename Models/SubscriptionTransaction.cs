@@ -6,6 +6,7 @@ public class SubscriptionTransaction {
  [MaxLength(40)] public string Kind {get;set;} = "";
  public int TargetId {get;set;}
  public decimal Amount {get;set;}
+ public decimal? AmountUsd {get;set;}
  public DateTime CreatedAt {get;set;}
  public string State {get;set;} = "Pending";
  public string? MessageId {get;set;}

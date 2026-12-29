@@ -17,6 +17,13 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<CompanyLocation> CompanyLocations => Set<CompanyLocation>();
     public DbSet<ServiceCenter> ServiceCenters => Set<ServiceCenter>();
+    public DbSet<ShopProductReview> ShopProductReviews => Set<ShopProductReview>();
+    public DbSet<ShopProduct> ShopProducts => Set<ShopProduct>();
+    public DbSet<ShopProductImage> ShopProductImages => Set<ShopProductImage>();
+    public DbSet<ShopOrder> ShopOrders => Set<ShopOrder>();
+    public DbSet<ShopOrderItem> ShopOrderItems => Set<ShopOrderItem>();
+    public DbSet<ShopCartItem> ShopCartItems => Set<ShopCartItem>();
+    public DbSet<ShopFavorite> ShopFavorites => Set<ShopFavorite>();
     public DbSet<ServiceCenterBrand> ServiceCenterBrands => Set<ServiceCenterBrand>();
     public DbSet<Technician> Technicians => Set<Technician>();
     public DbSet<TechnicianCategory> TechnicianCategorys => Set<TechnicianCategory>();
@@ -52,12 +59,93 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         => Set<ServiceProblemReport>();
 
     public DbSet<SubscriptionTransaction> SubscriptionTransactions => Set<SubscriptionTransaction>();
+    public DbSet<InvoicePaymentAttempt> InvoicePaymentAttempts => Set<InvoicePaymentAttempt>();
+    public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
+    public DbSet<ContactMessageReply> ContactMessageReplies => Set<ContactMessageReply>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.Entity<ShopProductReview>(e =>
+        {
+            e.HasIndex(r => new { r.ShopProductId, r.UserId }).IsUnique();
+            e.HasOne(r => r.ShopProduct).WithMany().HasForeignKey(r => r.ShopProductId).OnDelete(DeleteBehavior.NoAction);
+            e.ToTable(t => t.HasCheckConstraint("CK_ShopProductReviews_Rating", "[Rating] BETWEEN 1 AND 5"));
+        });
+        builder.Entity<ShopProduct>(e =>
+        {
+            e.Property(p => p.Price).HasPrecision(18, 2);
+            e.HasOne(p => p.Category).WithMany().HasForeignKey(p => p.CategoryId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne(p => p.ServiceCenter).WithMany(c => c.ShopProducts).HasForeignKey(p => p.ServiceCenterId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne(p => p.Manufacturer).WithMany().HasForeignKey(p => p.ManufacturerId).OnDelete(DeleteBehavior.NoAction);
+            e.HasIndex(p => new { p.IsPublished, p.ManufacturerId, p.ServiceCenterId });
+            e.ToTable(t => t.HasCheckConstraint("CK_ShopProduct_Values", "[Price] > 0 AND [DiscountPercent] BETWEEN 0 AND 90 AND [Stock] >= 0"));
+        });
+        builder.Entity<ShopProductImage>().HasOne(i => i.ShopProduct).WithMany(p => p.Gallery).HasForeignKey(i => i.ShopProductId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<ShopOrder>(e =>
+        {
+            e.Property(o => o.TotalJod).HasPrecision(18, 2);
+            e.Property(o => o.PayPalAmountUsd).HasPrecision(18, 2);
+            e.HasOne(o => o.ServiceCenter).WithMany().HasForeignKey(o => o.ServiceCenterId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne(o => o.User).WithMany().HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.NoAction);
+            e.HasIndex(o => o.PayPalOrderId).IsUnique().HasFilter("[PayPalOrderId] IS NOT NULL");
+            e.HasIndex(o => o.PayPalCaptureId).IsUnique().HasFilter("[PayPalCaptureId] IS NOT NULL");
+            e.HasIndex(o => new { o.UserId, o.CreatedAt });
+            e.HasIndex(o => new { o.ServiceCenterId, o.CreatedAt });
+        });
+        builder.Entity<ShopOrderItem>(e =>
+        {
+            e.Property(i => i.UnitPriceJod).HasPrecision(18, 2);
+            e.HasOne(i => i.ShopOrder).WithMany(o => o.Items).HasForeignKey(i => i.ShopOrderId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne(i => i.ShopProduct).WithMany().HasForeignKey(i => i.ShopProductId).OnDelete(DeleteBehavior.NoAction);
+        });
+        builder.Entity<ShopCartItem>(e =>
+        {
+            e.HasIndex(i => new { i.UserId, i.ShopProductId }).IsUnique();
+            e.HasOne(i => i.ShopProduct).WithMany().HasForeignKey(i => i.ShopProductId).OnDelete(DeleteBehavior.Cascade);
+        });
+        builder.Entity<ShopFavorite>(e =>
+        {
+            e.HasIndex(f => new { f.UserId, f.ShopProductId }).IsUnique();
+            e.HasOne(f => f.ShopProduct).WithMany().HasForeignKey(f => f.ShopProductId).OnDelete(DeleteBehavior.Cascade);
+        });
+        builder.Entity<Device>().HasIndex(d => new { d.ShopOrderItemId, d.ShopOrderUnit }).IsUnique()
+            .HasFilter("[ShopOrderItemId] IS NOT NULL AND [ShopOrderUnit] IS NOT NULL");
+        builder.Entity<InvoicePaymentAttempt>(e =>
+        {
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.AmountJod).HasPrecision(18, 2);
+            e.Property(x => x.AmountUsd).HasPrecision(18, 2);
+            e.HasIndex(x => x.ServiceRequestId).IsUnique().HasFilter("[IsOpen] = 1");
+            e.HasIndex(x => x.OrderId).IsUnique().HasFilter("[OrderId] IS NOT NULL");
+            e.HasIndex(x => x.CaptureId).IsUnique().HasFilter("[CaptureId] IS NOT NULL");
+            e.HasOne(x => x.ServiceRequest).WithMany().HasForeignKey(x => x.ServiceRequestId).OnDelete(DeleteBehavior.NoAction);
+        });
+        builder.Entity<AuditLog>().HasIndex(x => x.CreatedAt);
+        builder.Entity<AuditLog>().HasIndex(x => new { x.EntityType, x.CreatedAt });
         builder.Entity<SubscriptionTransaction>().Property(x => x.Amount).HasPrecision(18, 3);
+        builder.Entity<SubscriptionTransaction>().Property(x => x.AmountUsd).HasPrecision(18, 2);
         builder.Entity<SubscriptionTransaction>().HasIndex(x => new { x.UserId, x.CreatedAt });
+        builder.Entity<ContactMessage>(entity =>
+        {
+            entity.Property(x => x.FullName).HasMaxLength(160).IsRequired();
+            entity.Property(x => x.Email).HasMaxLength(254).IsRequired();
+            entity.Property(x => x.Subject).HasMaxLength(120).IsRequired();
+            entity.Property(x => x.Message).HasMaxLength(2000).IsRequired();
+            entity.Property(x => x.Status).HasMaxLength(32).IsRequired();
+            entity.HasIndex(x => new { x.Status, x.CreatedAt });
+            entity.HasIndex(x => new { x.IsRead, x.CreatedAt });
+        });
+        builder.Entity<ContactMessageReply>(entity =>
+        {
+            entity.Property(x => x.ContactMessageReplyId).ValueGeneratedNever();
+            entity.Property(x => x.Body).HasMaxLength(2000).IsRequired();
+            entity.HasOne<ContactMessage>().WithMany()
+                .HasForeignKey(x => x.ContactMessageId)
+                .OnDelete(DeleteBehavior.NoAction);
+            entity.HasIndex(x => new { x.ContactMessageId, x.CreatedAt });
+        });
         builder.Entity<WarrantyAlert>().HasIndex(x => new { x.DeviceId, x.Milestone, x.WarrantyDate, x.OwnerKey }).IsUnique();
         builder.Entity<WarrantyAlert>().Property(x => x.Milestone).HasMaxLength(32).IsRequired();
         builder.Entity<WarrantyAlert>().Property(x => x.OwnerKey).HasMaxLength(450).IsRequired();
@@ -216,7 +304,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 "CK_ServiceRequest_Status",
                 "[RequestStatus] IN " +
                 "('Pending','Assigned','InProgress','WaitingApproval'," +
-                "'Completed','Cancelled','Escalated')"));
+                "'Completed','Cancelled','Escalated','Rejected','AwaitingPayment')"));
 
         builder.Entity<ServiceRequest>()
             .ToTable(t => t.HasCheckConstraint(
@@ -230,5 +318,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
         builder.Entity<ProviderPlan>()
             .HasIndex(x => x.ProviderType);
+
+        builder.Entity<CompanyLocation>()
+            .Property(x => x.MonthlyMaintenanceBudget)
+            .HasPrecision(18, 2);
     }
 }

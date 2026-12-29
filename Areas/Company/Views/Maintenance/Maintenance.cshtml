@@ -6,6 +6,7 @@
 }
 
 @section Head {
+<link href="~/css/company-report-pages.css" rel="stylesheet" asp-append-version="true" />
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -19,12 +20,12 @@
 <link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
-<link href="~/css/company-workspace.css" rel="stylesheet" />
+<link href="~/css/company-workspace.css" rel="stylesheet" asp-append-version="true" />
 }
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_16a5912c52.cshtml" />
+<partial name="~/Areas/Company/Views/Shared/_CompanyNavbar.cshtml" />
 <main class="main-content">
 <header class="topbar">
 <div class="topbar-title">
@@ -33,21 +34,27 @@
 </div>
 </header>
 <div class="page-stack">
-<section class="stats-grid"><article class="stat-card"><p class="stat-caption">Jobs</p><p class="stat-value">@Model.Count</p><p class="stat-label">Completed jobs</p></article><article class="stat-card"><p class="stat-caption">Paid</p><p class="stat-value">@paid.ToString("N2")</p><p class="stat-label">Total paid (JOD)</p></article></section>
-<article class="panel"><div class="panel-header"><h2>Completed maintenance</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Device</th><th>Site</th><th>Service</th><th>Provider</th><th>Completed</th><th>Invoice (JOD)</th><th>Paid (JOD)</th></tr></thead><tbody>@if (Model.Count == 0) { <tr><td colspan="7">No completed maintenance yet.</td></tr> }
+<form method="get" class="panel d-flex flex-wrap gap-2 align-items-end">
+<div><label for="locationId">Branch</label><select class="form-select" id="locationId" name="locationId"><option value="" data-hm-translate-option>All branches</option>@foreach (var b in (List<HomeMindOrange1.Models.CompanyLocation>)ViewBag.BranchOptions) { <option value="@b.CompanyLocationId" selected="@(ViewBag.SelectedBranch == b.CompanyLocationId)">@b.Name</option> }</select></div>
+<div><label for="search">Device</label><input class="form-control" id="search" name="search" value="@ViewBag.Search" /></div>
+<div><label for="from">From</label><input class="form-control" id="from" name="from" type="date" value="@ViewBag.From" /></div>
+<div><label for="to">To</label><input class="form-control" id="to" name="to" type="date" value="@ViewBag.To" /></div>
+<button class="btn-outline-custom" type="submit">Filter</button></form>
+<section class="stats-grid co-stats-2"><article class="stat-card"><p class="stat-caption">Jobs</p><p class="stat-value">@ViewData["pageNumberTotal"]</p><p class="stat-label">Completed jobs</p></article><article class="stat-card"><p class="stat-caption">Paid</p><p class="stat-value">@(((decimal)ViewBag.TotalPaid).ToString("N2"))</p><p class="stat-label">Total paid (JOD)</p></article></section>
+<article class="panel"><div class="panel-header"><h2>Completed maintenance</h2></div><div class="table-wrap"><table class="data-table" data-server-page><thead><tr><th>Device</th><th>Site</th><th>Service</th><th>Provider</th><th>Completed</th><th>Invoice (JOD)</th><th>Paid (JOD)</th></tr></thead><tbody>@if (Model.Count == 0) { <tr><td colspan="7">No completed maintenance found. <a href="@Url.Content("~/company-requests" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")">Service Requests</a></td></tr> }
 @foreach (var r in Model) {
-<tr><td>@r.Device.Name</td><td>@(r.Device.CompanyLocation?.Name ?? "—")</td><td>@r.ProblemTitle</td><td>@(r.Technician?.User?.FullName ?? r.Technician?.StaffName ?? r.ServiceCenter?.Name ?? "—")</td><td>@(r.CompletedAt?.ToString("dd MMM yyyy") ?? "—")</td><td>@(r.Invoice?.TotalAmount.ToString("N2") ?? "—")</td><td>@(r.Payment?.PaymentStatus == "Paid" ? r.Payment.Amount.ToString("N2") : "—")</td></tr>
-}</tbody></table></div></article>
+<tr><td><a class="co-record-link" href="@Url.Action("Requests","Requests",new { requestId=r.ServiceRequestId })">@r.Device.Name</a></td><td>@(r.Device.CompanyLocation?.Name ?? "—")</td><td>@r.ProblemTitle</td><td>@(r.Technician?.User?.FullName ?? r.Technician?.StaffName ?? r.ServiceCenter?.Name ?? "—")</td><td>@(r.CompletedAt?.AddHours(3).ToString("dd MMM yyyy") ?? "—")</td><td>@(r.Invoice?.TotalAmount.ToString("N2") ?? "—")</td><td>@(r.Payment?.PaymentStatus == "Paid" ? r.Payment.Amount.ToString("N2") : r.ServiceCenterId.HasValue ? "Covered" : "Pending")</td></tr>
+}</tbody></table></div><partial name="~/Areas/Company/Views/Shared/_CompanyPager.cshtml" model='@("pageNumber")' /></article>
 </div>
 </main>
 <!-- ================= FOOTER ================= -->
 <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
 <!-- ================= MOBILE TAB BAR ================= -->
 <nav aria-label="Quick navigation" class="app-tabbar">
-<a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
-<a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
-<a class="tab tab-main" href="~/company-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
-<a class="tab" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+<a class="tab" href="@Url.Content("~/company-dashboard" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab" href="@Url.Content("~/company-equipment" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
+<a class="tab tab-main" href="@Url.Content("~/company-requests" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
+<a class="tab" href="@Url.Content("~/company-reports" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
 <label class="tab active" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
 </nav>
 <input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
@@ -56,18 +63,20 @@
 <div class="more-handle"></div>
 <p class="more-title">More</p>
 <div class="more-grid">
+<a class="more-item" href="@Url.Content("~/company-ai-assistant" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : ""))"><i aria-hidden="true" class="bi bi-stars"></i><span>AI Assistant</span></a>
 <a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
 <a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
-<a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
-<a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
+<a class="more-item" href="@Url.Content("~/company-maintenance" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
+<a class="more-item" href="@Url.Content("~/company-warranty" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
 <a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i><span>Company Profile</span></a>
 <a class="more-item" href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i><span>Company Overview</span></a>
-<a class="more-item danger" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></a>
+<form action="@Url.Content("~/Account/Logout")" method="post">@Html.AntiForgeryToken()<button class="more-item danger" type="submit"><i class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
 </div>
 </div>
 
 @section Scripts {
+<script src="~/js/company-report-pages.js" asp-append-version="true"></script>
 <script src="~/js/animations.js"></script>
 </script><script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>

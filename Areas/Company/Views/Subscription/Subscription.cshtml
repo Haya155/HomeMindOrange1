@@ -4,6 +4,8 @@
     ViewData["Title"] = "Company Subscription | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
     var now = DateTime.UtcNow;
+    var ai = (HomeMindOrange1.Services.AIEntitlement)ViewBag.AiAccess;
+    var aiPayments = (List<SubscriptionTransaction>)ViewBag.AiPayments;
     var plan = ViewBag.Plan as ProviderPlan;
     var active = Model.FirstOrDefault(s => s.IsActive && s.Plan.IsActive && s.StartDate <= now && (s.TrialEndDate > now || s.PaidUntil > now));
     var current = active ?? Model.FirstOrDefault();
@@ -25,10 +27,10 @@
     <link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true">
     <link href="~/css/theme.css" rel="stylesheet" />
     <link href="~/css/logo.css" rel="stylesheet" />
-<link href="~/css/company-workspace.css" rel="stylesheet" />
+<link href="~/css/company-workspace.css" rel="stylesheet" asp-append-version="true" />
 }
 <div class="dashboard-layout">
-    <partial name="~/Views/Shared/_SharedAppNavbar_84f272a4b4.cshtml" />
+    <partial name="~/Areas/Company/Views/Shared/_CompanyNavbar.cshtml" />
     <main class="main-content">
         <header class="topbar"><div class="topbar-title"><p class="eyebrow">COMPANY WORKSPACE</p><h1>Subscription</h1></div></header>
         <div class="page-stack">
@@ -41,9 +43,9 @@
                     <p><span class="badge @(active != null ? "badge-paid" : "bg-secondary text-white")">@(paid ? "Active" : trial ? "Free trial" : current == null ? "Not started" : "Expired / inactive")</span></p>
                     @if (plan != null && !paid) { <p>Free trial: @plan.TrialDays days</p> }
                     @if (current != null) {
-                        <p>Started: @current.StartDate.ToString("dd MMM yyyy") (UTC)</p>
-                        @if (!paid) { <p>Trial ends: @current.TrialEndDate.ToString("dd MMM yyyy") (UTC)</p> }
-                        @if (current.PaidUntil.HasValue) { <p>Paid until: @current.PaidUntil.Value.ToString("dd MMM yyyy") (UTC)</p> }
+                        <p>Started: @current.StartDate.AddHours(3).ToString("dd MMM yyyy")</p>
+                        @if (!paid) { <p>Trial ends: @current.TrialEndDate.AddHours(3).ToString("dd MMM yyyy")</p> }
+                        @if (current.PaidUntil.HasValue) { <p>Paid until: @current.PaidUntil.Value.AddHours(3).ToString("dd MMM yyyy")</p> }
                     }
                     @if (trial) { <p><strong>@days days remaining</strong></p> }
                     @if (paid) { <p><strong>@((int)Math.Ceiling((active!.PaidUntil!.Value - now).TotalDays)) days remaining</strong></p> }
@@ -52,23 +54,37 @@
                         <p><a class="btn-outline-custom" href="~/subscription-checkout?kind=Provider">@(paid ? "Renew" : "Pay") with PayPal — @plan.MonthlyPrice.ToString("0.##") @plan.Currency</a></p>
                     }
                     else if (paid) { <p class="text-muted">Your subscription is active. Renewal opens 7 days before it ends.</p> }
-                    <a class="btn-outline-custom" href="~/company-dashboard">Back to dashboard</a>
+                    <a class="btn-outline-custom" href="@Url.Content("~/company-dashboard" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")">Back to dashboard</a>
                 </article></div>
                 <div class="col-lg-5"><article class="panel h-100">
                     <div class="panel-header"><div><p class="panel-eyebrow">PLAN BENEFITS</p><h2>One plan for your company</h2></div></div>
-                    @foreach (var benefit in new[] { "All company locations and equipment", "Maintenance requests and tracking", "Maintenance history", "Warranty management", "Reports and analytics", "AI Assistant" }) {
+                    @foreach (var benefit in new[] { "All company locations and equipment", "Maintenance requests and tracking", "Maintenance history", "Warranty management", "Reports and analytics", "Basic AI access (Premium billed separately)" }) {
                         <p><i class="bi bi-check-circle text-success me-2" aria-hidden="true"></i>@benefit</p>
                     }
                 </article></div>
             </div>
             <article class="panel">
-                <div class="panel-header"><div><p class="panel-eyebrow">BILLING</p><h2>Payment history</h2></div></div>
+                <div class="panel-header"><div><p class="panel-eyebrow">BILLING</p><h2>Company plan payment history</h2></div></div>
                 @if (payments.Count == 0) { <p>No subscription payments recorded.</p> }
                 else {
-                    <div class="table-wrap"><table class="data-table"><thead><tr><th>Date (UTC)</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody>
-                    @foreach (var entry in payments) { var payment = entry.Payment; <tr><td>@(payment.PaidAt?.ToString("dd MMM yyyy") ?? "—")</td><td>@payment.Amount.ToString("F2") @entry.Currency</td><td>@payment.PaymentMethod</td><td>@payment.PaymentStatus</td></tr> }
+                    <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody>
+                    @foreach (var entry in payments) { var payment = entry.Payment; <tr><td>@(payment.PaidAt?.AddHours(3).ToString("dd MMM yyyy") ?? "—")</td><td>@payment.Amount.ToString("F2") @entry.Currency</td><td>@payment.PaymentMethod</td><td>@payment.PaymentStatus</td></tr> }
                     </tbody></table></div>
                 }
+            </article>
+            <article class="panel co-ai-plan">
+                <h2>AI subscription</h2>
+                <p><strong>@(ai.IsPremium ? "Premium" : ai.TrialAvailable ? "Trial available" : ai.IsTrial ? "Premium trial" : "Free")</strong> · Premium @(Convert.ToDecimal(ViewBag.AiPrice).ToString("0.00")) JOD / month</p>
+                <p>Daily messages: @ai.Remaining / @ai.DailyLimit remaining</p>
+                <progress max="@Math.Max(1, ai.DailyLimit)" value="@ai.Remaining"></progress>
+                @if (ai.IsTrial && ai.TrialEndDate.HasValue) { <p>Trial ends @ai.TrialEndDate.Value.AddHours(3).ToString("dd MMM yyyy HH:mm")</p> }
+                @if (ai.IsPremium && ai.PaidUntil.HasValue) { <p>Paid until @ai.PaidUntil.Value.AddHours(3).ToString("dd MMM yyyy HH:mm")</p> }
+                <a class="btn-primary-custom" href="~/ai-plans">Manage AI plan</a>
+                <h3 class="mt-4">AI payment history</h3>
+                @if (aiPayments.Count == 0) { <p>No AI payments recorded.</p> }
+                else { <div class="table-wrap"><table class="data-table"><thead><tr><th>Order created (Jordan)</th><th>Amount (JOD)</th><th>Status</th></tr></thead><tbody>
+                    @foreach (var entry in aiPayments) { <tr><td>@entry.CreatedAt.AddHours(3).ToString("dd MMM yyyy")</td><td>@entry.Amount.ToString("N2")</td><td>Completed</td></tr> }
+                </tbody></table></div> }
             </article>
         </div>
     </main>

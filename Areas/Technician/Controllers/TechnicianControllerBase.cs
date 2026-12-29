@@ -54,7 +54,9 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
                 s.IsActive && s.Plan.IsActive && s.Plan.ProviderType == "Technician" && s.StartDate <= now &&
                 (s.TrialEndDate >= now || s.PaidUntil >= now));
 
-            if (!active && context.Controller is not SubscriptionController)
+            var settling = context.Controller is ActiveServicesController or ServiceEstimateController or ServiceCompletionController or EarningsController or HistoryController or NotificationsController;
+            var enabled = active || await _context.ProviderSubscriptions.AnyAsync(s => s.TechnicianId == technician.TechnicianId && s.IsActive && s.Plan.IsActive && s.StartDate <= now);
+            if (!active && context.Controller is not SubscriptionController && !(settling && enabled))
             {
                 context.Result = RedirectToAction("Subscription", "Subscription", new { area = "Technician" });
                 return;

@@ -1,3 +1,4 @@
+using HomeMindOrange1.Areas.Individual.Controllers;
 using HomeMindOrange1.Data;
 using HomeMindOrange1.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -29,11 +30,12 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
         }
 
         [HttpGet("technician-requests")]
-        public async Task<IActionResult> Requests()
+        public async Task<IActionResult> Requests(int pageNumber = 1)
         {
-            var requests = await MyPendingRequests()
-                .Include(r => r.User).Include(r => r.Device)
-                .OrderByDescending(r => r.CreatedAt).ToListAsync();
+            var query = MyPendingRequests()
+                .Include(r => r.User).Include(r => r.Device);
+            var paged = await IndividualPaging.Apply(query.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.ServiceRequestId), ViewData, pageNumber);
+            var requests = await paged.ToListAsync();
             return View(requests);
         }
 
@@ -50,7 +52,7 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
         {
             var reasons = new[] { "Too far from my area", "Not my specialty", "I am not available", "Other" };
             if (!reasons.Contains(reason)) return BadRequest();
-            return await ChangeStatus(id, "Cancelled", "Technician declined: " + reason);
+            return await ChangeStatus(id, "Rejected", "Technician declined: " + reason);
         }
 
         private async Task<IActionResult> ChangeStatus(int id, string status, string notes)
@@ -67,16 +69,16 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
                 Notes = notes,
                 ChangedAt = DateTime.UtcNow
             });
-            if (status == "Cancelled")
+            if (status == "Rejected" || status == "Assigned")
             {
                 var owner = await _context.ServiceRequests.Where(r => r.ServiceRequestId == id)
                     .Select(r => new { r.UserId, r.DeviceId, r.Device.CompanyId }).SingleAsync();
                 _context.Notifications.Add(new Notification
                 {
                     UserId = owner.UserId,
-                    Title = "الفني اعتذر عن الطلب",
-                    Message = "اختر فني آخر لجهازك",
-                    TargetUrl = $"{(owner.CompanyId.HasValue ? "/company-live-dispatch" : "/live-dispatch")}?deviceId={owner.DeviceId}"
+                    Title = status == "Assigned" ? "Request accepted" : "Request declined",
+                    Message = status == "Assigned" ? "The technician accepted your service request." : "Choose another technician for your device.",
+                    TargetUrl = status == "Assigned" ? (owner.CompanyId.HasValue ? "/company-requests" : "/live-dispatch") : $"{(owner.CompanyId.HasValue ? "/company-live-dispatch" : "/live-dispatch")}?deviceId={owner.DeviceId}"
                 });
             }
             await _context.SaveChangesAsync();

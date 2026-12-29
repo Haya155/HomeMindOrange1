@@ -27,8 +27,12 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
         [HttpGet("estimate-approval")]
         public async Task<IActionResult> EstimateApproval(int id)
         {
-            var estimate = await PendingEstimates()
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var estimate = await _context.ServiceEstimates.Where(e => e.ServiceRequest.UserId == userId)
                 .Include(e => e.ServiceRequest).ThenInclude(r => r.Device)
+                .Include(e => e.ServiceRequest).ThenInclude(r => r.StatusHistory)
+                .Include(e => e.ServiceRequest).ThenInclude(r => r.Invoice)
+                .Include(e => e.ServiceRequest).ThenInclude(r => r.Payment)
                 .Include(e => e.Technician).ThenInclude(t => t!.User)
                 .Where(e => e.ServiceRequestId == id)
                 .OrderByDescending(e => e.ServiceEstimateId).FirstOrDefaultAsync();
@@ -52,7 +56,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
                 .OrderByDescending(e => e.ServiceEstimateId).FirstOrDefaultAsync();
             if (estimate == null) return NotFound();
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var status = decision == "Approve" ? "InProgress" : "Assigned";
+            var status = "Assigned";
             var changed = await _context.ServiceRequests.Where(r => r.ServiceRequestId == id &&
                 r.UserId == userId && r.RequestStatus == "WaitingApproval")
                 .ExecuteUpdateAsync(s => s.SetProperty(r => r.RequestStatus, status));
@@ -65,7 +69,7 @@ namespace HomeMindOrange1.Areas.Individual.Controllers
             _context.RequestStatusHistories.Add(new RequestStatusHistory
             {
                 ServiceRequestId = id,
-                Status = status,
+                Status = decision == "Approve" ? "EstimateApproved" : "EstimateRejected",
                 ChangedAt = now,
                 Notes = decision == "Approve" ? "Customer approved the estimate." : "Customer rejected the estimate: " + reason
             });

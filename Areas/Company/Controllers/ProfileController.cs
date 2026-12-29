@@ -29,11 +29,6 @@ namespace HomeMindOrange1.Areas.Company.Controllers
                 .FirstOrDefaultAsync(c => c.UserId == userId);
             if (company == null) return NotFound();
             var id = company.CompanyId;
-            ViewBag.Locations = company.Locations.Count;
-            ViewBag.Devices = await _context.Devices.CountAsync(d => d.CompanyId == id);
-            ViewBag.Staff = await _context.Technicians.CountAsync(t => t.CompanyId == id);
-            ViewBag.Categories = await _context.Devices.Where(d => d.CompanyId == id)
-                .Select(d => d.Category.Name).Distinct().ToListAsync();
             var now = DateTime.UtcNow;
             ViewBag.Plan = await _context.ProviderPlans.FirstOrDefaultAsync(p => p.ProviderType == "Company" && p.IsActive);
             ViewBag.Subscription = await _context.ProviderSubscriptions.Where(s => s.CompanyId == id)

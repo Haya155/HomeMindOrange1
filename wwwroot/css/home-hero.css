@@ -1,0 +1,100 @@
+.hm3{--bg:#F7FAFC;--text:#0B2942;--muted:#52687c;--card:#fff;height:600vh;position:relative;font-family:Inter,"Segoe UI",Tahoma,sans-serif;color:var(--text)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hm3{--bg:#0B2942;--text:#F7FAFC;--muted:#b4c6d6;--card:#123B5D}}
+:root[data-theme="dark"] .hm3,[data-bs-theme="dark"] .hm3{--bg:#0B2942;--text:#F7FAFC;--muted:#b4c6d6;--card:#123B5D}
+.hm3-stage{position:sticky;top:0;height:100vh;overflow:hidden;overflow:clip;background:var(--bg)}
+.hm3-view,.hm3-copy{position:absolute}
+.hm3-view{top:7%;bottom:7%;inset-inline-start:43%;inset-inline-end:2%;overflow:hidden;border-radius:18px}
+.hm3-world{position:absolute;left:0;top:0;width:1448px;height:1086px;transform-origin:0 0}
+.hm3-world img,.hm3-world canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.hm3-world canvas{pointer-events:none}
+.hm3-spot{position:absolute;padding:0;border:3px solid transparent;border-radius:12px;background:none;cursor:pointer;transition:.25s}
+.hm3-spot:hover,.hm3-spot:focus-visible{border-color:#72D1C4;box-shadow:0 0 18px rgba(42,157,143,.45);outline:0}
+.hm3-spot.restored{cursor:default}
+.hm3-spot.repairing,.hm3-spot.repairing:hover{border-color:transparent;box-shadow:none}
+.hm3-spot.restored:hover{box-shadow:none;border-color:transparent}
+.hm3-spot.restored:focus-visible{border-color:#72D1C4}
+.hm3-copy{inset-inline-start:5%;top:7%;bottom:7%;display:flex;flex-direction:column;justify-content:safe center;width:36%;box-sizing:border-box;padding:18px 0;overflow-y:auto}
+.hm3-copy>*{flex-shrink:0}
+.hm3-copy h1{font-family:Manrope,Inter,sans-serif;font-size:clamp(2rem,4.45vw,4rem);font-weight:800;line-height:1.1;letter-spacing:-.035em;margin:0 0 24px;color:#fff}
+.hm3-copy h1 span{display:block;font-family:inherit}
+.hm3-copy h1 .hm3-accent{color:#72D1C4}
+.hm3-copy p{font-size:18px;font-weight:400;color:#B8CAD5;line-height:1.65;max-width:460px;margin:0}
+.hm3[lang="ar"]{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+.hm3[lang="ar"] :is(.hm3-copy,.hm3-health,p,span,small,strong){font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+.hm3[lang="ar"] button{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif!important}
+.hm3[lang="ar"] .hm3-copy h1{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;letter-spacing:normal;line-height:1.3}
+.hm3 .hm3-copy .hm3-instruction{display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.6;color:#72D1C4;margin-top:28px}
+.hm3-instruction svg{flex:0 0 18px;width:18px;height:26px}
+.hm3-instruction svg path{animation:hm3scroll 2.4s ease-in-out infinite}
+.hm3-demo{font-size:11px;line-height:1.6;color:#B8CAD5;margin-top:10px}
+@keyframes hm3scroll{0%,100%{transform:translateY(0);opacity:.65}50%{transform:translateY(3px);opacity:1}}
+.hm3-wand{position:fixed;left:0;top:0;width:36px;height:36px;pointer-events:none;opacity:0;z-index:50}
+.hm3-wand.on{opacity:1}
+.hm3-wand.hot circle{filter:drop-shadow(0 0 4px #72D1C4)}
+.hm3-wand.cast path{transform-origin:31px 31px;animation:hm3cast .35s}
+@keyframes hm3cast{50%{transform:rotate(-18deg)}}
+@media (hover:hover) and (pointer:fine){.hm3.wanded .hm3-view,.hm3.wanded .hm3-spot{cursor:none}}
+@media (max-width:860px){
+.hm3-view{top:52px;bottom:auto;height:45%;inset-inline:12px}
+.hm3-copy{inset-inline:24px;width:auto;top:calc(45% + 70px);bottom:38px;padding:0}
+.hm3-copy h1{font-size:clamp(2rem,5vw,2.75rem);margin-bottom:14px}
+.hm3-copy p{font-size:16px}
+.hm3 .hm3-copy .hm3-instruction{font-size:12px;margin-top:16px}
+.hm3-demo{font-size:10px;margin-top:6px}
+}
+@media (max-width:860px) and (max-height:700px){
+.hm3-view{height:38%}
+.hm3-copy{top:calc(38% + 64px)}
+.hm3-copy h1{font-size:28px;margin-bottom:10px}
+.hm3-copy p{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.hm3 *{animation:none!important;transition:none!important}}
+
+/* one scroll = one room */
+html.hm3-snap{scroll-snap-type:y mandatory}
+.hm3-step{position:absolute;left:0;width:1px;height:100vh;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
+.hm3 ~ .hx-section{scroll-snap-align:start}
+/* hide everything around the focused room */
+.hm3-focus{position:absolute;border-radius:14px;pointer-events:none;box-shadow:0 0 0 3000px var(--bg)}
+.hm3-dots{position:absolute;bottom:1%;inset-inline-start:43%;inset-inline-end:2%;display:flex;justify-content:center;gap:2px}
+.hm3-dots button{width:26px;height:26px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#9db2c3 4px,transparent 5px);cursor:pointer;transition:.3s}
+.hm3-dots button.on{background:radial-gradient(circle,#2A9D8F 5px,transparent 6px)}
+.hm3-dots button:focus-visible{outline:2px solid #72D1C4;outline-offset:2px}
+@media (max-width:860px){.hm3-dots{bottom:4px;inset-inline:0}}
+
+/* cinematic night around the house (first and last scene) */
+#hm3.night{--bg:#071a2d;--text:#fff;--muted:#b9cfe0;--card:#123B5D}
+.hm3-stage,.hm3-copy{transition:background-color .7s,color .7s}
+.hm3-stage{color:var(--text)}
+.hm3-focus{transition:box-shadow .7s}
+.hm3-scenery{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .8s}
+.night .hm3-scenery{opacity:1}
+.hm3-scenery b{position:absolute;left:66%;top:50%;transform:translate(-50%,-50%);border-radius:50%}
+[dir="rtl"] .hm3-scenery b{left:34%}
+.hm3-scenery .glow{width:110vh;height:110vh;background:radial-gradient(circle,rgba(114,209,196,.22),rgba(42,157,143,.10) 40%,transparent 68%);animation:hm3glow 5s ease-in-out infinite alternate}
+.hm3-scenery b.floor{top:86%;width:90vh;height:12vh;background:radial-gradient(ellipse,rgba(114,209,196,.25),transparent 68%)}
+.hm3-scenery em{position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:#72D1C4;box-shadow:0 0 10px 2px #2A9D8F;animation:hm3rise linear infinite}
+.hm3-health{position:absolute;top:12px;inset-inline-end:4%;width:180px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:8px 0;color:#B8CAD5;font-size:12px}
+.hm3-health strong{color:#72D1C4;font-weight:500;font-variant-numeric:tabular-nums}
+.hm3-health i{width:100%;height:5px;border-radius:5px;background:rgba(130,150,170,.3);overflow:hidden}
+.hm3-health b{display:block;height:100%;width:0;background:#2A9D8F;transition:width .9s}
+@keyframes hm3glow{to{opacity:.6}}
+@keyframes hm3rise{from{transform:translateY(0);opacity:0}20%{opacity:.9}to{transform:translateY(-90vh);opacity:0}}
+@media (max-width:860px){.hm3-scenery b,[dir="rtl"] .hm3-scenery b{left:50%;top:30%}.hm3-health{top:4px;inset-inline-end:24px;width:160px}}
+
+/* cinema bars and text reveal during the flight */
+.hm3-bars::before,.hm3-bars::after{content:"";position:absolute;left:0;right:0;height:5vh;background:#04101c;transition:transform .5s ease;pointer-events:none;z-index:2}
+.hm3-bars::before{top:0;transform:translateY(-100%)}
+.hm3-bars::after{bottom:0;transform:translateY(100%)}
+.moving .hm3-bars::before,.moving .hm3-bars::after{transform:none}
+.hm3-copy h1,.hm3-copy p{transition:opacity .6s .1s,transform .6s .1s}
+.moving .hm3-copy h1,.moving .hm3-copy p{opacity:0;transform:translateY(18px);transition-delay:0s;transition-duration:.25s}
+
+/* Fit the supplied hero beneath the existing fixed navigation. */
+.hm3{--hm3-nav-height:94px;background:#071a2d}
+.hm3-stage{top:var(--hm3-nav-height);height:calc(100vh - var(--hm3-nav-height))}
+html.hm3-snap{scroll-padding-top:0}
+.hm3{scroll-margin-top:0}
+html[data-hm-theme="dark"] .hm3 .hm3-copy h1{color:#fff}
+html[data-hm-theme="dark"] .hm3 .hm3-copy p{color:#B8CAD5}
+html[data-hm-theme="dark"] .hm3 .hm3-copy .hm3-instruction{color:#72D1C4}

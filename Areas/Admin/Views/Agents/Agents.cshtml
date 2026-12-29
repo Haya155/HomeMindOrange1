@@ -8,12 +8,11 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
 <link href="~/css/workspace.css" rel="stylesheet"/>
 <link href="~/css/mobile-menu.css" rel="stylesheet" asp-append-version="true"/>
   <link rel="stylesheet" href="~/css/global-polish.css">
-<link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true">
 <link rel="stylesheet" href="~/css/workflow.css">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
@@ -21,36 +20,10 @@
 }
 
 <div class="dashboard-layout">
-<input aria-label="Open menu" class="menu-toggle" id="menu-toggle" type="checkbox"/>
-<label aria-label="Open menu" class="menu-burger" for="menu-toggle"><i aria-hidden="true" class="bi bi-list"></i></label>
-<label aria-label="Close menu" class="menu-overlay" for="menu-toggle"></label>
-<aside class="sidebar">
-<a aria-label="HOMEmind admin" class="brand" href="~/admin-dashboard">
-<span class="brand-mark"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span>
-<span class="brand-name">HOME<span>mind</span></span>
-</a>
-<nav aria-label="Admin navigation" class="sidebar-nav">
-<p class="nav-group">Overview</p>
-<a class="nav-link" href="~/admin-dashboard"><i aria-hidden="true" class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
-<p class="nav-group">Operations</p>
-<a class="nav-link" href="~/admin-requests"><i aria-hidden="true" class="bi bi-inbox"></i><span>Service Requests</span></a>
-<a class="nav-link" href="~/admin-payments"><i aria-hidden="true" class="bi bi-credit-card"></i><span>Payments</span></a>
-<a class="nav-link" href="~/admin-subscriptions"><i aria-hidden="true" class="bi bi-credit-card-2-front"></i><span>Subscriptions</span></a>
-<p class="nav-group">People</p>
-<a class="nav-link" href="~/admin-users"><i aria-hidden="true" class="bi bi-people"></i><span>Users</span></a>
-<a class="nav-link" href="~/admin-technicians"><i aria-hidden="true" class="bi bi-person-vcard"></i><span>Technicians</span></a>
-<a aria-current="page" class="nav-link active" href="~/admin-agents"><i aria-hidden="true" class="bi bi-patch-check"></i><span>Agents</span></a>
-<p class="nav-group">Platform</p>
-<a class="nav-link" href="~/admin-categories"><i aria-hidden="true" class="bi bi-tags"></i><span>Categories</span></a>
-<a class="nav-link" href="~/admin-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
-<p class="nav-group">Account</p>
-<a class="nav-link" href="~/admin-profile"><i aria-hidden="true" class="bi bi-person-circle"></i><span>My Profile</span></a>
-</nav>
-<a class="logout-link" href="~/home"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Back to Home</span></a>
-</aside>
+@await Component.InvokeAsync("AdminSidebar")
 <main class="main-content">
 <header class="topbar">
-<div class="topbar-title"><p class="eyebrow">ADMIN WORKSPACE</p><h1>Agents</h1></div>
+<div class="topbar-title"><p class="eyebrow">ADMIN WORKSPACE</p><h1>@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "إدارة الحسابات" : "User Management")</h1></div>
 <div class="topbar-actions">
 
 <a class="profile-chip" href="~/admin-profile"><span class="avatar">A</span>
@@ -58,13 +31,14 @@
 </div>
 </header>
 <div class="page-stack hm-verification">
+<partial name="~/Areas/Admin/Views/Shared/_AdminUserTabs.cshtml" />
 <article class="panel">
 <div class="panel-header mb-3 flex-wrap"><div><p class="panel-eyebrow">SERVICE CENTERS</p><h2>Registered agents</h2></div><a class="btn-outline-custom" href="~/admin-business-verification"><i class="bi bi-shield-check me-1"></i>Business verification</a></div>
 <form method="get" action="@Url.Content("~/admin-agents")" class="d-flex gap-2 mb-3">
 <input class="form-control" name="search" value="@ViewBag.Search" placeholder="Search by name or email" />
 <button class="btn-outline-custom" type="submit">Search</button>
 </form>
-<p>Total centers: @ViewBag.TotalCenters | Staff: @ViewBag.TotalStaff | Monthly plan: @ViewBag.PlanPrice</p>
+<div class="hm-report-providers"><div><strong>@ViewBag.TotalCenters</strong><span>Total centers</span></div><div><strong>@ViewBag.TotalStaff</strong><span>Staff</span></div><div><strong>@ViewBag.PlanPrice</strong><span>Monthly plan</span></div></div>
 <div class="table-wrap"><table class="data-table"><thead><tr><th>Agent</th><th>Email</th><th>Brands</th><th>Staff</th><th>Subscription</th><th>Verification</th><th>Account</th><th>Action</th></tr></thead><tbody>
 @foreach (var row in Model)
 {
@@ -108,7 +82,9 @@
     </dialog></td></tr>
 }
 @if (Model.Count == 0) { <tr><td colspan="8">No service centers found.</td></tr> }
-</tbody></table></div></article></div>
+</tbody></table></div>
+<partial name="~/Areas/Admin/Views/Shared/_AdminPagination.cshtml" />
+</article></div>
 <partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
 </main>
 </div>
@@ -116,6 +92,5 @@
 @section Scripts {
 <script src="~/js/animations.js"></script>
 
-<script src="~/js/ai-floating-assistant.js"></script>
 
 }

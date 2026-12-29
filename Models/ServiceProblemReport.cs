@@ -13,5 +13,7 @@ public class ServiceProblemReport
     public string? PhotoPath { get; set; }
 
     public string Status { get; set; } = "Pending";
+    public string? ResolutionNotes { get; set; }
+    public DateTime? ResolvedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

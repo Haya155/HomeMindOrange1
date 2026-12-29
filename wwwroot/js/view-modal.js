@@ -27,7 +27,7 @@
       if (heading && heading.textContent.trim()) titleEl.textContent = heading.textContent.trim();
       const style = doc.createElement('style');
       style.textContent = `
-        html, body { min-height: 100% !important; background: #F7FAFC !important; }
+        html, body { min-height: 100% !important; background: ${document.body.classList.contains("role-individual") ? "var(--c-page, #F7FAFC)" : "#F7FAFC"} !important; }
         body { overflow-x: hidden !important; }
         .app-nav, .home-navbar, .app-footer, .home-footer, .services-footer,
         .hm-services-footer, footer, .mobile-tabbar, .mobile-bottom-nav,

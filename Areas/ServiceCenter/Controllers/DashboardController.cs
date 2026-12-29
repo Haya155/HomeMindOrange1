@@ -51,6 +51,8 @@ namespace HomeMindOrange1.Areas.ServiceCenter.Controllers
             ViewBag.Active = await requests.CountAsync(r => r.RequestStatus == "Assigned" || r.RequestStatus == "InProgress" || r.RequestStatus == "WaitingApproval");
             ViewBag.Completed = await requests.CountAsync(r => r.RequestStatus == "Completed" && r.CompletedAt >= monthStart && r.CompletedAt < monthEnd);
             ViewBag.Staff = await staff.CountAsync();
+            ViewBag.ShopOrders = await _context.ShopOrders.CountAsync(o => o.ServiceCenterId == center.ServiceCenterId && o.Status != "PendingPayment" && o.CreatedAt >= monthStart && o.CreatedAt < monthEnd);
+            ViewBag.ShopSales = await _context.ShopOrders.Where(o => o.ServiceCenterId == center.ServiceCenterId && o.PaymentStatus == "Paid" && o.CreatedAt >= monthStart && o.CreatedAt < monthEnd).SumAsync(o => (decimal?)o.TotalJod) ?? 0m;
             ViewBag.Available = await staff.CountAsync(t => t.IsAvailable && t.IsApproved && !t.IsRejected);
             ViewBag.Plan = await _context.ProviderPlans.FirstOrDefaultAsync(p => p.ProviderType == "ServiceCenter" && p.IsActive);
             ViewBag.Subscription = await _context.ProviderSubscriptions

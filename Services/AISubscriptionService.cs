@@ -9,14 +9,14 @@ public enum AIFeature
 {
     GeneralQuestions, MaintenanceAdvice, BasicDiagnosis,
     AdvancedDiagnosis, ImageAnalysis, DeviceSpecificDiagnosis,
-    MaintenanceHistoryAnalysis, RepairOrReplace
+    MaintenanceHistoryAnalysis, RepairOrReplace, ShopComparison
 }
 
 public record AIEntitlement(bool IsPremium, bool IsTrial, int DailyLimit,
     int UsedToday, DateTime? TrialEndDate, DateTime? PaidUntil)
 {
     public bool HasAdvancedAccess => IsPremium || IsTrial;
-    public bool TrialAvailable => TrialEndDate == null && IsTrial;
+    public bool TrialAvailable => TrialEndDate == null && !IsPremium;
     public int Remaining => Math.Max(0, DailyLimit - UsedToday);
 }
 
@@ -38,7 +38,7 @@ public class AISubscriptionService(ApplicationDbContext db)
             db.AISubscriptions.Add(subscription);
             await db.SaveChangesAsync();
         }
-        bool trial = subscription == null ? premium.TrialDays > 0 : now < subscription.TrialEndDate;
+        bool trial = subscription != null && now < subscription.TrialEndDate;
         bool paid = subscription?.PaidUntil is DateTime paidUntil && paidUntil > now;
         bool hasPremium = trial || paid;
         // Jordan currently uses UTC+3; count messages by Jordan calendar day.
@@ -58,17 +58,17 @@ public class AISubscriptionService(ApplicationDbContext db)
 
     public static bool IsPremiumFeature(AIFeature feature) => feature switch
     {
-        AIFeature.GeneralQuestions or AIFeature.MaintenanceAdvice or AIFeature.BasicDiagnosis => false,
+        AIFeature.GeneralQuestions or AIFeature.MaintenanceAdvice or AIFeature.BasicDiagnosis or AIFeature.ShopComparison => false,
         _ => true
     };
 
     // Call before sending a request to the AI provider. Each accepted attempt uses one message.
-    public async Task<(bool Allowed, string Reason, long UsageId)> TryUseAsync(string userId, AIFeature feature)
+    public async Task<(bool Allowed, string Reason, long UsageId)> TryUseAsync(string userId, AIFeature feature, bool customerDiagnosis = false)
     {
         if (!Enum.IsDefined(feature)) return (false, "InvalidFeature", 0);
         for (int attempt = 0; ; attempt++)
         {
-            try { return await ReserveAsync(userId, feature); }
+            try { return await ReserveAsync(userId, feature, customerDiagnosis); }
             catch (DbUpdateException ex) when (attempt == 0 && ex.InnerException is Microsoft.Data.SqlClient.SqlException sql && (sql.Number == 2601 || sql.Number == 2627) && ex.Entries.Any(e => e.Entity is AISubscription))
             {
                 foreach (var entry in ex.Entries) entry.State = EntityState.Detached;
@@ -76,14 +76,14 @@ public class AISubscriptionService(ApplicationDbContext db)
         }
     }
 
-    private async Task<(bool Allowed, string Reason, long UsageId)> ReserveAsync(string userId, AIFeature feature)
+    private async Task<(bool Allowed, string Reason, long UsageId)> ReserveAsync(string userId, AIFeature feature, bool customerDiagnosis)
     {
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
         // Serialize reservations per account, including the first trial creation.
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT Id FROM AspNetUsers WITH (UPDLOCK, HOLDLOCK) WHERE Id = {userId}");
         var now = DateTime.UtcNow;
         var status = await GetStatusCoreAsync(userId, now, true);
-        if (IsPremiumFeature(feature) && !status.HasAdvancedAccess)
+        if (IsPremiumFeature(feature) && !(customerDiagnosis && feature == AIFeature.AdvancedDiagnosis) && !status.HasAdvancedAccess)
         {
             await tx.CommitAsync();
             return (false, "PremiumRequired", 0);

@@ -1,0 +1,135 @@
+@using HomeMindOrange1.ViewModels
+@model List<HomeMindOrange1.Models.AuditLog>
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string T(string en, string arabic) => ar ? arabic : en;
+    ViewData["Title"] = T("Audit Log | HOMEmind", "سجل التدقيق | HOMEmind");
+    var search = (string?)ViewBag.Search ?? "";
+    var eventType = (string?)ViewBag.EventType ?? "";
+    var entityType = (string?)ViewBag.EntityType ?? "";
+    var outcome = (string?)ViewBag.Outcome ?? "";
+    var fromDate = (string?)ViewBag.From ?? "";
+    var toDate = (string?)ViewBag.To ?? "";
+    var currentPage = (int)ViewBag.PageNumber;
+    var pageCount = (int)ViewBag.Pages;
+    var total = (int)ViewBag.Total;
+    var events = (List<string>)ViewBag.EventTypes;
+    var entities = (List<string>)ViewBag.EntityTypes;
+    var actors = (Dictionary<string, string>)ViewBag.ActorNames;
+    var timeZone = (string?)ViewBag.TimeZone ?? "";
+    var displayZone = (TimeZoneInfo)ViewBag.DisplayZone;
+    var filterError = (string?)ViewBag.FilterError;
+    var hasFilters = new[] { search, eventType, entityType, outcome, fromDate, toDate }.Any(x => !string.IsNullOrEmpty(x));
+}
+@section Head {
+    <partial name="~/Areas/Admin/Views/Shared/_AdminContactHead.cshtml" />
+    <link href="~/css/admin-audit-log.css" rel="stylesheet" asp-append-version="true" />
+}
+<div class="dashboard-layout">
+    @await Component.InvokeAsync("AdminSidebar")
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-title"><h1>@T("Audit Log", "سجل التدقيق")</h1></div>
+            <div class="topbar-actions"><a href="~/admin-profile" class="profile-chip"><span class="avatar">A</span><span class="profile-copy"><strong>HOMEmind Admin</strong><small>@T("Administrator", "مدير النظام")</small></span></a></div>
+        </header>
+        <div class="page-stack hm-audit" data-audit-zone="@timeZone">
+            <article class="panel hm-audit-panel">
+                <div class="hm-audit-heading">
+                    <h2>@T("Administrative activity", "العمليات الإدارية")</h2>
+                    <div class="hm-audit-count"><i class="bi bi-journal-text" aria-hidden="true"></i> <strong>@total</strong> @T("records", "سجل")</div>
+                </div>
+                <form class="hm-audit-filters" asp-route="AdminAuditLogs" method="get">
+                    <input type="hidden" name="timeZone" value="@timeZone" />
+                    <label class="hm-audit-search">@T("Search", "بحث")
+                        <input type="search" name="search" maxlength="160" value="@search" placeholder="@T("Admin name or record ID", "اسم الأدمن أو معرف السجل")" />
+                    </label>
+                    <label>@T("Action", "العملية")
+                        <select name="eventType">
+                            <option value="">@T("All actions", "جميع العمليات")</option>
+                            @foreach (var item in events) { <option value="@item" selected="@(item == eventType)">@AuditLogDisplay.Action(item, ar)</option> }
+                        </select>
+                    </label>
+                    <label>@T("Entity", "نوع السجل")
+                        <select name="entityType">
+                            <option value="">@T("All entities", "جميع الأنواع")</option>
+                            @foreach (var item in entities) { <option value="@item" selected="@(item == entityType)">@AuditLogDisplay.Entity(item, ar)</option> }
+                        </select>
+                    </label>
+                    <label>@T("Result", "النتيجة")
+                        <select name="outcome">
+                            <option value="">@T("All results", "جميع النتائج")</option>
+                            <option value="success" selected="@(outcome == "success")">@T("Success", "نجاح")</option>
+                            <option value="failure" selected="@(outcome == "failure")">@T("Not completed", "لم تكتمل")</option>
+                        </select>
+                    </label>
+                    <label>@T("From Date", "من تاريخ")<input type="date" name="from" value="@fromDate" /></label>
+                    <label>@T("To Date", "إلى تاريخ")<input type="date" name="to" value="@toDate" /></label>
+                    <div class="hm-audit-filter-footer">
+                        <div class="hm-audit-buttons"><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> @T("Apply filters", "تطبيق التصفية")</button><a class="btn-outline-custom" asp-route="AdminAuditLogs">@T("Clear", "مسح")</a></div>
+                        <small class="hm-audit-muted" data-audit-zone-note data-local-label="@T("Times shown in your device's time zone.", "الأوقات بتوقيت جهازك.")" data-zone-label="@T("Time zone:", "المنطقة الزمنية:")">@T("Time zone:", "المنطقة الزمنية:") @displayZone.Id</small>
+                    </div>
+                </form>
+                @if (!string.IsNullOrEmpty(filterError))
+                {
+                    <p class="hm-audit-error" role="alert">@filterError</p>
+                }
+                <div class="hm-audit-scroll">
+                    <table class="hm-audit-table">
+                        <thead><tr><th>@T("Date & time", "التاريخ والوقت")</th><th>@T("Action", "العملية")</th><th>@T("Entity / ID", "السجل / المعرف")</th><th>@T("Administrator", "الأدمن")</th><th>@T("Result", "النتيجة")</th><th>@T("Details", "التفاصيل")</th></tr></thead>
+                        <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="hm-audit-date"><time dir="ltr" datetime="@AuditLogDisplay.UtcIso(item.CreatedAt)" data-audit-time data-hm-no-translate>@AuditLogDisplay.DisplayTime(item.CreatedAt, displayZone)</time></td>
+                                <td><strong>@AuditLogDisplay.Action(item.Action, ar)</strong></td>
+                                <td>@AuditLogDisplay.Entity(item.EntityType, ar) <small class="hm-audit-id" dir="auto">@item.EntityId</small></td>
+                                <td class="hm-audit-actor" dir="auto">
+                                    @if (actors.TryGetValue(item.UserId, out var actorName) && !string.IsNullOrWhiteSpace(actorName))
+                                    {
+                                        <span data-hm-no-translate>@actorName</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@T("Unknown administrator", "أدمن غير متاح")</span>
+                                        <small class="hm-audit-id" dir="auto">@item.UserId</small>
+                                    }
+                                </td>
+                                <td><span class="hm-audit-result @(item.IsSuccessful ? "ok" : "failed")">@(item.IsSuccessful ? T("Success", "نجاح") : T("Not completed", "لم تكتمل"))</span></td>
+                                <td><a class="btn-outline-custom" asp-route="AdminAuditLogDetails" asp-route-id="@item.AuditLogId" asp-route-timeZone="@timeZone" data-audit-zone-link>@T("View", "عرض")</a></td>
+                            </tr>
+                        }
+                        @if (Model.Count == 0)
+                        {
+                            <tr><td colspan="6" class="hm-audit-empty">
+                                <span class="hm-audit-empty-icon"><i class="bi bi-journal-check" aria-hidden="true"></i></span>
+                                <strong>@(hasFilters ? T("No matching records", "لا توجد سجلات مطابقة") : T("No activity yet", "لا توجد عمليات بعد"))</strong>
+                                <p>@(hasFilters ? T("Try changing or clearing the filters.", "جرّبي تعديل التصفية أو مسحها.") : T("New administrative activity will appear here.", "ستظهر العمليات الإدارية الجديدة هنا."))</p>
+                                @if (hasFilters) { <a class="btn-outline-custom" asp-route="AdminAuditLogs">@T("Clear filters", "مسح التصفية")</a> }
+                            </td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                @if (pageCount > 1)
+                {
+                    <nav class="hm-audit-buttons" aria-label="@T("Audit log pages", "صفحات سجل التدقيق")">
+                        <span>@T("Page", "صفحة") @currentPage @T("of", "من") @pageCount</span>
+                        @if (currentPage > 1)
+                        {
+                            <a class="btn-outline-custom" asp-route="AdminAuditLogs" asp-route-pageNumber="@(currentPage - 1)" asp-route-search="@search" asp-route-eventType="@eventType" asp-route-entityType="@entityType" asp-route-outcome="@outcome" asp-route-from="@fromDate" asp-route-to="@toDate" asp-route-timeZone="@timeZone" data-audit-zone-link>@T("Previous", "السابق")</a>
+                        }
+                        @if (currentPage < pageCount)
+                        {
+                            <a class="btn-outline-custom" asp-route="AdminAuditLogs" asp-route-pageNumber="@(currentPage + 1)" asp-route-search="@search" asp-route-eventType="@eventType" asp-route-entityType="@entityType" asp-route-outcome="@outcome" asp-route-from="@fromDate" asp-route-to="@toDate" asp-route-timeZone="@timeZone" data-audit-zone-link>@T("Next", "التالي")</a>
+                        }
+                    </nav>
+                }
+            </article>
+        </div>
+        <partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
+    </main>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin-audit-log.js" asp-append-version="true"></script>
+}

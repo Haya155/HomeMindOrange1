@@ -1,0 +1,143 @@
+/* Technician and authorized service center only. Uses the existing HOMEmind theme. */
+body:is(.role-technician,.role-service-center) .main-content {
+    --provider-gap: 16px;
+}
+body:is(.role-technician,.role-service-center) .main-content :is(.btn-primary-custom,.btn-outline-custom,.btn:not(.btn-close),.history-payment-button,.history-work-button) {
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    width:auto; min-width:0; min-height:36px; height:auto; padding:7px 12px;
+    border-radius:8px; font-size:.84rem; font-weight:600; line-height:1.35;
+    white-space:normal; text-decoration:none;
+}
+body:is(.role-technician,.role-service-center) .main-content :is(.btn-primary-custom,.btn-outline-custom,summary.btn-primary-custom,summary.btn-outline-custom) {
+    align-self:flex-start; cursor:pointer;
+}
+body:is(.role-technician,.role-service-center) .main-content :is(.btn-primary-custom,.btn-outline-custom,summary.btn-primary-custom,summary.btn-outline-custom):focus-visible,
+body:is(.role-technician,.role-service-center) .provider-toolbar :is(input,select,a,button):focus-visible,
+body:is(.role-technician,.role-service-center) .ind-server-pager a:focus-visible {
+    outline:2px solid var(--c-teal);outline-offset:3px;
+}
+body:is(.role-technician,.role-service-center) .stats-grid {gap:16px;}
+body.role-technician .provider-three-stats {grid-template-columns:repeat(3,minmax(0,1fr));}
+body.role-technician .provider-single-content {grid-template-columns:minmax(0,1fr);}
+body.role-service-center .provider-dashboard-content {align-items:start;}
+body:is(.role-technician,.role-service-center) .stat-card {padding:16px;}
+body:is(.role-technician,.role-service-center) .main-content .panel {min-width:0;}
+body:is(.role-technician,.role-service-center) .main-content .provider-empty {
+    text-align:center; padding:28px 16px; min-height:0;
+}
+body:is(.role-technician,.role-service-center) .provider-empty i {font-size:27px;color:var(--c-teal);}
+body:is(.role-technician,.role-service-center) .provider-empty h3 {font-size:1.12rem;margin:8px 0 4px;color:var(--c-text);font-weight:650;}
+body:is(.role-technician,.role-service-center) .provider-empty p {font-size:.9rem;color:var(--c-muted);margin:0 0 12px;}
+body:is(.role-technician,.role-service-center) .provider-toolbar {
+    display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 12px;
+    padding:12px 0; margin:0 0 12px; min-width:0;
+}
+body:is(.role-technician,.role-service-center) .provider-toolbar label {
+    display:flex;flex-direction:column;gap:5px;flex:0 1 230px;min-width:0;
+    margin:0;font-size:.78rem;font-weight:600;color:var(--c-muted);
+}
+body:is(.role-technician,.role-service-center) .provider-toolbar :is(input,select) {
+    width:100%; height:36px; min-height:36px; padding:6px 10px; border-radius:8px;
+    border:1px solid var(--c-border);background-color:var(--c-white);color:var(--c-text);font-size:.84rem;
+}
+body:is(.role-technician,.role-service-center) .provider-toolbar select {padding-inline-end:32px;}
+body:is(.role-technician,.role-service-center) .provider-filter-actions {display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+body:is(.role-technician,.role-service-center) .provider-muted {color:var(--c-muted);font-size:.82rem;font-weight:400;}
+body:is(.role-technician,.role-service-center) .ind-server-pager {
+    display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;
+    width:100%;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--c-border);
+    color:var(--c-muted);font-size:.8rem;
+}
+body:is(.role-technician,.role-service-center) .ind-server-pager .ind-page-count {margin-inline-end:6px;white-space:nowrap;}
+body:is(.role-technician,.role-service-center) .ind-server-pager :is(a,.ind-current) {
+    display:inline-flex;justify-content:center;align-items:center;min-width:32px;height:32px;padding:0 6px;
+    border:1px solid var(--c-border);border-radius:7px;font-size:.8rem;font-weight:600;
+    line-height:1;color:var(--c-text);background:var(--c-white);text-decoration:none;
+}
+body:is(.role-technician,.role-service-center) .ind-server-pager .ind-current {background:#123B5D;color:#fff;border-color:#123B5D;}
+body:is(.role-technician,.role-service-center) .ind-server-pager a:hover {border-color:var(--c-teal);color:var(--c-teal);}
+body:is(.role-technician,.role-service-center) .table-wrap {overflow-x:auto;min-width:0;}
+body:is(.role-technician,.role-service-center) .data-table :is(th,td) {padding:12px 10px;vertical-align:middle;}
+body:is(.role-technician,.role-service-center) .job-card > div:first-child {min-width:0;overflow-wrap:anywhere;}
+body:is(.role-technician,.role-service-center) .job-actions {flex-wrap:wrap;max-width:100%;}
+body:is(.role-technician,.role-service-center) .request-actions {min-width:0;}
+body.role-service-center .provider-request-group {border:1px solid var(--c-border);border-radius:14px;background:var(--c-white);padding:14px;display:grid;gap:12px;}
+body.role-service-center .provider-request-group > :is(.job-card,.assign-panel) {border:0;box-shadow:none;margin:0;padding:12px;}
+body.role-service-center .provider-request-group .assign-panel {border-top:1px solid var(--c-border);border-radius:0;}
+body.role-service-center .provider-job-action {display:flex;}
+body.role-service-center .provider-photo img {width:112px;height:84px;object-fit:contain;background:var(--c-soft);border:1px solid var(--c-border);border-radius:8px;margin:6px 0;}
+body.role-service-center .provider-add-staff {padding:0;border:0;background:transparent;box-shadow:none;margin-bottom:8px;}
+body.role-service-center .provider-add-staff[open] {padding:16px;border:1px solid var(--c-border);background:var(--c-white);}
+body.role-service-center .provider-add-staff form {max-width:780px;}
+body.role-service-center .agent-cards {grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:14px;}
+body.role-service-center .agent-cards .tech-card {min-width:0;padding:18px;}
+body.role-service-center .agent-person {align-items:flex-start;flex-wrap:wrap;}
+body.role-service-center .agent-person > div {flex:1;min-width:0;overflow-wrap:anywhere;}
+body.role-service-center .agent-person .badge {margin-inline-start:0;}
+body.role-service-center .agent-cards .mini-stats {gap:12px;flex-wrap:wrap;}
+body.role-service-center .agent-plan {flex-wrap:wrap;align-items:center;}
+body.role-service-center .provider-profile-layout {grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:20px;align-items:start;}
+body.role-service-center .provider-profile-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;}
+body.role-service-center .provider-profile-fields .mb-3 {margin:0!important;min-width:0;}
+body.role-service-center .provider-profile-fields .form-label {font-size:.85rem;color:var(--c-muted);font-weight:600;}
+body.role-service-center .provider-profile-fields :is(.provider-field-wide,.provider-edit-link) {grid-column:1/-1;}
+body.role-service-center .provider-edit-link {justify-self:start;}
+body.role-technician .topbar .tp-subtitle {color:#d9e7ef!important;}
+body.role-technician .provider-chips {display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+body.role-technician .provider-chips span {border-radius:6px;padding:4px 7px;background:var(--c-mint);color:var(--c-text);font-size:.76rem;line-height:1.3;}
+body:is(.role-technician,.role-service-center) .provider-notice {
+    display:flex;align-items:center;gap:12px;padding:14px 10px;border-bottom:1px solid var(--c-border);min-width:0;
+}
+body:is(.role-technician,.role-service-center) .provider-notice.unread {border-inline-start:3px solid var(--c-teal);background:var(--c-soft);border-radius:8px;}
+body:is(.role-technician,.role-service-center) .provider-notice-icon {
+    display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:9px;background:var(--c-soft);color:var(--c-teal);
+}
+body:is(.role-technician,.role-service-center) .provider-notice-copy {flex:1;min-width:0;overflow-wrap:anywhere;}
+body:is(.role-technician,.role-service-center) .provider-notice-copy h3 {font-size:.95rem;color:var(--c-text);margin:0 0 5px;font-weight:650;}
+body:is(.role-technician,.role-service-center) .provider-notice-copy :is(p,summary) {font-size:.85rem;color:var(--c-text);margin:0 0 4px;}
+body:is(.role-technician,.role-service-center) .provider-notice-copy small {font-size:.75rem;color:var(--c-muted);}
+body:is(.role-technician,.role-service-center) .provider-unread-dot {display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c-teal);}
+body:is(.role-technician,.role-service-center) .provider-notices .panel-header {flex-wrap:wrap;gap:10px;}
+body.provider-access-page .pp-main {max-width:600px;padding:36px 20px 44px;}
+body.provider-access-page .pp-heading h1 {font-size:clamp(24px,3vw,32px);}
+body.provider-access-page .pp-card {padding:24px;border-radius:16px;}
+body.provider-access-page .pp-card-top {margin-bottom:16px;}
+body.provider-access-page .pp-price strong {font-size:clamp(30px,5vw,39px);}
+body.provider-access-page .pp-features {margin:16px 0;gap:8px;}
+body.provider-access-page .pp-button {display:inline-flex;align-items:center;justify-content:center;text-decoration:none;width:auto;min-height:36px;padding:9px 16px;font-size:.88rem;border-radius:8px;}
+body.provider-access-page .pp-button + .pp-button {margin-inline-start:8px;margin-top:8px;}
+body.provider-access-page .pp-nav {gap:12px;padding-inline:clamp(12px,5vw,64px);}
+body.provider-access-page .pp-account {min-width:0;}
+body.provider-access-page .pp-account-button {max-width:100%;}
+body.provider-access-page .pp-account-button > span:nth-child(2) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px;}
+body.provider-access-page .pp-account-menu {inset-inline-end:0;inset-inline-start:auto;}
+html[data-hm-theme="dark"] body.role-technician .tp-viewing .tp-fields > div {background:var(--c-soft);}
+html[data-hm-theme="dark"] body.role-technician .tp-viewing .tp-fields :is(label,.form-control:disabled,p) {color:var(--c-text);}
+html[data-hm-theme="dark"] body.provider-access-page :is(.pp-account-button,.pp-account-menu) {background:var(--c-white);color:var(--c-text);}
+html[data-hm-theme="dark"] body.provider-access-page .pp-features li {color:var(--c-text);}
+html[data-hm-theme="dark"] body.provider-access-page .pp-status.success {color:var(--c-teal);}
+html[data-hm-theme="dark"] body.provider-access-page .pp-button {background:#123B5D;color:#fff;}
+@media(max-width:1000px){
+    body.role-service-center .agent-cards {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:850px){
+    body.role-service-center .provider-profile-layout,body.role-service-center .provider-dashboard-content {grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:640px){
+    body.role-technician .provider-three-stats {grid-template-columns:repeat(2,minmax(0,1fr));}
+    body.role-service-center .agent-cards,body.role-service-center .provider-profile-fields {grid-template-columns:minmax(0,1fr);}
+    body:is(.role-technician,.role-service-center) .provider-toolbar label {flex:1 1 145px;}
+    body:is(.role-technician,.role-service-center) .provider-notice {flex-wrap:wrap;align-items:flex-start;}
+    body:is(.role-technician,.role-service-center) .provider-notice-copy {flex-basis:calc(100% - 48px);}
+    body:is(.role-technician,.role-service-center) .provider-notice form {padding-inline-start:48px;}
+    body.provider-access-page .pp-account-button > span:nth-child(2) {max-width:110px;}
+}
+@media(max-width:360px){
+    body.role-technician .provider-three-stats {grid-template-columns:1fr;}
+    body.provider-access-page .pp-account-button > span:nth-child(2) {display:none;}
+}
+body.role-service-center .provider-assign-label {display:grid;gap:6px;max-width:360px;margin:12px 0;font-size:.85rem;font-weight:600;color:var(--c-muted);}
+body.role-service-center .provider-assign-label .form-select {min-height:36px;font-size:.85rem;}
+body.role-technician .tp-identity .profile-meta {text-align:start;}
+html[data-hm-theme="dark"] body.role-technician :is(.tp-stats div,.tp-availability,.tp-editing .form-control[readonly]) {background:var(--c-soft);color:var(--c-text);border-color:var(--c-border);}
+html[data-hm-theme="dark"] body.role-technician :is(.tp-section h3,.tp-stats strong,.tp-fields label) {color:var(--c-text);}

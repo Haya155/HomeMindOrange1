@@ -24,12 +24,12 @@
     <link rel="stylesheet" href="~/css/ai-floating-assistant.css" asp-append-version="true">
     <link href="~/css/theme.css" rel="stylesheet" />
     <link href="~/css/logo.css" rel="stylesheet" />
-<link href="~/css/company-workspace.css" rel="stylesheet" />
+<link href="~/css/company-workspace.css" rel="stylesheet" asp-append-version="true" />
 }
 
 <div class="dashboard-layout">
     <!-- ================= NAVBAR ================= -->
-    <partial name="~/Views/Shared/_SharedAppNavbar_1f9334e6ae.cshtml" />
+    <partial name="~/Areas/Company/Views/Shared/_CompanyNavbar.cshtml" />
     <main class="main-content">
         <header class="topbar">
             <div class="topbar-title">
@@ -38,12 +38,6 @@
             </div>
         </header>
         <div class="page-stack">
-            <section class="stats-grid">
-                <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue"><i aria-hidden="true" class="bi bi-buildings"></i></span><span class="stat-caption">Locations</span></div><p class="stat-value" data-count="@ViewBag.Locations">@ViewBag.Locations</p><p class="stat-label">Registered sites</p></article>
-                <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-teal"><i aria-hidden="true" class="bi bi-cpu"></i></span><span class="stat-caption">Equipment</span></div><p class="stat-value" data-count="@ViewBag.Devices">@ViewBag.Devices</p><p class="stat-label">Devices managed</p></article>
-                <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-orange"><i aria-hidden="true" class="bi bi-people"></i></span><span class="stat-caption">Technicians</span></div><p class="stat-value" data-count="@ViewBag.Staff">@ViewBag.Staff</p><p class="stat-label">Company technicians</p></article>
-
-            </section>
             <div class="profile-layout">
                 <aside class="profile-side">
                     <article class="panel profile-identity">
@@ -74,19 +68,6 @@
                         @if (!Model.Locations.Any())
                         {
                             <li>No locations yet</li>
-                        }
-                    </ul>
-                </article>
-                <article class="panel">
-                    <div class="panel-header"><div><p class="panel-eyebrow">EQUIPMENT</p><h2>What we manage</h2></div></div>
-                    <ul class="chip-list">
-                        @foreach (var category in (List<string>)ViewBag.Categories)
-                        {
-                            <li>@category</li>
-                        }
-                        @if (ViewBag.Devices == 0)
-                        {
-                            <li>No equipment yet</li>
                         }
                     </ul>
                 </article>
@@ -132,7 +113,7 @@
                     else
                     {
 
-                        <p>No active subscription. @(subscription == null ? "Contact support if your plan is missing." : "Renewal is not available yet.")</p>
+                        <p>No active subscription. @(subscription == null ? "Contact support if your plan is missing." : "Renew from the subscription page.")</p>
                     }
                     <a class="btn-outline-custom" href="~/company-subscription">Manage Subscription</a>
                 </article>
@@ -150,10 +131,10 @@
 <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
 <!-- ================= MOBILE TAB BAR ================= -->
 <nav aria-label="Quick navigation" class="app-tabbar">
-    <a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
-    <a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
-    <a class="tab tab-main" href="~/company-requests"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
-    <a class="tab" href="~/company-reports"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
+    <a class="tab" href="@Url.Content("~/company-dashboard" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+    <a class="tab" href="@Url.Content("~/company-equipment" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-cpu"></i><span>Equipment</span></a>
+    <a class="tab tab-main" href="@Url.Content("~/company-requests" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-inbox"></i></span><span>Requests</span></a>
+    <a class="tab" href="@Url.Content("~/company-reports" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-bar-chart-line"></i><span>Reports</span></a>
     <label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
 </nav>
 <input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox" />
@@ -162,10 +143,11 @@
     <div class="more-handle"></div>
     <p class="more-title">More</p>
     <div class="more-grid">
-        <a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
+        <a class="more-item" href="@Url.Content("~/company-ai-assistant" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : ""))"><i aria-hidden="true" class="bi bi-stars"></i><span>AI Assistant</span></a>
+<a class="more-item" href="~/company-locations"><i aria-hidden="true" class="bi bi-buildings"></i><span>Locations</span></a>
         <a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-people"></i><span>Technicians</span></a>
-        <a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
-        <a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
+        <a class="more-item" href="@Url.Content("~/company-maintenance" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-journal-check"></i><span>Maintenance Log</span></a>
+        <a class="more-item" href="@Url.Content("~/company-warranty" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty &amp; Schedule</span></a>
         <a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-building-gear"></i><span>Company Profile</span></a>
         <a class="more-item" href="~/company-plans"><i aria-hidden="true" class="bi bi-stars"></i><span>Company Overview</span></a>
 

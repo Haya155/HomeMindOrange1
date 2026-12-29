@@ -101,4 +101,11 @@
     document.getElementById('sendServiceRequest').disabled = true;
   });
   update();
+  const active = device.selectedOptions[0]?.dataset.warranty === 'active';
+  const preferred = params.get(active ? 'preferredCenterId' : 'preferredTechnicianId');
+  if (preferred && device.value) {
+    const name = active ? 'ServiceCenterId' : 'TechnicianId';
+    const candidate = [...document.querySelectorAll('input[name="' + name + '"]')].find(input => input.value === preferred && !input.closest('.provider-card')?.hidden);
+    if (candidate) { candidate.checked = true; candidate.dispatchEvent(new Event('change')); }
+  }
 })();

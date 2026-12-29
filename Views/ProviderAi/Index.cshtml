@@ -4,6 +4,7 @@
     var work = ViewBag.WorkMode is true;
     var role = ViewBag.RoleName as string;
     var ar = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var assistantName = role == "Visitor" ? (ar ? "دليل HOMEmind" : "HOMEmind guide") : work ? (ar ? "مساعد HOMEmind" : "HOMEmind assistant") : "HOMEmind AI";
 }
 <!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name" dir="@(System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
@@ -127,6 +128,11 @@
                 }
             }
 
+            .chat-navigation { flex-shrink:0; padding:6px 12px; font-size:12px; }
+            .chat-navigation div { display:flex; flex-wrap:wrap; gap:8px; padding-top:6px; }
+            .chat-navigation a { color:inherit; text-decoration:underline; }
+            html[data-hm-theme="dark"], html[data-hm-theme="dark"] body { background:#0B2942; color:#fff; }
+            .chat-composer:has(input[type="hidden"]#aiFeature) { grid-template-columns:minmax(0,1fr) 44px 44px; }
             .chat-hint {
                 padding: 8px 12px 10px;
                 font-size: 10px;
@@ -145,19 +151,71 @@
                 font-size: 12px
             }
 
- </style>
+
+            .workspace-quota { padding:9px 14px; border-bottom:1px solid var(--c-border); flex-shrink:0; font-size:12px; color:var(--c-text); background:var(--c-white); }
+            .workspace-quota [data-access] { color:var(--c-muted); margin-inline-start:6px; }
+            .workspace-upgrade { display:inline-block; color:var(--c-teal); margin-top:4px; font-weight:700; }
+            .work-shortcuts summary,.chat-navigation summary { cursor:pointer; }
+            .chat-error { overflow-wrap:anywhere; }
+            html[data-hm-theme="dark"] .chat-error { color:#fca5a5; }
+
+            .provider-work-chat .chat-device-row { border-bottom:1px solid var(--c-border);padding:7px 12px; }
+            .provider-work-chat .clear-chat { background:var(--c-white);color:var(--c-text);border-color:var(--c-border); }
+            .provider-work-chat .chat-messages { padding:15px 12px;gap:12px;scrollbar-width:thin; }
+            .provider-work-chat .chat-message { max-width:94%; }
+            .provider-work-chat .chat-message.assistant { width:auto;max-width:94%; }
+            .provider-work-chat .chat-message .chat-bubble { max-width:calc(100% - 40px);font-size:14px;line-height:1.65;padding:10px 13px; }
+            .provider-work-chat .chat-message.assistant .chat-bubble { flex:0 1 auto; }
+            .provider-work-chat .chat-message.assistant .chat-bubble strong { color:var(--c-text); }
+            .provider-work-chat .chat-message.user .chat-bubble { border-radius:15px 5px 15px 15px; }
+            .provider-work-chat .chat-message.assistant .chat-bubble { border-radius:5px 15px 15px 15px; }
+            .chat-tools { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px 12px 4px;background:var(--c-white);border-top:1px solid var(--c-border);flex-shrink:0;min-width:0; }
+            .chat-tool { min-width:0; }
+            .chat-tool[open] { grid-column:1/-1; }
+            .chat-tool summary { display:flex;align-items:center;gap:7px;padding:9px 10px;list-style:none;background:var(--c-soft);color:var(--c-text);border:1px solid var(--c-border);border-radius:10px;font-size:12px;font-weight:650;cursor:pointer;min-width:0; }
+            .chat-tool summary::-webkit-details-marker { display:none; }
+            .chat-tool summary>.bi:first-child { color:var(--c-teal);font-size:15px; }
+            .tool-chevron { margin-inline-start:auto;color:var(--c-muted);font-size:10px; }
+            .chat-tool[open] .tool-chevron { transform:rotate(180deg); }
+            .chat-tool .chat-tool-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px 0 2px;max-height:21dvh;overflow:auto; }
+            .provider-work-chat .chat-tool-grid a,.provider-work-chat .chat-tool-grid button { display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;padding:9px 10px;border:1px solid var(--c-border);border-radius:9px;background:var(--c-white);color:var(--c-text);font:600 12px/1.4 Inter,Arial,sans-serif;text-decoration:none;white-space:normal;text-align:start;overflow-wrap:anywhere; }
+            .provider-work-chat .chat-tool-grid a:hover,.provider-work-chat .chat-tool-grid button:hover { color:var(--c-teal);border-color:var(--c-teal); }
+            .chat-tool-grid a .bi,.chat-tool-grid button .bi { flex:none;color:var(--c-teal); }
+            .company-equipment-choices { display:flex;flex-wrap:wrap;gap:6px;margin-top:10px; }
+            .company-equipment-choices select { width:100%;min-width:0;max-width:100%;padding:9px 10px;border:1px solid var(--c-border);border-radius:9px;background:var(--c-white);color:var(--c-text);font:inherit; }
+            .provider-work-chat .chat-composer { padding:8px 12px max(10px,env(safe-area-inset-bottom));gap:7px; }
+            .provider-work-chat .chat-composer textarea { border-radius:13px;min-height:43px;max-height:100px;line-height:1.4;font-size:14px; }
+            .provider-work-chat .chat-composer.no-voice { grid-template-columns:minmax(0,1fr) 40px; }
+            .provider-work-chat .chat-composer button { border-radius:12px;width:40px;height:40px; }
+            .chat-pending[hidden],.chat-error[hidden] { display:none!important; }
+            .chat-pending .chat-bubble { display:flex;align-items:center;gap:8px;color:var(--c-muted)!important;font-size:12px!important; }
+            .pending-dots { display:inline-flex;gap:4px;align-items:center; }
+            .pending-dots i { width:5px;height:5px;border-radius:50%;background:var(--c-teal);animation:chat-wait-pulse 1.2s infinite ease-in-out; }
+            .pending-dots i:nth-child(2) { animation-delay:.15s; }.pending-dots i:nth-child(3) { animation-delay:.30s; }
+            @@keyframes chat-wait-pulse { 0%,80%,100% { opacity:.4;transform:translateY(0); } 40% { opacity:1;transform:translateY(-3px); } }
+            @@media(prefers-reduced-motion:reduce) { .pending-dots i { animation:none; } }
+            @@media(max-width:380px) { .chat-tools { padding-inline:8px;gap:5px; }.chat-tool summary { padding:8px 6px;gap:4px; }.provider-work-chat .chat-composer { padding-inline:8px;gap:5px; }.provider-work-chat .chat-composer textarea { font-size:16px; } }
+ body[data-chat-role="Company"] .workspace-quota:not(.expanded) :is([data-access],progress,[data-expiry],.workspace-upgrade){display:none!important}
+            body[data-chat-role="Company"] .workspace-quota:not(.expanded){position:relative;padding:8px 12px}
+            body[data-chat-role="Company"] .workspace-quota [data-ai-count]{display:inline;margin-inline-start:8px;font-size:.8rem}
+            .hm-company-quota-toggle{float:inline-end;border:0;background:transparent;color:var(--c-text);padding:2px 8px}
+            body[data-chat-role="Company"] .chat-device-row{padding:5px 12px}
+            body[data-chat-role="Company"] .chat-tools{grid-template-columns:1fr;gap:5px;padding:5px 10px}
+            body[data-chat-role="Company"] .chat-tools .chat-tool:last-child{display:none}
+            </style>
 </head>
-<body class="@(work ? "provider-work-chat" : "")">
+<body class="@(work ? "provider-work-chat" : "")" data-chat-role="@role" data-work-mode="@(work ? "true" : "false")">
     <main class="chat-main">
         <section class="chat-card" aria-label="AI assistant conversation">
-  @if (!work && role != "Admin")
+  @if (role != "Admin" && role != "Visitor")
   {
-  <div id="aiSubscriptionStatus" data-url="@Url.Content("~/provider-ai-assistant/subscription")" style="padding:10px 16px;border-bottom:1px solid #dce8e8;flex-shrink:0;font-size:12px;color:#123B5D;background:#f5faf9;" aria-live="polite">
-    <strong data-plan>Loading AI plan...</strong>
-    <div data-count></div>
-    <progress aria-label="Daily AI messages used" max="1" style="width:100%;height:8px;accent-color:#2A9D8F;"></progress>
+  <div id="aiSubscriptionStatus" data-url="@Url.Content(work ? "~/provider-ai-assistant/subscription?mode=work" : "~/provider-ai-assistant/subscription")" class="workspace-quota" aria-live="polite">
+    @if(role == "Company"){ <button type="button" class="hm-company-quota-toggle" aria-expanded="false" aria-label="@(ar ? "تفاصيل الباقة" : "Plan details")"><i class="bi bi-chevron-down"></i></button> }
+    <strong data-plan>@(ar ? "جارٍ تحميل الباقة..." : "Loading AI plan...")</strong> <span data-access></span>
+    <div data-ai-count></div>
+    <progress aria-label="@(ar ? "الرسائل اليومية المتبقية" : "Daily AI messages remaining")" max="1" style="width:100%;height:8px;accent-color:#2A9D8F;"></progress>
     <div data-expiry></div><div data-notice role="status"></div>
-    <a href="@Url.Content("~/ai-plans")" target="_top" style="display:inline-block;margin-top:6px;color:#176e65;font-weight:700;">View AI plans / Upgrade</a>
+    <a href="@Url.Content("~/ai-plans")" target="_top" class="workspace-upgrade">@(ar ? "باقات الذكاء الاصطناعي" : "AI plans / Upgrade")</a>
   </div>
   }
             <div class="chat-device-row">
@@ -167,7 +225,7 @@
                 </form>
             </div>
             <div class="chat-messages" id="chatMessages" aria-live="polite">
-                <div class="chat-message assistant"><div class="chat-avatar"><span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span></div><div class="chat-bubble"><strong>@(work ? (ar ? "مساعد العمل" : "Work assistant") : "HOMEmind AI")</strong><p>@(work ? (role == "Company" ? (ar ? "أهلاً! اسألني عن الأجهزة والكفالات والصيانة والفواتير." : "Hi! Ask me about equipment, warranties, maintenance and invoices.") : role == "Admin" ? (ar ? "أهلاً! اسألني عن المستخدمين والطلبات والاشتراكات والتحقق." : "Hi! Ask me about users, requests, subscriptions and verifications.") : role == "ServiceCenter" ? (ar ? "أهلاً! اسألني عن الكفالات وفنيي المركز والتقارير." : "Hi! Ask me about warranty requests, center technicians and reports.") : (ar ? "أهلاً! اسألني عن طلباتك ومواعيدك ومدفوعاتك وتقييماتك." : "Hi! Ask me about your requests, appointments, payments and reviews.")) : (ar ? "أهلاً! كيف يمكنني مساعدتك؟" : "Hi! How can I help you?"))</p></div></div>
+                <div class="chat-message assistant"><div class="chat-avatar"><span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span></div><div class="chat-bubble"><strong>@assistantName</strong><p dir="auto">@(work ? (role == "Visitor" ? (ar ? "أهلاً! اسألني عن خدمات المنصة." : "Hi! Ask me about HOMEmind services.") : role == "Individual" ? (ar ? "أهلاً! اسألني عن أجهزتك وطلباتك وفواتيرك." : "Hi! Ask me about your devices, requests and invoices.") : role == "Company" ? (ar ? "أهلاً! اسألني عن الفروع والأجهزة وتكاليف الصيانة والاشتراكات." : "Hi! Ask me about branches, equipment, maintenance costs and subscriptions.") : role == "Admin" ? (ar ? "أهلاً! اسألني عن المستخدمين والطلبات والاشتراكات والتحقق." : "Hi! Ask me about users, requests, subscriptions and verifications.") : role == "ServiceCenter" ? (ar ? "أهلاً! اسألني عن الكفالات وفنيي المركز والتقارير." : "Hi! Ask me about warranty requests, center technicians and reports.") : (ar ? "أهلاً! اسألني عن طلباتك ومواعيدك ومدفوعاتك وتقييماتك." : "Hi! Ask me about your requests, appointments, payments and reviews.")) : (ar ? "أهلاً! كيف يمكنني مساعدتك؟" : "Hi! How can I help you?"))</p></div></div>
                 @if (Model != null)
                 {
                     foreach (var message in Model.Messages.Where(m => m.Sender == "User" || m.Sender == "AI" || m.Sender == "Work").OrderBy(m => m.AIMessageId))
@@ -185,17 +243,25 @@
                                     <span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span>
                                 }
                             </div>
-                            <div class="chat-bubble"><strong>@(isUser ? (ar ? "أنت" : "You") : (work ? (ar ? "مساعد العمل" : "Work assistant") : "HOMEmind AI"))</strong>@if (message.Sender == "Work")
+                            <div class="chat-bubble"><strong>@(isUser ? (ar ? "أنت" : "You") : assistantName)</strong>@if (message.Sender == "Work")
                                 {
                                     var lines = message.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries);
                                     var heading = lines.FirstOrDefault() ?? "";
                                     var subscription = heading.Contains("subscription", StringComparison.OrdinalIgnoreCase) || heading.Contains("اشتراك");
+                                    var comparePlans = role == "Company" && (heading.StartsWith("Company and AI subscriptions") || heading.StartsWith("اشتراك الشركة واشتراك الذكاء الاصطناعي منفصلان"));
                                     var earnings = heading.Contains("payments", StringComparison.OrdinalIgnoreCase) || heading.Contains("مدفوعات");
                                     var users = heading.Contains("accounts", StringComparison.OrdinalIgnoreCase) || heading.Contains("الحسابات");
                                     var verification = heading.Contains("verification", StringComparison.OrdinalIgnoreCase) || heading.Contains("التحقق");
                                     var staff = heading.Contains("technicians", StringComparison.OrdinalIgnoreCase) || heading.Contains("الفنيين");
                                     var review = heading.Contains("Reviews", StringComparison.OrdinalIgnoreCase) || heading.Contains("التقييمات");
-                                    var url = role == "Company" ? (subscription ? "/company-subscription" : message.Content.StartsWith("Warranty") || message.Content.StartsWith("ملخص الكفالات") ? "/company-warranty" : message.Content.StartsWith("Pending estimates") || message.Content.StartsWith("عروض الأسعار") ? "/company-estimate-approval" : message.Content.StartsWith("Unpaid invoices") || message.Content.StartsWith("الفواتير") ? "/company-invoice-payment" : message.Content.StartsWith("Monthly") || message.Content.StartsWith("ملخص الصيانة") ? "/company-reports" : message.Content.StartsWith("Active service") || message.Content.StartsWith("طلبات الخدمة") ? "/company-requests" : "/company-equipment") : subscription ? (role == "Admin" ? "/admin-subscriptions" : role == "ServiceCenter" ? "/service-center-subscription" : "/technician-subscription") : earnings && role == "Technician" ? "/technician-earnings" : users && role == "Admin" ? "/admin-users" : verification && role == "Admin" ? "/admin-business-verification" : staff && role == "ServiceCenter" ? "/service-center-staff" : review && role == "Technician" ? "/technician-history" : role == "Admin" ? "/admin-reports" : role == "ServiceCenter" ? "/service-center-requests" : "/technician-requests";
+                                    var url = role == "Individual" ? (subscription ? "/ai-plans" : heading.Contains("invoice", StringComparison.OrdinalIgnoreCase) || heading.Contains("الفواتير") ? "/services-history" : heading.Contains("request", StringComparison.OrdinalIgnoreCase) || heading.Contains("طلبات") ? "/services-history" : "/my-devices") : role == "Company" ? (subscription ? "/company-subscription" : message.Content.StartsWith("Warranty") || message.Content.StartsWith("ملخص الكفالات") ? "/company-warranty" : message.Content.StartsWith("Pending estimates") || message.Content.StartsWith("عروض الأسعار") ? "/company-estimate-approval" : message.Content.StartsWith("Unpaid invoices") || message.Content.StartsWith("الفواتير") ? "/company-invoice-payment" : message.Content.StartsWith("Monthly") || message.Content.StartsWith("ملخص الصيانة") ? "/company-reports" : message.Content.StartsWith("Active service") || message.Content.StartsWith("طلبات الخدمة") ? "/company-requests" : "/company-equipment") : subscription ? (role == "Admin" ? "/admin-subscriptions" : role == "ServiceCenter" ? "/service-center-subscription" : "/technician-subscription") : earnings && role == "Technician" ? "/technician-earnings" : users && role == "Admin" ? "/admin-users" : verification && role == "Admin" ? "/admin-business-verification" : staff && role == "ServiceCenter" ? "/service-center-staff" : review && role == "Technician" ? "/technician-history" : role == "Admin" ? "/admin-reports" : role == "ServiceCenter" ? "/service-center-requests" : "/technician-requests";
+                                    if (role == "Individual" && earnings) url = "/services-history";
+                                    if (role == "Company" && earnings) url = "/company-reports";
+                                    if (role == "Company" && (heading == "AI subscription" || heading == "اشتراك الذكاء الاصطناعي")) url = "/ai-plans";
+                                    if (role == "Company" && (heading.StartsWith("Equipment by branch") || heading.StartsWith("الأجهزة حسب الفرع"))) url = "/company-locations";
+                                    if (role == "Company" && (heading.StartsWith("Scheduled maintenance") || heading.StartsWith("الصيانة المجدولة"))) url = "/company-maintenance";
+                                    if (role == "Admin" && (heading.StartsWith("Contact messages") || heading.StartsWith("رسائل التواصل"))) url = "/admin-contact-messages";
+                                    if (role == "Admin" && (heading.StartsWith("Audit log") || heading.StartsWith("سجل التدقيق"))) url = "/admin-audit-logs";
                                     <div class="provider-work-result" dir="auto">
                                         <h3>@heading</h3>
                                         <div class="work-metrics">
@@ -204,66 +270,97 @@
                                             var split = line.IndexOf(':');
                                             var metric = split > 0 && decimal.TryParse(line.Substring(split + 1).Trim(), out _);
                                             if (metric) { <div class="work-metric"><span>@line.Substring(0, split)</span><b>@line.Substring(split + 1).Trim()</b></div> }
+                                            else if (comparePlans && (line == "Company subscription" || line == "AI subscription" || line == "اشتراك الشركة" || line == "اشتراك الذكاء الاصطناعي")) { <p class="work-detail"><strong>@line</strong></p> }
                                             else { <p class="work-detail">@line</p> }
                                         }
                                         </div>
-                                        <a class="work-result-link" target="_top" href="@url">@(subscription ? (ar ? "عرض الاشتراك" : "View subscription") : (ar ? "عرض التفاصيل" : "View details")) <i class="bi bi-arrow-right"></i></a>
+                                        @if (comparePlans) { <a class="work-result-link" target="_top" href="/company-subscription">@(ar ? "اشتراك الشركة" : "Company subscription")</a> <a class="work-result-link" target="_top" href="/ai-plans">@(ar ? "اشتراك الذكاء الاصطناعي" : "AI subscription")</a> }
+                                        else if (!heading.StartsWith("No matching branch") && !heading.StartsWith("لا يوجد فرع مطابق") && !heading.StartsWith("Multiple branches") && !heading.StartsWith("عدة فروع") && !heading.StartsWith("Notifications") && !heading.StartsWith("الإشعارات") && heading != "Request status" && heading != "حالة الطلب" && !heading.StartsWith("No accessible request") && !heading.StartsWith("لا يوجد طلب متاح")) { <a class="work-result-link" target="_top" href="@url">@(subscription ? (ar ? "عرض الاشتراك" : "View subscription") : (ar ? "عرض التفاصيل" : "View details")) <i class="bi bi-arrow-right"></i></a> }
                                     </div>
                                 }
                                 else { <p dir="auto" style="white-space:pre-wrap">@message.Content</p> }</div>
                         </div>
                     }
                 }
+                <div id="chatWaiting" class="chat-message assistant chat-pending" hidden role="status" aria-live="polite">
+                    <div class="chat-avatar"><span class="hm-chat-bot" aria-hidden="true"><i></i><i></i></span></div>
+                    <div class="chat-bubble"><span class="pending-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>@(ar ? "جارٍ إعداد الإجابة" : "Preparing your answer")</span></div>
+                </div>
             </div>
-            @if (TempData["AiError"] is string error)
+            @{ var error = TempData["AiError"] as string; }
+            <p class="chat-error" id="chatError" role="alert" hidden="@(string.IsNullOrWhiteSpace(error) ? "hidden" : null)">@error</p>
+            @if (work)
             {
-                <p class="chat-error" role="alert">@error</p>
-            }
-            <p class="typing-dots" id="chatWaiting" role="status">@(ar ? "جارٍ إعداد الإجابة..." : "HOMEmind AI is thinking...")</p>
-            @if (work) {
-            <details class="work-shortcuts"><summary>@(ar ? "اختصارات العمل" : "Quick actions")</summary><div class="technician-ai-suggestions" aria-label="Work shortcuts">
-                @foreach (var shortcut in (role == "Company" ? new[] { ("Equipment overview", "ملخص الأجهزة"), ("Warranty overview", "ملخص الكفالات"), ("Maintenance due", "الصيانة المستحقة"), ("Active requests", "طلبات الخدمة النشطة"), ("Pending estimates", "عروض الأسعار المعلقة"), ("Unpaid invoices", "الفواتير غير المدفوعة"), ("Monthly report", "تقرير شهري"), ("Locations", "المواقع"), ("Subscription", "الاشتراك") } : role == "Admin" ? new[] { ("Platform users", "مستخدمو المنصة"), ("Pending verifications", "طلبات التحقق"), ("Platform requests", "طلبات المنصة"), ("Subscriptions", "الاشتراكات"), ("Monthly report", "تقرير شهري") } : role == "ServiceCenter" ? new[] { ("Warranty requests", "طلبات الكفالة"), ("My technicians", "فنيو المركز"), ("My reviews", "تقييماتي"), ("Monthly report", "تقرير شهري"), ("Subscription", "الاشتراك") } : new[] { ("My requests", "طلبات الخدمة"), ("My earnings", "أرباحي"), ("My reviews", "تقييماتي"), ("Today’s appointments", "مواعيد اليوم"), ("Pending requests", "الطلبات الجديدة"), ("Waiting for approval", "بانتظار الموافقة"), ("Monthly report", "تقرير شهري"), ("Subscription", "الاشتراك") }))
-                {
-                    <button type="button" data-prompt="@(ar ? shortcut.Item2 : shortcut.Item1)">@(ar ? shortcut.Item2 : shortcut.Item1)</button>
-                }
-            </div></details>
-            <a class="provider-ai-link" href="@Url.Content(role == "Company" ? "~/company-ai-assistant" : "~/provider-ai-assistant")" target="_top">@(ar ? "فتح مساعد الذكاء الاصطناعي" : "Open AI assistant")</a>
+                <div class="chat-tools" aria-label="@(ar ? "اختصارات وروابط" : "Shortcuts and links")">
+                    <details class="chat-tool">
+                        <summary><i class="bi bi-lightning-charge" aria-hidden="true"></i> @(ar ? "أسئلة سريعة" : "Quick questions") <i class="bi bi-chevron-down tool-chevron" aria-hidden="true"></i></summary>
+                        <div class="chat-tool-grid technician-ai-suggestions">
+                            @if (role == "Visitor")
+                            {
+                                <button type="button" data-prompt="@(ar ? "شو خدمات الموقع؟" : "What services do you offer?")"><i class="bi bi-grid" aria-hidden="true"></i> @(ar ? "الخدمات" : "Services")</button>
+                                <button type="button" data-prompt="@(ar ? "كيف بشتغل الموقع؟" : "How does HOMEmind work?")"><i class="bi bi-signpost-split" aria-hidden="true"></i> @(ar ? "كيف تبدأ" : "How it works")</button>
+                                <button type="button" data-prompt="@(ar ? "كم تكلفة الاشتراك؟" : "How much is a subscription?")"><i class="bi bi-tag" aria-hidden="true"></i> @(ar ? "الأسعار" : "Pricing")</button>
+                                <button type="button" data-prompt="@(ar ? "كيف أتواصل مع الدعم؟" : "How do I contact support?")"><i class="bi bi-headset" aria-hidden="true"></i> @(ar ? "الدعم" : "Support")</button>
+                            }
+                            else
+                            {
+                                if (role == "Company")
+                                {
+                                    <button type="button" data-company-add-device><i class="bi bi-plus-circle" aria-hidden="true"></i> @(ar ? "إضافة جهاز" : "Add a device")</button>
+                                }
+                                foreach (var shortcut in HomeMindOrange1.Services.ChatbotOperations.ForRole(role ?? "").Where(o => !string.IsNullOrEmpty(o.Query)))
+                                {
+                                    <button type="button" data-prompt="@(ar ? shortcut.Arabic : shortcut.Query)">@(ar ? shortcut.Arabic : shortcut.Query)</button>
+                                }
+                            }
+                        </div>
+                    </details>
+                    <details class="chat-tool">
+                        <summary><i class="bi bi-link-45deg" aria-hidden="true"></i> @(ar ? "روابط مفيدة" : "Useful links") <i class="bi bi-chevron-down tool-chevron" aria-hidden="true"></i></summary>
+                        <div class="chat-tool-grid">
+                            @{
+                                var navigation = role switch {
+                                    "Visitor" => new[] { ("/login?returnUrl=%2Fhome%3Fchat%3D1", "Sign in", "تسجيل الدخول"), ("/services", "Services", "الخدمات"), ("/company-plans", "For companies", "للشركات"), ("/contact-us", "Contact us", "اتصل بنا"), ("/login?signup=true", "Create account", "إنشاء حساب") },
+                                    "Individual" => new[] { ("/dashboard", "Dashboard", "لوحة التحكم"), ("/my-devices", "Devices", "الأجهزة"), ("/notifications", "Notifications", "الإشعارات"), ("/ai-plans", "AI plans", "باقات الذكاء الاصطناعي"), ("/ai-assistant/diagnosis", "Device diagnosis", "تشخيص الأجهزة") },
+                                    "Company" => new[] { ("/company-dashboard", "Dashboard", "لوحة التحكم"), ("/company-requests", "Requests", "الطلبات"), ("/company-notifications", "Notifications", "الإشعارات"), ("/company-subscription", "Subscription", "الاشتراك"), ("/ai-plans", "AI subscription", "اشتراك الذكاء الاصطناعي"), ("/company-ai-assistant/diagnosis", "Device diagnosis", "تشخيص الأجهزة") },
+                                    "Technician" => new[] { ("/technician-dashboard", "Dashboard", "لوحة التحكم"), ("/technician-requests", "Requests", "الطلبات"), ("/technician-notifications", "Notifications", "الإشعارات"), ("/technician-subscription", "Subscription", "الاشتراك"), ("/provider-ai-assistant", "AI assistant", "مساعد الذكاء الاصطناعي") },
+                                    "ServiceCenter" => new[] { ("/service-center-dashboard", "Dashboard", "لوحة التحكم"), ("/service-center-requests", "Requests", "الطلبات"), ("/service-center-notifications", "Notifications", "الإشعارات"), ("/service-center-subscription", "Subscription", "الاشتراك"), ("/provider-ai-assistant", "AI assistant", "مساعد الذكاء الاصطناعي") },
+                                    "Admin" => new[] { ("/admin-dashboard", "Dashboard", "لوحة التحكم"), ("/admin-requests", "Requests", "الطلبات"), ("/admin-users", "User management", "إدارة المستخدمين"), ("/admin-contact-messages", "Contact messages", "رسائل التواصل"), ("/admin-audit-logs", "Audit log", "سجل التدقيق"), ("/admin-subscriptions", "Subscriptions", "الاشتراكات") },
+                                    _ => Array.Empty<(string, string, string)>()
+                                };
+                            }
+                            @foreach (var link in navigation)
+                            {
+                                @if (link.Item1.EndsWith("/diagnosis", StringComparison.Ordinal))
+                                {
+                                    <a href="@Url.Content("~" + link.Item1)" data-hm-diagnosis>@(ar ? link.Item3 : link.Item2)</a>
+                                }
+                                else
+                                {
+                                    <a href="@Url.Content("~" + link.Item1)" target="_top">@(ar ? link.Item3 : link.Item2) <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                                }
+                            }
+                            @if (role == "Individual") { <a href="@Url.Content("~/mindo")">@(ar ? "العودة إلى Mindo" : "Back to Mindo")</a> }
+                        </div>
+                    </details>
+                </div>
             }
             <form id="chatForm" class="chat-composer" method="post" enctype="multipart/form-data" action="@Url.Content(work ? "~/provider-ai-assistant/ask?mode=work" : "~/provider-ai-assistant/ask")">
                 @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model?.AIConversationId" />
-                @if (work) { <input type="hidden" id="aiFeature" name="featureName" value="GeneralQuestions" /> } else { <select id="aiFeature" name="featureName" aria-label="AI feature" style="max-width:180px"><option value="GeneralQuestions">General questions</option><option value="MaintenanceAdvice">Maintenance advice</option><option value="BasicDiagnosis" selected>Basic diagnosis</option><option value="AdvancedDiagnosis">Advanced diagnosis (Premium)</option><option value="DeviceSpecificDiagnosis">Model-specific diagnosis (Premium)</option><option value="ImageAnalysis">Image analysis (Premium)</option></select><div id="aiImagePanel" hidden><label for="aiImage">Fault photo (max 4 MB)</label><input id="aiImage" name="image" type="file" accept="image/jpeg,image/png" disabled /></div> }<textarea id="chatInput" name="question" rows="2" maxlength="1200" placeholder="@(ar ? "اكتب رسالتك..." : "Write your message...")" aria-label="Your message" dir="auto" required></textarea>
-                <button type="submit" aria-label="Send message"><i class="bi bi-send-fill"></i></button>
+                <input type="hidden" name="id" value="@(Model != null && Model.AIConversationId > 0 ? Model.AIConversationId.ToString() : "")" />
+                @if (work) { <input type="hidden" id="aiFeature" name="featureName" value="GeneralQuestions" /> } else { <select id="aiFeature" name="featureName" aria-label="AI feature" style="max-width:180px"><option value="GeneralQuestions">General questions</option><option value="MaintenanceAdvice">Maintenance advice</option><option value="BasicDiagnosis" selected>Basic diagnosis</option><option value="AdvancedDiagnosis">Advanced diagnosis (Premium)</option><option value="DeviceSpecificDiagnosis">Model-specific diagnosis (Premium)</option><option value="ImageAnalysis">Image analysis (Premium)</option></select><div id="aiImagePanel" hidden><label for="aiImage">Fault photo (max 4 MB)</label><input id="aiImage" name="image" type="file" accept="image/jpeg,image/png" disabled /></div> }<textarea id="chatInput" name="question" rows="2" maxlength="1200" placeholder="@(ar ? "اكتب رسالتك..." : "Write your message...")" aria-label="@(ar ? "رسالتك" : "Your message")" dir="auto" required></textarea>
+                <button type="submit" aria-label="@(ar ? "إرسال الرسالة" : "Send message")"><i class="bi bi-send-fill"></i></button>
             </form>
             @if (!work) { <p class="chat-hint"><i class="bi bi-shield-check"></i> AI suggests safe checks. A technician confirms the actual fault.</p> }
         </section>
     </main>
-    <script>
-            const feature = document.getElementById('aiFeature'), photo = document.getElementById('aiImage'), panel = document.getElementById('aiImagePanel');
-            if (photo && panel) feature.addEventListener('change',()=>{panel.hidden=feature.value!=='ImageAnalysis';photo.disabled=panel.hidden;photo.required=!panel.hidden;if(panel.hidden)photo.value='';});
-            const messages = document.getElementById('chatMessages');
-            messages.scrollTop = messages.scrollHeight;
-            const chatForm = document.getElementById('chatForm'), chatInput = document.getElementById('chatInput'), submitButton = chatForm.querySelector('button[type="submit"]');
-            document.querySelectorAll('.technician-ai-suggestions button').forEach(button => button.addEventListener('click', () => { feature.value = "GeneralQuestions"; feature.dispatchEvent(new Event("change")); chatInput.value = button.dataset.prompt; chatInput.focus(); button.closest("details")?.removeAttribute("open"); chatForm.requestSubmit(); }));
-            const voiceButton = document.createElement('button'); voiceButton.type = 'button'; voiceButton.className = 'ai-voice-button'; voiceButton.setAttribute('aria-label', 'Speak your message'); voiceButton.title = 'Speak your message'; voiceButton.innerHTML = '<i class="bi bi-mic-fill"></i>'; submitButton.before(voiceButton);
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (SpeechRecognition) {
-                const recognition = new SpeechRecognition(); recognition.lang = document.documentElement.lang || 'en-US'; recognition.interimResults = false; recognition.continuous = false;
-                recognition.onstart = () => voiceButton.classList.add('is-listening');
-                recognition.onend = () => voiceButton.classList.remove('is-listening');
-                recognition.onresult = e => { sessionStorage.setItem('hm-provider-speak', '1'); chatInput.value = e.results[0][0].transcript; chatInput.focus(); };
-                voiceButton.addEventListener('click', () => { try { recognition.start(); } catch {} });
-            } else { voiceButton.disabled = true; voiceButton.title = 'Voice input is not supported in this browser'; }
-            if (sessionStorage.getItem('hm-provider-speak') === '1') {
-                sessionStorage.removeItem('hm-provider-speak'); const replies = document.querySelectorAll('.chat-message.assistant .chat-bubble p'); const latest = replies[replies.length - 1]?.textContent?.trim();
-                if (latest && 'speechSynthesis' in window) { const utterance = new SpeechSynthesisUtterance(latest); utterance.lang = document.documentElement.lang || 'en-US'; speechSynthesis.speak(utterance); }
-            }
-            chatForm.addEventListener('submit', function () {
-                document.getElementById('chatWaiting').style.display = 'block';
-                this.querySelectorAll('button').forEach(button => button.disabled = true);
-            });
-    </script>
-@if (!work) { <script src="~/js/ai-subscription-status.js" asp-append-version="true"></script> }
+    @if (work && role == "Company")
+    {
+        <script src="~/js/company-equipment-chat.js" asp-append-version="true"></script>
+    }
+    <script src="~/js/provider-chat.js" asp-append-version="true"></script>
+@if (role != "Admin" && role != "Visitor") { <script src="~/js/ai-subscription-status.js" asp-append-version="true"></script> }
 <script src="~/js/hm-language.js" asp-append-version="true"></script>
+<script>document.querySelector('.hm-company-quota-toggle')?.addEventListener('click',function(){const expanded=this.closest('.workspace-quota').classList.toggle('expanded');this.setAttribute('aria-expanded',String(expanded));});</script>
 </body>
 </html>

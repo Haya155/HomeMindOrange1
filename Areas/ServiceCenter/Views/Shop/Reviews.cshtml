@@ -1,0 +1,31 @@
+@model List<HomeMindOrange1.Models.ShopProductReview>
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    ViewData["Title"] = ar ? "مراجعات المنتجات" : "Product reviews";
+    ViewData["BodyClass"] = "app-page role-service-center shop-page";
+    int page = ViewBag.Page, count = ViewBag.Count;
+}
+@section Head { <partial name="~/Views/Shared/_ShopHead.cshtml" /> }
+<div class="dashboard-layout">
+    <partial name="~/Views/Shared/_SharedAppNavbar_a4906b1000.cshtml" />
+    <main class="main-content hm-shop" dir="@(ar ? "rtl" : "ltr")">
+        <nav class="shop-breadcrumb"><a href="/service-center-products">@(ar ? "المنتجات" : "Products")</a> / @(ar ? "المراجعات" : "Reviews")</nav>
+        <header class="shop-intro"><div><h1>@(ar ? "مراجعات المنتجات" : "Product reviews")</h1><p>@count @(ar ? "تقييم من مشترين موثقين" : "verified buyer reviews")</p></div></header>
+        <section class="shop-description-panel shop-review-panel">
+            @if (ViewBag.ProductId != null) { <a class="shop-outline" href="/service-center-products/reviews">@(ar ? "كل المنتجات" : "All products")</a> }
+            @if (!Model.Any()) { <p>@(ar ? "لم تصل مراجعات بعد." : "No reviews received yet.")</p> }
+            @foreach (var r in Model)
+            {
+                <article class="shop-review-entry">
+                    <h3>@r.ShopProduct.Name</h3><div><strong class="shop-rating"><i class="bi bi-star-fill"></i> @r.Rating / 5</strong><span class="shop-verified"><i class="bi bi-patch-check"></i> @(ar ? "شراء موثق" : "Verified purchase")</span><small>@r.UpdatedAt.AddHours(3).ToString("dd MMM yyyy")</small></div>
+                    <p>@r.Comment</p>
+                </article>
+            }
+            <nav class="shop-pages">
+                @if (page > 1) { <a href="@Url.Action("Reviews", new { productId = ViewBag.ProductId, page = page - 1 })">@(ar ? "السابق" : "Previous")</a> }
+                @if (page * 30 < count) { <a href="@Url.Action("Reviews", new { productId = ViewBag.ProductId, page = page + 1 })">@(ar ? "التالي" : "Next")</a> }
+            </nav>
+        </section>
+    </main>
+    <partial name="~/Views/Shared/_SharedAppFooter_1234b78853.cshtml" />
+</div>

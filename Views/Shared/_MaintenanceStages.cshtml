@@ -1,0 +1,43 @@
+@using HomeMindOrange1.Services
+@model HomeMindOrange1.Models.ServiceRequest
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    string T(string en, string arabic) => ar ? arabic : en;
+    var stage = MaintenanceWorkflow.Stage(Model);
+    var warranty = Model.ServiceCenterId.HasValue && Model.WarrantyStatus == "UnderWarranty";
+    var closed = stage is "Cancelled" or "Rejected" or "Escalated";
+    var labels = warranty ? new[] { T("Request", "الطلب"), T("Assignment", "التعيين"), T("Repair", "الصيانة"), T("Completed", "مكتمل") }
+        : new[] { T("Request", "الطلب"), T("Inspection & Estimate", "الفحص والتقدير"), T("Approval", "الموافقة"), T("Repair", "الصيانة"), T("Invoice", "الفاتورة"), T("Completed", "مكتمل") };
+    int current = warranty ? stage switch { "WarrantyAssigned" or "Assigned" => 1, "InProgress" => 2, "Completed" => 3, _ => 0 }
+        : stage switch { "Assigned" or "EstimateRejected" => 1, "WaitingApproval" or "EstimateApproved" => 2, "InProgress" or "RepairStarted" => 3, "AwaitingPayment" or "AwaitingCashConfirmation" or "AwaitingTechnicianSignature" => 4, "Completed" => 5, _ => 0 };
+    var next = stage switch {
+        "Pending" => T("Waiting for the selected provider to accept.", "بانتظار قبول مقدم الخدمة."),
+        "Assigned" => T("The technician must inspect the appliance and send an estimate.", "على الفني فحص الجهاز وإرسال التقدير."),
+        "WarrantyAssigned" => T("The assigned service center will start the warranty service.", "سيبدأ المركز المعتمد الصيانة."),
+        "WaitingApproval" => T("The customer must approve or reject the estimate.", "على المستخدم الموافقة على التقدير أو رفضه."),
+        "EstimateApproved" => T("Estimate approved. The technician can start the repair.", "تمت الموافقة؛ يمكن للفني بدء الصيانة."),
+        "EstimateRejected" => T("The technician can revise the estimate.", "يمكن للفني تعديل التقدير."),
+        "InProgress" => T("The technician is repairing and testing the device.", "الفني يقوم بالصيانة والفحص."),
+        "AwaitingPayment" => T("The customer reviews the report, signs and pays the invoice.", "يراجع المستخدم التقرير ويوقع الفاتورة ويدفع."),
+        "AwaitingCashConfirmation" => T("The technician confirms receipt and signs the final invoice if required.", "يؤكد الفني استلام المبلغ ويوقع الفاتورة عند الحاجة."),
+        "AwaitingTechnicianSignature" => T("Payment has been verified. The technician must sign to close the request.", "تم التحقق من الدفع، وعلى الفني التوقيع لإغلاق الطلب."),
+        "Completed" => T("Service completed.", "اكتملت الخدمة."),
+        _ => MaintenanceWorkflow.Label(stage, ar)
+    };
+}
+<div class="hm-cycle" dir="@(ar ? "rtl" : "ltr")">
+    <div class="hm-cycle-now @MaintenanceWorkflow.Tone(stage)">
+        <i class="bi @(stage == "InProgress" ? "bi-tools hm-cycle-motion" : stage == "Completed" ? "bi-check-circle" : "bi-clock-history")" aria-hidden="true"></i>
+        <div><strong>@MaintenanceWorkflow.Label(stage, ar)</strong><small>@next</small></div>
+    </div>
+    @if (!closed) {
+        <ol class="hm-cycle-steps" aria-label="@T("Service stages", "مراحل الخدمة")">
+        @for (int i = 0; i < labels.Length; i++) {
+            var finished = i < current || stage == "Completed";
+            <li class="@(finished ? "done" : i == current ? "current" : "future")" aria-current="@(i == current && !finished ? "step" : null)">
+                <span class="hm-cycle-dot"><i class="bi @(finished ? "bi-check-lg" : i == current ? "bi-circle-fill" : "bi-circle")"></i></span><span>@labels[i]</span>
+            </li>
+        }
+        </ol>
+    }
+</div>

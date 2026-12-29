@@ -1,0 +1,16 @@
+@model IEnumerable<HomeMindOrange1.Models.Device>
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+    var today = HomeMindOrange1.Services.JordanTime.Today;
+}
+<div class="hm-device-picker">
+    <select id="chatDevice" aria-label="@(ar ? "اختر الجهاز" : "Choose device")">
+        <option value="">@(ar ? "اختر الجهاز" : "Choose device")</option>
+        @foreach (var device in Model)
+        {
+            var state = !device.WarrantyEndDate.HasValue ? "unknown" : device.WarrantyEndDate.Value.Date >= today ? "active" : "expired";
+            var label = state == "active" ? (ar ? "تحت الكفالة" : "Under warranty") : state == "expired" ? (ar ? "الكفالة منتهية" : "Warranty expired") : (ar ? "الكفالة غير مسجلة" : "Warranty not recorded");
+            <option value="@device.DeviceId" data-name="@device.Name" data-warranty="@state">@device.Name — @label</option>
+        }
+    </select>
+</div>

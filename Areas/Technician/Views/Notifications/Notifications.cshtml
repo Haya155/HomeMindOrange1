@@ -1,5 +1,6 @@
 @model IEnumerable<HomeMindOrange1.Models.Notification>
 @{
+    ViewData["ProviderNotificationPath"] = "technician-notifications";
     ViewData["Title"] = "Notifications | HOMEmind";
     ViewData["BodyClass"] = "app-page role-technician";
 }
@@ -28,39 +29,9 @@
 <p class="eyebrow">TECHNICIAN WORKSPACE</p>
 <h1>Notifications</h1>
 </div>
-</header><div class="page-stack">
-<form method="post" action="@Url.Content("~/technician-notifications/read-all")">
-    @Html.AntiForgeryToken()
-    <button class="btn btn-outline-secondary" type="submit">Mark all as read</button>
-</form>
-@if (!Model.Any())
-{
-    <article class="panel"><h2>No notifications yet</h2></article>
-}
-@foreach (var notification in Model)
-{
-    <article class="panel" style="@(notification.IsRead ? "" : "border-left:4px solid #2A9D8F")">
-        <div class="panel-header"><div>
-            <p class="panel-eyebrow">@(notification.IsRead ? "Read" : "New")</p>
-            <h2>@notification.Title</h2>
-        </div></div>
-        <p class="stat-label">@notification.Message</p>
-        <small>@notification.CreatedAt.AddHours(3).ToString("dd MMM yyyy, hh:mm tt")</small>
-        <form method="post" action="@Url.Content("~/technician-notifications/read")" class="mt-3">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="id" value="@notification.NotificationId" />
-            @if (!notification.IsRead)
-            {
-                <button class="btn btn-outline-secondary" type="submit">Mark as read</button>
-            }
-            @if (Url.IsLocalUrl(notification.TargetUrl))
-            {
-                <button class="btn btn-outline-secondary" type="submit" name="open" value="true">View details</button>
-            }
-        </form>
-    </article>
-}
-</div><partial name="~/Views/Shared/_SharedAdminFooter_7d6b92fb91.cshtml" /></main>
+</header>
+<partial name="~/Views/Shared/_ProviderNotifications.cshtml" model="Model" />
+<partial name="~/Views/Shared/_SharedAdminFooter_7d6b92fb91.cshtml" /></main>
 <!-- ================= FOOTER ================= -->
 <partial name="~/Views/Shared/_SharedAppFooter_c72404f3d3.cshtml" />
 <!-- ================= MOBILE TAB BAR ================= -->

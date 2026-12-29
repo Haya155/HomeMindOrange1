@@ -1,0 +1,148 @@
+@model HomeMindOrange1.Models.ContactMessage
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string T(string en, string arabic) => ar ? arabic : en;
+    ViewData["Title"] = T("Contact message | HOMEmind", "رسالة التواصل | HOMEmind");
+    var search = (string?)ViewBag.Search ?? "";
+    var filter = (string?)ViewBag.Filter ?? "";
+    var currentPage = (int)ViewBag.PageNumber;
+    var replyText = (string?)ViewBag.ReplyText ?? "";
+    var replyError = (string?)ViewBag.ReplyError;
+    var replyHistory = (List<HomeMindOrange1.Models.ContactMessageReply>)ViewBag.ReplyHistory;
+    var replyId = (Guid)ViewBag.ReplyId;
+    var replyFeedback = TempData[$"ContactReplyFeedback:{Model.ContactMessageId}"] as string;
+}
+@section Head {
+    <partial name="~/Areas/Admin/Views/Shared/_AdminContactHead.cshtml" />
+}
+<div class="dashboard-layout">
+    @await Component.InvokeAsync("AdminSidebar")
+    <main class="main-content">
+        <partial name="~/Areas/Admin/Views/Shared/_AdminContactTopbar.cshtml" />
+        <div class="page-stack hm-contact-inbox">
+            <div>
+                <a class="btn-outline-custom hm-inbox-back" asp-route="AdminContactInbox" asp-route-search="@search" asp-route-filter="@filter" asp-route-pageNumber="@currentPage">
+                    <i class="bi bi-arrow-left hm-inbox-chevron" aria-hidden="true"></i> @T("Back to inbox", "العودة إلى صندوق الوارد")
+                </a>
+            </div>
+            <article class="panel hm-inbox-panel hm-inbox-detail">
+                <div class="hm-inbox-detail-header">
+                    <span class="hm-inbox-icon"><i class="bi bi-envelope-open" aria-hidden="true"></i></span>
+                    <div>
+                        <p class="hm-inbox-label">@T("Subject", "الموضوع")</p>
+                        <h2 dir="auto" data-hm-no-translate>@Model.Subject</h2>
+                    </div>
+                </div>
+                <dl class="hm-inbox-details">
+                    <div>
+                        <dt>@T("Sender", "المرسل")</dt>
+                        <dd dir="auto" data-hm-no-translate>@Model.FullName</dd>
+                    </div>
+                    <div>
+                        <dt>@T("Email address", "البريد الإلكتروني")</dt>
+                        <dd dir="auto" data-hm-no-translate>@Model.Email</dd>
+                    </div>
+                    <div>
+                        <dt>@T("Received", "تاريخ الاستلام")</dt>
+                        <dd data-hm-no-translate>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</dd>
+                    </div>
+                </dl>
+                <section class="hm-inbox-message">
+                    <h3>@T("Message", "الرسالة")</h3>
+                    <div dir="auto" data-hm-no-translate class="hm-inbox-body">@Model.Message</div>
+                </section>
+            </article>
+            @if (replyHistory.Count > 0)
+            {
+                <article class="panel hm-inbox-panel hm-inbox-detail">
+                    <h2>@T("Reply history", "سجل الردود")</h2>
+                    <div class="hm-inbox-reply-history">
+                        @foreach (var entry in replyHistory)
+                        {
+                            var sent = entry.SentAt.HasValue;
+                            var failed = entry.FailedAt.HasValue && !sent;
+                            var recordDate = entry.SentAt ?? entry.FailedAt ?? entry.CreatedAt;
+                            <section class="hm-inbox-reply-entry">
+                                <header class="hm-inbox-reply-meta">
+                                    <span class="hm-inbox-reply-outcome @(sent ? "is-success" : "is-unconfirmed")">
+                                        <i class="bi @(sent ? "bi-check-circle" : "bi-info-circle")" aria-hidden="true"></i>
+                                        @(sent ? T("Email sent", "تم الإرسال") : failed ? T("Email not confirmed", "لم يتأكد الإرسال") : T("Email result not recorded", "نتيجة الإرسال غير مسجلة"))
+                                    </span>
+                                    <time data-hm-no-translate>@recordDate.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</time>
+                                </header>
+                                <div dir="auto" data-hm-no-translate class="hm-inbox-body">@entry.Body</div>
+                            </section>
+                        }
+                    </div>
+                </article>
+            }
+            <article class="panel hm-inbox-panel hm-inbox-detail">
+                <h2>@T("Reply to sender", "الرد على المرسل")</h2>
+                <p class="hm-inbox-label">@T("Your reply will be sent by email to", "سيصل ردّك عبر البريد الإلكتروني إلى") <span data-hm-no-translate dir="auto">@Model.Email</span></p>
+                @if (replyFeedback == "sent")
+                {
+                    <p class="hm-inbox-feedback is-success" role="status">@T("Email reply sent and saved in history.", "تم إرسال الرد وحفظه في سجل الردود.")</p>
+                }
+                else if (replyFeedback == "duplicate")
+                {
+                    <p class="hm-inbox-feedback" role="status">@T("This reply attempt is already recorded. Check the history before sending again.", "محاولة الرد مسجلة مسبقاً. راجع سجل الردود قبل الإرسال مرة أخرى.")</p>
+                }
+                else if (replyFeedback == "outcome")
+                {
+                    <p class="hm-inbox-feedback is-error" role="alert">@T("The reply was saved, but the email result could not be recorded. Check email delivery before trying again.", "تم حفظ الرد، لكن تعذر تسجيل نتيجة الإرسال. تحقق من البريد قبل إعادة المحاولة.")</p>
+                }
+                else if (replyFeedback == "send")
+                {
+                    <p class="hm-inbox-feedback is-error" role="alert">@T("Email sending was not confirmed. The reply is saved in history and restored below. Check the connection before retrying.", "لم يتأكد إرسال البريد. تم حفظ الرد في السجل وإعادته إلى النموذج. تحقق من الاتصال قبل إعادة المحاولة.")</p>
+                }
+                @if (replyError != null)
+                {
+                    var error = replyError switch
+                    {
+                        "invalid" => T("Enter a reply of up to 2,000 characters.", "اكتب رداً لا يتجاوز 2000 حرف."),
+                        "address" => T("The sender email address is invalid.", "عنوان البريد الإلكتروني للمرسل غير صالح."),
+                        "expired" => T("The reply form was outdated. Your draft is preserved; try again.", "نموذج الرد غير محدث. تم الاحتفاظ بمسودتك؛ حاول مرة أخرى."),
+                        _ => T("This attempt could not be saved, so no email was sent by this request. Check the reply history before retrying.", "تعذر حفظ هذه المحاولة، فلم يتم إرسال بريد من هذا الطلب. راجع سجل الردود قبل إعادة المحاولة.")
+                    };
+                    <p class="hm-inbox-feedback is-error" role="alert">@error</p>
+                }
+                <form asp-route="AdminContactMessageReply" asp-route-id="@Model.ContactMessageId" method="post" asp-antiforgery="true" class="hm-inbox-reply">
+                    <input type="hidden" name="search" value="@search" />
+                    <input type="hidden" name="filter" value="@filter" />
+                    <input type="hidden" name="pageNumber" value="@currentPage" />
+                    <input type="hidden" name="replyId" value="@replyId" />
+                    <label for="contact-reply">@T("Your reply", "ردّك")</label>
+                    <textarea id="contact-reply" name="reply" maxlength="2000" required rows="6" dir="auto" placeholder="@T("Write your reply…", "اكتب ردّك…")">@replyText</textarea>
+                    <button type="submit" class="hm-inbox-send" data-sending="@T("Sending…", "جارٍ الإرسال…")"><i class="bi bi-send" aria-hidden="true"></i> @T("Send email reply", "إرسال الرد بالبريد")</button>
+                </form>
+            </article>
+        </div>
+        <partial name="~/Views/Shared/_SharedAdminFooter_1107c19372.cshtml" />
+    </main>
+</div>
+
+
+@section Scripts {
+    <script>
+        (() => {
+            const contactForm = document.querySelector('.hm-inbox-reply');
+            const sendButton = contactForm?.querySelector('.hm-inbox-send');
+            if (!contactForm || !sendButton) return;
+            const initialMarkup = sendButton.innerHTML;
+            contactForm.addEventListener('submit', (event) => {
+                if (sendButton.disabled) {
+                    event.preventDefault();
+                    return;
+                }
+                sendButton.disabled = true;
+                sendButton.textContent = sendButton.dataset.sending;
+                contactForm.setAttribute('aria-busy', 'true');
+            });
+            window.addEventListener('pageshow', () => {
+                sendButton.disabled = false;
+                sendButton.innerHTML = initialMarkup;
+                contactForm.removeAttribute('aria-busy');
+            });
+        })();
+    </script>
+}

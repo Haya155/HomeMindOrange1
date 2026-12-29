@@ -13,6 +13,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="tests/**/*.cs" />
     <Compile Remove="Areas\Company\Views\Company\AiAssistant\**" />
     <Compile Remove="Areas\Company\Views\Company\EstimateApproval\**" />
     <Compile Remove="Areas\Company\Views\Company\InvoicePayment\**" />

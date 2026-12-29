@@ -7,20 +7,24 @@
     string T(string en, string arabic) => ar ? arabic : en;
     var chatUrl = User.IsInRole("Individual") ? "~/ai-assistant" : User.IsInRole("CompanyAdmin") ? "~/company-ai-assistant" : "~/provider-ai-assistant";
     var unlocked = status.HasAdvancedAccess;
-    var planName = status.IsPremium ? "Premium" : status.IsTrial ? "Premium (free trial)" : "Free";
+    var planName = status.IsPremium ? "Premium" : status.IsTrial ? "Premium (free trial)" : status.TrialAvailable && (User.IsInRole("Individual") || User.IsInRole("CompanyAdmin")) ? "Premium trial available" : "Free";
     // A paid plan can be renewed only in its last 7 days, so an active subscription is never paid twice by mistake.
     var canPay = !(status.IsPremium && status.PaidUntil.HasValue && status.PaidUntil.Value > DateTime.UtcNow.AddDays(7));
     var insights = Model.Insights;
+    var subscriptionOnly = User.IsInRole("Individual") || User.IsInRole("CompanyAdmin");
 }
 @section Head {
     <link rel="stylesheet" href="~/css/ai-plans.css" asp-append-version="true" />
     <script>if (window.self !== window.top) document.documentElement.classList.add("is-embedded");</script>
 }
-<main class="ai-plans">
+<main class="ai-plans @(subscriptionOnly ? "customer-plans" : "")">
     <header class="plans-header"><a href="@Url.Content(chatUrl)">← Back to AI Assistant</a><span>HOMEmind</span></header>
     <p class="eyebrow">SMART ASSISTANCE</p>
-    <h1>@(unlocked ? "Your AI features" : "Choose your AI plan")</h1>
+    <h1>@(subscriptionOnly ? T("AI subscription", "اشتراك الذكاء الاصطناعي") : (unlocked ? "Your AI features" : "Choose your AI plan"))</h1>
+    @if (!subscriptionOnly)
+    {
     <p class="lead">@(unlocked ? "Everything below is active on your account." : (provider ? T("AI support for your professional workspace.", "دعم ذكي لمساحة عملك المهنية.") : "Get the right level of assistance for your home and equipment."))</p>
+    }
 
     <section class="plan-status @(unlocked ? "is-active" : "")">
         <div class="status-top">
@@ -33,6 +37,8 @@
         else if (status.IsPremium && status.PaidUntil.HasValue) { <p class="status-note">Paid until: @status.PaidUntil.Value.AddHours(3).ToString("dd MMM yyyy HH:mm") (Jordan)</p> }
     </section>
 
+    @if (!subscriptionOnly)
+    {
     <h2 class="section-title">What the AI does for you</h2>
     <div class="feature-grid">
         @if (Model.ShowDeviceInsights)
@@ -53,21 +59,21 @@
                 @if (unlocked)
                 {
                     <p class="feature-live">@(insights!.CostAlerts == 0 ? "No device has expensive repairs so far." : $"{insights.CostAlerts} device(s) have repairs that cost too much.")</p>
-                    <a class="feature-link" href="~/management/repair-replace">Open the advisor →</a>
+                    <a class="feature-link" href="@Url.Content(chatUrl)">Open the advisor →</a>
                 }
             </article>
         }
-        <article class="feature @(unlocked ? "" : "locked")">
-            <div class="feature-head"><h3>Advanced diagnosis</h3><span class="tag @(unlocked ? "ok" : "")">@(unlocked ? "Active" : "Premium")</span></div>
-            <p>Deeper step-by-step fault finding, plus analysis of your maintenance history on supported accounts.</p>
+        <article class="feature @(!provider || unlocked ? "" : "locked")">
+            <div class="feature-head"><h3>@(provider ? "Advanced diagnosis" : "Smart AI Assistant")</h3><span class="tag @(!provider || unlocked ? "ok" : "")">@(!provider || unlocked ? "Available" : "Premium")</span></div>
+            <p>Deeper step-by-step fault finding using recorded device details.</p>
         </article>
         <article class="feature @(unlocked ? "" : "locked")">
             <div class="feature-head"><h3>Fault photo analysis</h3><span class="tag @(unlocked ? "ok" : "")">@(unlocked ? "Active" : "Premium")</span></div>
             <p>Send a photo of the problem in the chat and the AI explains what it sees.</p>
         </article>
         <article class="feature @(unlocked ? "" : "locked")">
-            <div class="feature-head"><h3>Model-specific diagnosis</h3><span class="tag @(unlocked ? "ok" : "")">@(unlocked ? "Active" : "Premium")</span></div>
-            <p>Answers based on your device's exact brand and model.</p>
+            <div class="feature-head"><h3>@(provider ? "Model-specific diagnosis" : "Smart Maintenance — advanced analysis")</h3><span class="tag @(unlocked ? "ok" : "")">@(unlocked ? "Active" : "Premium")</span></div>
+            <p>@(provider ? "Answers based on your device's exact brand and model." : "Analyze recorded maintenance history and schedules.")</p>
         </article>
     </div>
 
@@ -84,17 +90,19 @@
         </section>
     }
 
+    }
+
     <h2 class="section-title">@(status.IsPremium ? "Your subscription" : "Plans")</h2>
     <div class="plan-grid @(status.IsPremium ? "single" : "")">
         @if (!status.IsPremium)
         {
             <section class="plan-card"><h2>Free</h2><div class="price">@Model.Free.MonthlyPrice.ToString("0.##") JOD <small>/ month</small></div><p>@(provider ? T("General technical assistance and basic diagnosis.", "مساعدة فنية عامة وتشخيص أساسي.") : T("Everyday device assistance.", "مساعدة يومية للأجهزة.")) @if (status.TrialAvailable) { <span>@T("Free full access for", "وصول كامل مجاني لمدة") @Model.Premium.TrialDays @T("days.", "أيام.")</span> }</p>
-                <ul><li>@Model.Free.DailyMessageLimit messages per day</li><li>General device questions</li><li>Preventive maintenance advice</li><li>Basic diagnosis</li>@if (User.IsInRole("Individual")) { <li>Request a technician</li> }</ul>
+                <ul><li>@Model.Free.DailyMessageLimit messages per day</li><li>General device questions</li><li>Preventive maintenance advice</li><li>@(provider ? "Basic diagnosis" : "Advanced diagnosis")</li>@if (User.IsInRole("Individual")) { <li>Request a technician</li> }</ul>
                 <a class="plan-button secondary" href="@Url.Content(chatUrl)">Continue with Free</a>
             </section>
         }
         <section class="plan-card premium"><h2>Premium</h2><div class="price">@Model.Premium.MonthlyPrice.ToString("0.##") JOD <small>/ month</small></div><p>@(status.IsPremium ? "Thank you for subscribing." : "Keep advanced features after your free full-access period ends.")</p>
-            <ul><li>@Model.Premium.DailyMessageLimit messages per day</li><li>All Free features</li>@if (Model.ShowDeviceInsights) { <li>Smart warranty, maintenance and repair-or-replace alerts</li> }<li>Advanced diagnosis and fault photo analysis</li><li>Device model-specific diagnosis</li></ul>
+            <ul><li>@Model.Premium.DailyMessageLimit messages per day</li><li>All Free features</li>@if (Model.ShowDeviceInsights) { <li>Smart warranty, maintenance and repair-or-replace alerts</li> }<li>Fault photo analysis</li>@if (provider) { <li>Advanced diagnosis</li><li>Device model-specific diagnosis</li> } else { <li>Smart Maintenance — advanced analysis</li><li>Repair or replace</li> }</ul>
             @if (canPay)
             {
                 <a class="plan-button" href="/subscription-checkout">@(status.IsPremium ? T("Renew subscription", "تجديد الاشتراك") : T("Subscribe now", "اشترك الآن"))</a>

@@ -10,7 +10,7 @@ public class BusinessVerificationFilter(ApplicationDbContext db) : IAsyncActionF
     {
         var user = context.HttpContext.User;
         var controller = context.ActionDescriptor.RouteValues.TryGetValue("controller", out var name) ? name : null;
-        if (user.Identity?.IsAuthenticated == true && controller != "BusinessApplication" && controller != "Account" && controller != "Preferences")
+        if (user.Identity?.IsAuthenticated == true && controller != "BusinessApplication" && controller != "Account" && controller != "Preferences" && !(controller == "Home" && context.ActionDescriptor.RouteValues["action"] == "Error"))
         {
             var area = context.ActionDescriptor.RouteValues.TryGetValue("area", out var areaName) ? areaName : null;
             var action = context.ActionDescriptor.RouteValues.TryGetValue("action", out var actionName) ? actionName : null;

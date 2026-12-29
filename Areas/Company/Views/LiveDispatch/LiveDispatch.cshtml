@@ -1,7 +1,7 @@
 @model HomeMindOrange1.ViewModels.ServiceRequestFormViewModel
 @using HomeMindOrange1.Models
 @{
-    ViewData["Title"] = "Live Service | HOMEmind";
+    ViewData["Title"] = "Request Service | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
 }
 
@@ -28,29 +28,30 @@
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
 <style> [hidden] { display: none !important; } </style>
-<link href="~/css/company-workspace.css" rel="stylesheet" />
+<link href="~/css/company-workspace.css" rel="stylesheet" asp-append-version="true" />
 }
 
 <div class="dashboard-layout">
 <!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_7081a6fd39.cshtml" />
+<partial name="~/Areas/Company/Views/Shared/_CompanyNavbar.cshtml" />
 <!-- ================= MAIN CONTENT ================= -->
 <main class="main-content dispatch-page">
 <!-- PAGE HEADER -->
-<div class="page-header">
+<div class="page-header topbar">
 <div>
-<p class="page-label">
-                    TECHNICIAN SERVICES
-                </p>
-<h1>Live Service</h1>
+<p class="eyebrow">COMPANY WORKSPACE</p>
+<h1>Request Service</h1>
+@if (TempData["SummaryError"] is string summaryError)
+{
+    <div class="alert alert-warning" role="alert">@summaryError</div>
+}
 <p class="page-description">
                     Request a qualified technician and track your service request
                     from submission to completion.
                 </p>
 </div>
 <div class="live-status">
-<span class="status-dot"></span>
-                Service Network Online
+<a class="btn-outline-custom" href="@Url.Action("Requests","Requests",new {area="Company",locationId=ViewData["WorkspaceBranchId"]})">Track active services</a>
             </div>
 </div>
 <!-- ================= DISPATCH HERO ================= -->
@@ -71,6 +72,7 @@
 @if (!ViewData.ModelState.IsValid) { <div class="alert alert-danger" asp-validation-summary="All"></div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
 <form method="post" action="/company-live-dispatch" enctype="multipart/form-data" id="serviceRequestForm">
+@if (ViewData["WorkspaceBranchId"] is int branchId) { <input type="hidden" name="locationId" value="@branchId" /> }
 <input type="hidden" name="RejectedRequestId" value="@Model.RejectedRequestId" />
 @if (Model.RejectedRequestId.HasValue) { <p class="alert alert-info">Warranty coverage was rejected for this request. Independent repair is paid by you.</p> }
 <input type="hidden" name="ConversationId" value="@Model.ConversationId" />
@@ -98,7 +100,7 @@
 <select id="device" name="DeviceId" required>
 <option value="">Select your device</option>
 @foreach (Device d in (IEnumerable<Device>)ViewBag.MyServiceDevices) {
-<option value="@d.DeviceId" data-brand="@d.Manufacturer.Name" data-category="@d.CategoryId" data-manufacturer="@d.ManufacturerId" data-warranty="@((ViewBag.RejectedDeviceId == null || (int?)ViewBag.RejectedDeviceId != d.DeviceId) && d.WarrantyEndDate.HasValue && d.WarrantyEndDate.GetValueOrDefault().Date >= HomeMindOrange1.Services.JordanTime.Today ? "active" : "expired")" selected="@(Model.DeviceId == d.DeviceId)">@d.Name — @d.Manufacturer.Name (@(d.Location ?? "Other"))</option>
+<option value="@d.DeviceId" data-branch-address="@(d.CompanyLocation == null ? "" : d.CompanyLocation.City + ", " + d.CompanyLocation.Address)" data-brand="@d.Manufacturer.Name" data-category="@d.CategoryId" data-manufacturer="@d.ManufacturerId" data-warranty="@((ViewBag.RejectedDeviceId == null || (int?)ViewBag.RejectedDeviceId != d.DeviceId) && d.WarrantyEndDate.HasValue && d.WarrantyEndDate.GetValueOrDefault().Date >= HomeMindOrange1.Services.JordanTime.Today ? "active" : "expired")" selected="@(Model.DeviceId == d.DeviceId)">@d.Name — @d.Manufacturer.Name (@(d.Location ?? "Other"))</option>
 }
 </select>
 <div class="warranty-state state-active" id="activeWarrantyMessage" hidden><i class="bi bi-shield-check"></i><p><strong>Warranty active.</strong> Choose an authorized service center for your device brand. The center verifies coverage.</p></div>
@@ -150,12 +152,12 @@
                     </label>
 <div class="location-input">
 <i aria-hidden="true" class="bi bi-geo-alt"></i>
-<input id="location" name="Location" placeholder="Enter service location" type="text" required maxlength="250" value="@Model.Location"/>
+<input id="location" name="Location" placeholder="Area, street, building, floor and nearby landmark" type="text" required maxlength="250" value="@Model.Location"/>
 </div>
 <input type="hidden" name="Latitude" id="serviceLatitude" value="@(Model.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
 <input type="hidden" name="Longitude" id="serviceLongitude" value="@(Model.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
 <div class="location-actions"><button type="button" id="useGps"><i class="bi bi-crosshair"></i> Use my location</button><button type="button" id="pickMap"><i class="bi bi-map"></i> Select on map</button><button type="button" id="clearPin">Clear pin</button></div>
-<div id="serviceMap" hidden></div><p id="locationStatus" role="status">Enter your address or choose a pin.</p>
+<div id="serviceMap" hidden></div><p id="locationStatus" role="status">Choose a pin to suggest the area, then confirm the detailed address. Map lookup uses OpenStreetMap data.</p>
 </div>
 <!-- PREFERRED TIME -->
 <div class="form-row">
@@ -208,7 +210,7 @@
 <!-- Payment is selected after the independent technician completes the job, on the invoice page. -->
 <!-- ACTION -->
 <div class="request-action">
-<a class="back-button" href="~/company-equipment">
+<a class="back-button" href="@Url.Content("~/company-equipment" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")">
 <i aria-hidden="true" class="bi bi-arrow-left"></i>
                         Back
                     </a>
@@ -265,7 +267,7 @@
 <div class="provider-grid technician-provider-grid">
 @foreach (ServiceCenter center in (IEnumerable<ServiceCenter>)ViewBag.LiveCenters) {
 <article class="provider-card" data-brand-ids="@string.Join(",", center.Brands.Select(b => b.ManufacturerId))">
-<input class="provider-radio" type="radio" name="ServiceCenterId" value="@center.ServiceCenterId" id="center-@center.ServiceCenterId" />
+<input class="provider-radio" type="radio" name="ServiceCenterId" value="@center.ServiceCenterId" id="center-@center.ServiceCenterId" checked="@(Model.ServiceCenterId == center.ServiceCenterId)" />
 <div class="provider-head"><span class="provider-icon"><i class="bi bi-building"></i></span><div><h4>@center.Name</h4><span class="provider-tag">Authorized service center</span></div></div>
 <ul class="provider-facts"><li><span>Address</span><strong>@(center.Address ?? "Not specified")</strong></li></ul>
 <label class="provider-select" for="center-@center.ServiceCenterId">Choose this center</label>
@@ -319,10 +321,10 @@
 <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
 <!-- ================= MOBILE TAB BAR ================= -->
 <nav aria-label="Quick navigation" class="app-tabbar">
-<a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
-<a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Devices</span></a>
-<a class="tab tab-main" href="~/company-ai-assistant"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-stars"></i></span><span>AI</span></a>
-<a class="tab" href="~/company-requests"><i aria-hidden="true" class="bi bi-tools"></i><span>Services</span></a>
+<a class="tab" href="@Url.Content("~/company-dashboard" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab" href="@Url.Content("~/company-equipment" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-cpu"></i><span>Devices</span></a>
+<a class="tab tab-main" href="@Url.Content("~/company-ai-assistant" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : ""))"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-stars"></i></span><span>AI</span></a>
+<a class="tab" href="@Url.Content("~/company-requests" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-tools"></i><span>Services</span></a>
 <label class="tab active" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
 </nav>
 <input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
@@ -331,11 +333,12 @@
 <div class="more-handle"></div>
 <p class="more-title">More</p>
 <div class="more-grid">
+<a class="more-item" href="@Url.Content("~/company-ai-assistant" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : ""))"><i aria-hidden="true" class="bi bi-stars"></i><span>AI Assistant</span></a>
 <a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-person-badge"></i><span>Technicians</span></a>
-<a class="more-item" href="~/company-live-dispatch"><i aria-hidden="true" class="bi bi-broadcast"></i><span>Request Service</span></a>
+<a class="more-item" href="@Url.Content("~/company-live-dispatch" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-broadcast"></i><span>Request Service</span></a>
 
-<a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Maintenance History</span></a>
-<a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
+<a class="more-item" href="@Url.Content("~/company-maintenance" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Maintenance History</span></a>
+<a class="more-item" href="@Url.Content("~/company-warranty" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
 
 <a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
 <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
@@ -349,6 +352,15 @@
 <script src="https://unpkg.com/leaflet@@1.9.4/dist/leaflet.js"></script>
 <script src="~/js/service-location.js" asp-append-version="true"></script>
 <script src="~/js/live-dispatch-routing.js" asp-append-version="true"></script>
+<script>
+(function(){
+  const devices=document.getElementById('device'), address=document.getElementById('location');
+  if(!devices||!address)return;
+  let last='';
+  function apply(){ const next=(devices.selectedOptions[0]?.dataset.branchAddress||'').trim(); if(!address.value.trim()||address.value===last){address.value=next.slice(0,250); last=address.value;} }
+  devices.addEventListener('change',apply); apply();
+})();
+</script>
 <script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>
 }

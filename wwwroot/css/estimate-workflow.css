@@ -1,0 +1,4 @@
+[data-estimate-workflow] .pay-steps button{width:100%;border:0;background:transparent;color:inherit;text-align:start;font:inherit;padding:0;cursor:pointer}
+[data-estimate-workflow] .pay-steps button:disabled{cursor:not-allowed;opacity:.55}
+[data-estimate-workflow] .pay-steps button:focus-visible{outline:2px solid #2A9D8F;outline-offset:5px}
+[data-estimate-workflow] [hidden]{display:none!important}

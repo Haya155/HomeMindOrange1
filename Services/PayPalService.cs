@@ -63,15 +63,59 @@ public class PayPalService(HttpClient http, IConfiguration config)
         return new Order(root.GetProperty("id").GetString()!, approve ?? throw new InvalidOperationException("PayPal returned no approval link."));
     }
 
+    public async Task<bool> VerifyCompanyOrderAsync(string orderId, string customId, decimal usd, CancellationToken ct = default)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, Base + "/v2/checkout/orders/" + Uri.EscapeDataString(orderId));
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await TokenAsync(ct));
+        using var res = await http.SendAsync(req, ct);
+        res.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct));
+        var root = doc.RootElement;
+        var units = root.GetProperty("purchase_units");
+        if (units.GetArrayLength() != 1) return false;
+        var unit = units[0];
+        var amount = unit.GetProperty("amount");
+        return (root.GetProperty("status").GetString() is "APPROVED" or "COMPLETED")
+            && unit.GetProperty("custom_id").GetString() == customId
+            && amount.GetProperty("currency_code").GetString() == "USD"
+            && decimal.TryParse(amount.GetProperty("value").GetString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var value)
+            && value == usd;
+    }
+
+    public record OrderDetails(string Status, string Currency, decimal Value, string? CustomId, bool HasCaptures, Capture? Capture);
+
+    public async Task<OrderDetails> GetOrderAsync(string orderId, CancellationToken ct = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, Base + "/v2/checkout/orders/" + Uri.EscapeDataString(orderId));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await TokenAsync(ct));
+        using var response = await http.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+        var root = document.RootElement;
+        var units = root.GetProperty("purchase_units");
+        if (units.GetArrayLength() != 1) throw new InvalidOperationException("Unexpected PayPal purchase units.");
+        var unit = units[0]; var amount = unit.GetProperty("amount");
+        var hasCaptures = unit.TryGetProperty("payments", out var payments) && payments.TryGetProperty("captures", out var captures) && captures.GetArrayLength() > 0;
+        return new OrderDetails(root.GetProperty("status").GetString() ?? "", amount.GetProperty("currency_code").GetString() ?? "",
+            decimal.Parse(amount.GetProperty("value").GetString()!, CultureInfo.InvariantCulture),
+            unit.TryGetProperty("custom_id", out var custom) ? custom.GetString() : null,
+            hasCaptures, hasCaptures ? ParseCapture(root) : null);
+    }
+
     public async Task<Capture> CaptureOrderAsync(string orderId, CancellationToken ct = default)
     {
         using var doc = await PostAsync($"/v2/checkout/orders/{Uri.EscapeDataString(orderId)}/capture", null, "capture-" + orderId, ct);
-        var root = doc.RootElement;
+        return ParseCapture(doc.RootElement);
+    }
+
+    private static Capture ParseCapture(JsonElement root)
+    {
+        if (root.GetProperty("purchase_units").GetArrayLength() != 1) throw new InvalidOperationException("Unexpected PayPal purchase units.");
         var status = root.GetProperty("status").GetString() ?? "";
         var unit = root.GetProperty("purchase_units")[0];
         string? customId = unit.TryGetProperty("custom_id", out var c) ? c.GetString() : null;
         string cur = ""; decimal val = 0; string? capId = null; var capStatus = "";
-        if (unit.TryGetProperty("payments", out var pay) && pay.TryGetProperty("captures", out var caps) && caps.GetArrayLength() > 0)
+        if (unit.TryGetProperty("payments", out var pay) && pay.TryGetProperty("captures", out var caps) && caps.GetArrayLength() == 1)
         {
             var cap = caps[0];
             capId = cap.GetProperty("id").GetString(); capStatus = cap.GetProperty("status").GetString() ?? "";

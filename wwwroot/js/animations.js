@@ -52,7 +52,7 @@ document.querySelectorAll("a[href]").forEach(function (link) {
     link.addEventListener("click", function (e) {
         var href = link.getAttribute("href");
         var isPage = href && href.charAt(0) !== "#" && href.indexOf("http") !== 0 && href.indexOf("mailto") !== 0;
-        if (!isPage || link.target || e.ctrlKey || e.metaKey || e.shiftKey) { return; }
+        if (!isPage || e.defaultPrevented || link.target || link.hasAttribute("download") || link.dataset.noTransition != null || !["http:", "https:"].includes(link.protocol) || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) { return; }
 
         e.preventDefault();
         document.body.classList.add("leaving");

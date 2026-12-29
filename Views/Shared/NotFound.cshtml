@@ -1,0 +1,40 @@
+@{
+    Layout = null;
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var home = User.IsInRole("Admin") ? "~/admin-dashboard" :
+        User.IsInRole("CompanyAdmin") ? "~/company-dashboard" :
+        User.IsInRole("Technician") ? "~/technician-dashboard" :
+        User.IsInRole("ServiceCenter") ? "~/service-center-dashboard" :
+        User.IsInRole("Individual") ? "~/dashboard" : "~/";
+}
+<!DOCTYPE html>
+<html lang="@(ar ? "ar" : "en")" dir="@(ar ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>404 · HOMEmind</title>
+    <script src="@Url.Content("~/js/hm-theme-init.js")"></script>
+    <link rel="stylesheet" href="@Url.Content("~/css/hm-not-found.css")" asp-append-version="true" />
+</head>
+<body>
+    <header class="error-header">
+        <a class="error-logo" href="@Url.Content(home)" aria-label="HOMEmind">
+            <span class="error-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span>
+            <span dir="ltr">HOME<span class="error-brand-teal">mind</span></span>
+        </a>
+    </header>
+    <main class="error-main">
+        <section class="error-copy">
+            <div class="error-code" aria-hidden="true" dir="ltr">404<span>.</span></div>
+            <h1>@(ar ? "هذه الصفحة غير موجودة." : "This page is missing.")</h1>
+            <p>@(ar ? "ربما تغير الرابط أو لم تعد الصفحة متاحة. يمكنك العودة ومتابعة إدارة أجهزتك من المكان الصحيح." : "The link may have changed or the page is no longer available. Return to HOMEmind to continue where you left off.")</p>
+            <a class="error-button" href="@Url.Content(home)">@(ar ? "العودة للرئيسية" : "Back to home") <span aria-hidden="true">@(ar ? "←" : "→")</span></a>
+        </section>
+        <div class="error-visual" aria-hidden="true">
+            <div class="error-house"><span class="error-roof"></span><span class="error-window"></span><span class="error-door"></span><span class="error-signal">?</span></div>
+        </div>
+    </main>
+    <footer>© @DateTime.UtcNow.AddHours(3).Year HOMEmind. @(ar ? "جميع الحقوق محفوظة." : "All rights reserved.")</footer>
+</body>
+</html>

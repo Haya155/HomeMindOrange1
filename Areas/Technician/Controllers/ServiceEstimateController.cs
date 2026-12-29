@@ -25,7 +25,7 @@ namespace HomeMindOrange1.Areas.Technician.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             return _context.ServiceRequests.Where(r => r.Technician != null &&
                 r.Technician.UserId == userId && r.Technician.IsApproved &&
-                !r.Technician.IsRejected && r.RequestStatus == "Assigned");
+                !r.Technician.IsRejected && r.RequestStatus == "Assigned" && !r.Estimates.Any(e => e.Status == "Approved"));
         }
 
         [HttpGet("service-estimate")]

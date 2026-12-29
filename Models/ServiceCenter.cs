@@ -26,4 +26,5 @@ public class ServiceCenter
 
     public ICollection<ServiceCenterBrand> Brands { get; set; }
         = new List<ServiceCenterBrand>();
+    public ICollection<ShopProduct> ShopProducts { get; set; } = new List<ShopProduct>();
 }

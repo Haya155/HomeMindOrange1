@@ -18,12 +18,23 @@ public class NotificationsController : Controller
     }
 
     [HttpGet("notifications")]
-    public async Task<IActionResult> Notifications()
+    public async Task<IActionResult> Notifications(bool archive = false, string? read = null, int pageNumber = 1)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var notifications = await _context.Notifications
-            .Where(n => n.UserId == userId)
-            .OrderByDescending(n => n.CreatedAt).ToListAsync();
+        if (string.IsNullOrEmpty(userId)) return Challenge();
+        var cutoff = DateTime.UtcNow.AddDays(-30);
+        var inbox = _context.Notifications.AsNoTracking().Where(n => n.UserId == userId);
+        var scope = archive ? inbox.Where(n => n.IsRead && n.CreatedAt < cutoff)
+            : inbox.Where(n => !n.IsRead || n.CreatedAt >= cutoff);
+        ViewBag.Archive = archive;
+        ViewBag.ReadFilter = read;
+        ViewBag.Unread = await scope.CountAsync(n => !n.IsRead);
+        ViewBag.Read = await scope.CountAsync(n => n.IsRead);
+        ViewBag.Total = await scope.CountAsync();
+        if (read == "unread") scope = scope.Where(n => !n.IsRead);
+        if (read == "read") scope = scope.Where(n => n.IsRead);
+        var paged = await IndividualPaging.Apply(scope.OrderByDescending(n => n.CreatedAt).ThenByDescending(n => n.NotificationId), ViewData, pageNumber);
+        var notifications = await paged.ToListAsync();
         return View(notifications);
     }
 
@@ -32,11 +43,8 @@ public class NotificationsController : Controller
     public async Task<IActionResult> MarkAllAsRead()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var notifications = await _context.Notifications
-            .Where(n => n.UserId == userId && !n.IsRead).ToListAsync();
-        foreach (var notification in notifications)
-            notification.IsRead = true;
-        await _context.SaveChangesAsync();
+        if (string.IsNullOrEmpty(userId)) return Challenge();
+        await _context.Notifications.Where(n => n.UserId == userId && !n.IsRead).ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true));
         return RedirectToAction(nameof(Notifications));
     }
 
@@ -45,6 +53,7 @@ public class NotificationsController : Controller
     public async Task<IActionResult> MarkAsRead(int id, bool open = false)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId)) return Challenge();
         var notification = await _context.Notifications
             .FirstOrDefaultAsync(n => n.NotificationId == id && n.UserId == userId);
         if (notification == null) return NotFound();

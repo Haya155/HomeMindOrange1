@@ -1,0 +1,12 @@
+@model List<HomeMindOrange1.Models.ShopProduct>
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    ViewData["Title"] = (ar ? "المفضلة" : "Favorites") + " | HOMEmind";
+    ViewData["BodyClass"] = "app-page role-individual shop-page";
+}
+@section Head { <partial name="~/Views/Shared/_ShopHead.cshtml" /> }
+<div class="dashboard-layout"><partial name="~/Views/Shared/_IndividualNavbar.cshtml" />
+<main class="main-content hm-shop" dir="@(ar ? "rtl" : "ltr")"><a class="shop-back" href="~/shop">@(ar ? "← المتجر" : "← Shop")</a><h1 class="shop-section-title">@(ar ? "أجهزتي المفضلة" : "Favorite devices")</h1>
+@if(Model.Count == 0){<p class="shop-empty">@(ar ? "ما أضفتِ أجهزة للمفضلة بعد." : "No favorites yet.")</p>}
+<div class="shop-grid">@foreach(var p in Model){<article class="shop-card card"><a class="shop-card-link" href="@Url.Action("Details", new { id=p.ShopProductId })"><div class="shop-photo">@if(p.ImagePath != null){<img src="@p.ImagePath" alt="@p.Name" />}@if(p.DiscountPercent > 0){<span class="shop-badge">-@p.DiscountPercent%</span>}</div><div class="shop-card-body"><small>@p.Manufacturer.Name · @p.ServiceCenter.Name</small><h3>@p.Name</h3><strong>@p.CurrentPrice.ToString("0.00") JOD</strong></div></a><div class="shop-card-actions"><form action="/shop/favorites/toggle" method="post">@Html.AntiForgeryToken()<input type="hidden" name="productId" value="@p.ShopProductId" /><input type="hidden" name="returnUrl" value="/shop/favorites" /><button type="submit"><i class="bi bi-heart-fill"></i> @(ar ? "إزالة" : "Remove")</button></form></div></article>}</div>
+</main><partial name="~/Views/Shared/_SharedAppFooter_35bcff0d30.cshtml" /></div>

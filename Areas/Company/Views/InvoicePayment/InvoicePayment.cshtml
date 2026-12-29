@@ -1,12 +1,25 @@
 @model HomeMindOrange1.Models.ServiceInvoice
 @{
     var payment = Model.ServiceRequest.Payment;
+    var paid = payment?.PaymentStatus == "Paid";
+    var finalized = Model.ServiceRequest.RequestStatus == "Completed";
+    var step = finalized ? 3 : payment != null ? 2 : 1;
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string T(string en, string arabic) => ar ? arabic : en;
     var estimate = Model.ServiceRequest.Estimates.Where(e => e.Status == "Approved").OrderByDescending(e => e.ServiceEstimateId).FirstOrDefault();
+    var formattedNotes = (Model.Notes ?? string.Empty)
+        .Replace("Reported issue:", "\nReported issue:")
+        .Replace("Customer follow-up:", "\nCustomer follow-up:")
+        .Replace("Parts replaced:", "\nParts replaced:")
+        .Replace("Work completed:", "\nWork completed:")
+        .Replace("Notes:", "\nNotes:");
     ViewData["Title"] = "Review Invoice & Pay | HOMEmind";
     ViewData["BodyClass"] = "app-page role-company";
 }
 
 @section Head {
+<link href="~/css/hm-cycle.css" rel="stylesheet" />
+<link href="~/css/hm-service-refinement.css" rel="stylesheet" asp-append-version="true" />
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
@@ -23,24 +36,23 @@
 <link rel="stylesheet" href="~/css/workflow.css">
 <link href="~/css/theme.css" rel="stylesheet"/>
 <link href="~/css/logo.css" rel="stylesheet"/>
-<link href="~/css/company-workspace.css" rel="stylesheet" />
+<link href="~/css/company-workspace.css" rel="stylesheet" asp-append-version="true" />
 }
 
 <div class="dashboard-layout">
-<!-- ================= NAVBAR ================= -->
-<partial name="~/Views/Shared/_SharedAppNavbar_7081a6fd39.cshtml" />
-<!-- ================= MAIN CONTENT ================= -->
-<main class="main-content">
-<div class="page-header">
+<partial name="~/Areas/Company/Views/Shared/_CompanyNavbar.cshtml" />
+<main class="main-content hm-invoice-page">
+<div class="page-header topbar">
 <div>
 <p class="page-label">SERVICE INVOICE</p>
 <h1>Review Invoice &amp; Pay</h1>
-<p class="page-description">The independent technician has completed the work. Check the invoice, confirm the work is done, and pay the technician directly by cash.</p>
+<p class="page-description">Review the completed work, confirm that your device is working, then choose cash or PayPal.</p>
 </div>
-<a class="back-button" href="~/company-requests"><i aria-hidden="true" class="bi bi-arrow-left"></i> Back to Services</a>
+<a class="back-button" href="@Url.Action("Requests","Requests",new {area="Company",locationId=Model.ServiceRequest.Device.CompanyLocationId,requestId=Model.ServiceRequestId})"><i aria-hidden="true" class="bi bi-arrow-left"></i> Back to Services</a>
 </div>
-<ol class="pay-steps"><li class="now">1. Review invoice</li><li class="">2. Confirm and pay</li><li class="">3. Receipt and rating</li></ol>
-<section class="device-form-card">
+<ol class="pay-steps" id="hm-pay-steps"><li class="@(step == 1 ? "now" : "done")">1. @T("Review invoice", "مراجعة الفاتورة")</li><li class="@(step == 2 ? "now" : step > 2 ? "done" : "")">2. @T("Confirm and pay", "التأكيد والدفع")</li><li class="@(step == 3 ? "now" : "")">3. @T("Final receipt", "الإيصال المعتمد")</li></ol>
+<section class="device-form-card" id="hm-invoice">
+<div class="hm-invoice-document">
 <div class="form-card-header">
 <div class="form-icon"><i aria-hidden="true" class="bi bi-receipt"></i></div>
 <div>
@@ -50,18 +62,45 @@
 </div>
 <div class="service-summary">
 <div><span>Technician</span><strong>@(Model.ServiceRequest.Technician?.User?.FullName ?? Model.ServiceRequest.Technician?.StaffName ?? "Service provider")</strong></div>
-<div><span>Service</span><strong id="invoiceService">@Model.ServiceRequest.Device.Name · @Model.ServiceRequest.ServiceType</strong></div>
+<div><span>Service</span><strong id="invoiceService">@Model.ServiceRequest.Device.Name · @Model.ServiceRequest.Device.CompanyLocation?.Name · @Model.ServiceRequest.ServiceType</strong></div>
 <div><span>Date</span><strong>@Model.CreatedAt.ToString("MMM dd, yyyy")</strong></div>
-<div><span>Status</span><strong>@Model.Status</strong></div>
+<div><span>@T("Invoice status", "حالة الفاتورة")</span><strong>@(finalized ? T("Finalized", "معتمدة") : paid ? T("Awaiting technician signature", "بانتظار توقيع الفني") : payment != null ? T("Awaiting cash confirmation", "بانتظار تأكيد الاستلام") : T("Awaiting payment", "بانتظار الدفع"))</strong></div>
 </div>
+<div class="form-section"><div class="hm-invoice-section-heading"><h3>@T("Itemized charges", "تفاصيل التكاليف")</h3><a class="btn btn-outline-secondary btn-sm" href="@Url.Content("~/service-invoice/" + Model.ServiceRequestId + ".pdf")" download><i class="bi bi-download"></i> @T("Invoice PDF", "الفاتورة PDF")</a></div>
+<div class="table-responsive"><table class="table"><thead><tr><th>Description</th><th>Qty</th><th>Unit price / JOD</th><th>Total / JOD</th></tr></thead><tbody>
+@foreach (var item in Model.Items) { <tr><td dir="auto">@item.Description</td><td>@item.Quantity</td><td>@item.UnitPrice.ToString("F2")</td><td>@((item.Quantity * item.UnitPrice).ToString("F2"))</td></tr> }
+</tbody></table></div></div>
 <div class="form-section">
-    <h3>What you are paying for</h3>
-    <p style="white-space:pre-line">@Model.Notes</p>
+    <h3>@T("Repair report", "تقرير الصيانة")</h3>
+    @if (Model.ServiceRequest.RequestStatus == "AwaitingPayment" && Model.ServiceRequest.ProblemReport == null) { <a class="btn btn-outline-danger mb-3" href="@Url.Action("Requests","Requests",new {area="Company",requestId=Model.ServiceRequestId})">Report a problem with the work or invoice</a> }
+    else if (Model.ServiceRequest.ProblemReport != null) { <p>Problem report: @Model.ServiceRequest.ProblemReport.Status</p> }
+    <div class="invoice-notes" dir="auto">@(string.Join("\n", formattedNotes.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))</div>
     <div class="invoice-lines">
-        <div class="invoice-compare"><span>Approved estimate</span><strong>@(estimate?.EstimatedAmount.ToString("F2") ?? "—") JOD</strong></div>
+        <div class="invoice-compare"><span>@T("Approved estimate", "التقدير المعتمد")</span><strong>@(estimate != null ? estimate.EstimatedAmount.ToString("F2") + " JOD" : T("Not recorded", "غير مسجل"))</strong></div>
         <div class="invoice-total"><span>Final total</span><strong>@Model.TotalAmount.ToString("F2") JOD</strong></div>
     </div>
 </div>
+<div class="form-section hm-invoice-signatures">
+    <h3>@T("Invoice signatures", "توقيعات الفاتورة")</h3>
+    <div class="service-summary">
+        <div><span>@T("Company representative", "ممثل الشركة")</span><strong>@(Model.CustomerSignature ?? T("Not signed", "لم يوقع"))</strong><small>@(Model.CustomerSignedAt?.AddHours(3).ToString("dd MMM yyyy HH:mm"))</small></div>
+        <div><span>@T("Technician", "الفني")</span><strong>@(Model.TechnicianSignature ?? T("Not signed", "لم يوقع"))</strong><small>@(Model.TechnicianSignedAt?.AddHours(3).ToString("dd MMM yyyy HH:mm"))</small></div>
+    </div>
+    @if (finalized && Model.CustomerSignedAt == null) { <small>@T("Legacy invoice — no signature recorded.", "فاتورة سابقة — لا يوجد توقيع مسجل.")</small> }
+</div>
+</div>
+<aside class="hm-invoice-payment">
+    <div class="hm-invoice-pay-heading"><span>@T("Total amount", "المبلغ الإجمالي")</span><strong>@Model.TotalAmount.ToString("F2") JOD</strong></div>
+@if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+@if (ViewBag.PayPalAttempt is HomeMindOrange1.Models.InvoicePaymentAttempt attempt)
+{
+    <div class="alert alert-info">
+        <p>@T("A PayPal attempt is open. Verify it or cancel it before choosing cash.", "توجد محاولة دفع عبر PayPal. تحقق منها أو ألغها قبل اختيار النقد.")</p>
+        <form method="post" action="/company-invoice-payment/reconcile">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.ServiceRequestId" /><button class="btn btn-outline-secondary" type="submit">@T("Verify payment", "التحقق من الدفع")</button></form>
+        <form method="post" action="/company-invoice-payment/cancel-paypal">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.ServiceRequestId" /><button class="btn btn-outline-secondary" type="submit">@T("Cancel PayPal attempt", "إلغاء محاولة PayPal")</button></form>
+    </div>
+}
+
 @if (TempData["Error"] != null)
 {
     <div class="alert alert-danger">@TempData["Error"]</div>
@@ -72,19 +111,23 @@
         @Html.AntiForgeryToken()
         <input type="hidden" name="id" value="@Model.ServiceRequestId" />
         <div class="form-section">
+            <h3>@T("Confirm completed work", "تأكيد اكتمال العمل")</h3>
             <label class="confirm-work"><input type="checkbox" name="workConfirmed" value="true" required /><span>I confirm the work was completed and the device works.</span></label>
         </div>
+        @if (Model.CustomerSignedAt == null) {
+            <div class="form-section"><label for="invoiceSignature">@T("Sign the invoice (type your name)", "وقع الفاتورة (اكتب اسمك)")</label><input id="invoiceSignature" name="signature" class="form-control" maxlength="160" minlength="2" required autocomplete="name" /></div>
+        }
         <div class="form-section">
             <h3>Payment method</h3>
             <div class="pay-options">
                 <label class="pay-option"><input type="radio" name="paymentMethod" value="Cash" checked /><i class="bi bi-cash-coin"></i><span><strong>Cash</strong><small>Pay the technician directly</small></span></label>
-                <label class="pay-option"><input type="radio" disabled /><i class="bi bi-credit-card"></i><span><strong>Visa</strong><small>Not available yet</small></span></label>
+                <label class="pay-option"><input type="radio" name="paymentMethod" value="PayPal" /><i class="bi bi-paypal"></i><span><strong>PayPal</strong><small>Pay securely online</small></span></label>
             </div>
-            <p class="pay-note">Payment remains pending until the technician confirms receipt.</p>
+            <p class="pay-note">@T("Cash requires receipt confirmation. PayPal is verified online. The technician signs to finalize the service.", "الدفع النقدي يحتاج تأكيد الاستلام؛ يتم التحقق من PayPal إلكترونياً، ثم يوقع الفني لاعتماد الفاتورة.")</p>
         </div>
         <div class="form-actions">
-            <a class="cancel-button" href="~/company-requests">Not now</a>
-            <button class="save-button" type="submit">Approve invoice &amp; report cash payment</button>
+            <a class="cancel-button" href="@Url.Action("Requests","Requests",new {area="Company",locationId=Model.ServiceRequest.Device.CompanyLocationId,requestId=Model.ServiceRequestId})">@T("Not now", "ليس الآن")</a>
+            <button class="save-button" id="hm-pay-submit" type="submit" hidden>@T("Confirm Cash Payment", "تأكيد الدفع النقدي")</button>
         </div>
     </form>
 }
@@ -92,20 +135,21 @@ else if (payment != null)
 {
     <div class="form-section">
         <h3>Payment status: @payment.PaymentStatus</h3>
-        <p>@(payment.PaymentStatus == "Paid" ? "Payment confirmed." : "Awaiting technician confirmation.")</p>
+        @if (paid && finalized) { <a class="btn btn-outline-secondary" href="@Url.Content("~/service-invoice/" + Model.ServiceRequestId + "/receipt.pdf")">View receipt</a> }
+        <p>@(finalized ? T("Payment confirmed. Request closed.", "تم الدفع وإغلاق الطلب.") : paid ? T("Payment verified. Waiting for the technician to sign.", "تم التحقق من الدفع، بانتظار توقيع الفني.") : T("Cash reported. Waiting for technician confirmation and signature.", "تم تسجيل الدفع النقدي، بانتظار تأكيد الفني وتوقيعه."))</p>
     </div>
 }
-<a class="back-button" href="~/company-requests">Back to Services</a>
+</aside>
 </section>
 </main>
 <!-- ================= FOOTER ================= -->
 <partial name="~/Views/Shared/_SharedAppFooter_7c426f750f.cshtml" />
 <!-- ================= MOBILE TAB BAR ================= -->
 <nav aria-label="Quick navigation" class="app-tabbar">
-<a class="tab" href="~/company-dashboard"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
-<a class="tab" href="~/company-equipment"><i aria-hidden="true" class="bi bi-cpu"></i><span>Devices</span></a>
-<a class="tab tab-main" href="~/company-ai-assistant"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-stars"></i></span><span>AI</span></a>
-<a class="tab active" href="~/company-requests"><i aria-hidden="true" class="bi bi-tools"></i><span>Services</span></a>
+<a class="tab" href="@Url.Content("~/company-dashboard" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-house"></i><span>Home</span></a>
+<a class="tab" href="@Url.Content("~/company-equipment" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-cpu"></i><span>Devices</span></a>
+<a class="tab tab-main" href="@Url.Content("~/company-ai-assistant" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : ""))"><span class="tab-main-icon"><i aria-hidden="true" class="bi bi-stars"></i></span><span>AI</span></a>
+<a class="tab active" href="@Url.Content("~/company-requests" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-tools"></i><span>Services</span></a>
 <label class="tab" for="more-toggle"><i aria-hidden="true" class="bi bi-grid"></i><span>More</span></label>
 </nav>
 <input aria-label="Open more menu" class="more-toggle" id="more-toggle" type="checkbox"/>
@@ -114,11 +158,12 @@ else if (payment != null)
 <div class="more-handle"></div>
 <p class="more-title">More</p>
 <div class="more-grid">
+<a class="more-item" href="@Url.Content("~/company-ai-assistant" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : ""))"><i aria-hidden="true" class="bi bi-stars"></i><span>AI Assistant</span></a>
 <a class="more-item" href="~/company-technicians"><i aria-hidden="true" class="bi bi-person-badge"></i><span>Technicians</span></a>
-<a class="more-item" href="~/company-live-dispatch"><i aria-hidden="true" class="bi bi-broadcast"></i><span>Request Service</span></a>
+<a class="more-item" href="@Url.Content("~/company-live-dispatch" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-broadcast"></i><span>Request Service</span></a>
 
-<a class="more-item" href="~/company-maintenance"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Maintenance History</span></a>
-<a class="more-item" href="~/company-warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
+<a class="more-item" href="@Url.Content("~/company-maintenance" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Maintenance History</span></a>
+<a class="more-item" href="@Url.Content("~/company-warranty" + (ViewData["WorkspaceBranchId"] != null ? "?locationId=" + Convert.ToString(ViewData["WorkspaceBranchId"], System.Globalization.CultureInfo.InvariantCulture) : "") + "")"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
 
 <a class="more-item" href="~/company-profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
 <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
@@ -127,7 +172,24 @@ else if (payment != null)
 </div>
 
 @section Scripts {
-<script src="~/js/animations.js"></script>
+<script>
+(() => {
+ const button = document.getElementById('hm-pay-submit');
+ if (!button) return;
+ const form = button.form;
+ const confirmed = form.querySelector('[name="workConfirmed"]');
+ const update = () => {
+   const method = form.querySelector('[name="paymentMethod"]:checked')?.value;
+   button.hidden = !confirmed.checked || !method;
+   button.style.display = button.hidden ? 'none' : '';
+   const ar = document.documentElement.lang.startsWith('ar');
+   button.textContent = method === 'PayPal' ? (ar ? 'متابعة إلى PayPal' : 'Continue to PayPal') : (ar ? 'تأكيد الدفع النقدي' : 'Confirm Cash Payment');
+ };
+ form.addEventListener('change', update);
+ update();
+})();
+</script>
+<script src="~/js/animations.js" asp-append-version="true"></script>
 
 <script src="~/js/view-modal.js"></script>
 <script src="~/js/ai-floating-assistant.js"></script>

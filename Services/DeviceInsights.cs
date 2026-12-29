@@ -25,7 +25,7 @@ public static class DeviceInsights
 
         // 1) No maintenance for a long time (counted from the last service, or from the purchase).
         DateTime? last = d.LastServiceDate;
-        foreach (var r in completed)
+        foreach (var r in completed.Where(r => d.CompanyId == null || r.ServiceType == "Maintenance"))
         {
             var when = r.CompletedAt ?? r.CreatedAt;
             if (last == null || when > last) last = when;

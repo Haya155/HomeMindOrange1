@@ -1,0 +1,74 @@
+@{
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string T(string en, string arabic) => ar ? arabic : en;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    if (controller is "Users" or "Companies" or "Technicians" or "Agents") controller = "Users";
+    var unread = ViewData["SidebarUnreadCount"] as int?;
+    var pendingTechnicians = ViewData["PendingTechnicians"] as int?;
+    var groups = new[]
+    {
+        (Title: T("Overview", "نظرة عامة"), Links: new[]
+        {
+            (Key: "Dashboard", Path: "~/admin-dashboard", Icon: "bi-grid-1x2", Label: T("Dashboard", "لوحة التحكم"))
+        }),
+        (Title: T("Operations", "العمليات"), Links: new[]
+        {
+            (Key: "Requests", Path: "~/admin-requests", Icon: "bi-inbox", Label: T("Service Requests", "طلبات الخدمة")),
+            (Key: "ContactMessages", Path: "~/admin-contact-messages", Icon: "bi-envelope", Label: T("Contact Messages", "رسائل التواصل")),
+            (Key: "Payments", Path: "~/admin-payments", Icon: "bi-credit-card", Label: T("Payments", "المدفوعات")),
+            (Key: "Subscriptions", Path: "~/admin-subscriptions", Icon: "bi-credit-card-2-front", Label: T("Subscriptions", "الاشتراكات"))
+        }),
+        (Title: T("People", "الحسابات"), Links: new[]
+        {
+            (Key: "Users", Path: "~/admin-users", Icon: "bi-people", Label: T("User Management", "إدارة الحسابات")),
+            (Key: "BusinessVerification", Path: "~/admin-business-verification", Icon: "bi-shield-check", Label: T("Business verification", "التحقق من الشركات والوكلاء"))
+        }),
+        (Title: T("Platform", "المنصة"), Links: new[]
+        {
+            (Key: "Categories", Path: "~/admin-categories", Icon: "bi-tags", Label: T("Categories", "الفئات")),
+            (Key: "Reports", Path: "~/admin-reports", Icon: "bi-bar-chart-line", Label: T("Reports", "التقارير")),
+            (Key: "AuditLogs", Path: "~/admin-audit-logs", Icon: "bi-shield-lock", Label: T("Audit Log", "سجل التدقيق"))
+        }),
+        (Title: T("Account", "الحساب"), Links: new[]
+        {
+            (Key: "Profile", Path: "~/admin-profile", Icon: "bi-person-circle", Label: T("My Profile", "ملفي الشخصي"))
+        })
+    };
+}
+<input aria-label="@T("Open menu", "فتح القائمة")" class="menu-toggle" id="menu-toggle" type="checkbox" />
+<label aria-label="@T("Open menu", "فتح القائمة")" class="menu-burger" for="menu-toggle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></label>
+<label aria-label="@T("Close menu", "إغلاق القائمة")" class="menu-overlay" for="menu-toggle"></label>
+<aside class="sidebar hm-admin-sidebar">
+<a aria-label="HOMEmind admin" class="brand" href="~/admin-dashboard">
+<span class="brand-mark"><svg class="hm-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M4 31 24 12M60 31 40 12" fill="none" stroke="#2A9D8F" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M32 5 53 24v33H11V24z" fill="#2A9D8F"/><g fill="#123B5D" stroke="#fff" stroke-width="1" paint-order="stroke"><g transform="rotate(-45 32 38)"><rect x="30.6" y="22" width="2.8" height="31" rx="1.2"/><rect x="25" y="19" width="14" height="6.5" rx="1.5"/></g><g transform="rotate(45 32 38)"><rect x="30.6" y="24" width="2.8" height="28" rx="1.2"/><circle cx="32" cy="21.5" r="5.2"/><circle cx="32" cy="53" r="4.4"/></g><g transform="rotate(45 32 38)"><rect x="29.9" y="14" width="4.2" height="8" fill="#2A9D8F" stroke="none"/><circle cx="32" cy="53" r="1.7" fill="#2A9D8F" stroke="none"/></g><rect x="31.1" y="13" width="1.8" height="19" rx=".8"/><rect x="28.8" y="30" width="6.4" height="24" rx="3.2"/></g></svg></span>
+<span class="brand-name">HOME<span>mind</span></span>
+</a>
+    <nav aria-label="@T("Admin navigation", "قائمة الأدمن")" class="sidebar-nav">
+        <a class="nav-link" href="~/home"><i class="bi bi-house" aria-hidden="true"></i><span>@T("Home page", "الصفحة الرئيسية")</span></a>
+        @foreach (var group in groups)
+        {
+            <p class="nav-group">@group.Title</p>
+            @foreach (var link in group.Links)
+            {
+                var active = string.Equals(controller, link.Key, StringComparison.OrdinalIgnoreCase);
+                <a class="nav-link @(active ? "active" : "")" href="@Url.Content(link.Path)" aria-current="@(active ? "page" : null)">
+                    <i class="bi @link.Icon" aria-hidden="true"></i><span>@link.Label</span>
+                    @if (link.Key == "ContactMessages" && unread is > 0)
+                    {
+                        <span class="nav-count" aria-label="@T("Unread messages", "رسائل غير مقروءة")">@unread</span>
+                    }
+                    else if (link.Key == "Technicians" && pendingTechnicians.HasValue)
+                    {
+                        <span class="nav-count">@pendingTechnicians</span>
+                    }
+                </a>
+            }
+        }
+    </nav>
+    <form action="@Url.Content("~/Account/Logout")" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="logout-link" style="width:100%; background:none; border:none; cursor:pointer;">
+            <i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>@T("Log out", "تسجيل الخروج")</span>
+        </button>
+    </form>
+</aside>

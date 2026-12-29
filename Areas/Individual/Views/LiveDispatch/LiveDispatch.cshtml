@@ -1,11 +1,13 @@
+@using HomeMindOrange1.Services
 @model HomeMindOrange1.ViewModels.ServiceRequestFormViewModel
 @using HomeMindOrange1.Models
 @{
-    ViewData["Title"] = "Live Service | HOMEmind";
+    ViewData["Title"] = "Request Service | HOMEmind";
     ViewData["BodyClass"] = "app-page role-individual";
 }
 
 @section Head {
+<link rel="stylesheet" href="~/css/hm-cycle.css" asp-append-version="true" />
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='16' fill='%23fff' stroke='%23CFE3EA' stroke-width='2'/%3E%3Cg transform='translate(5 5) scale(.84)'%3E%3Cpath d='M4 31 24 12M60 31 40 12' fill='none' stroke='%232A9D8F' stroke-opacity='.5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 5 53 24v33H11V24z' fill='%232A9D8F'/%3E%3Cg fill='%23123B5D' stroke='%23fff' stroke-width='1' paint-order='stroke'%3E%3Cg transform='rotate(-45 32 38)'%3E%3Crect x='30.6' y='22' width='2.8' height='31' rx='1.2'/%3E%3Crect x='25' y='19' width='14' height='6.5' rx='1.5'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='30.6' y='24' width='2.8' height='28' rx='1.2'/%3E%3Ccircle cx='32' cy='21.5' r='5.2'/%3E%3Ccircle cx='32' cy='53' r='4.4'/%3E%3C/g%3E%3Cg transform='rotate(45 32 38)'%3E%3Crect x='29.9' y='14' width='4.2' height='8' fill='%232A9D8F' stroke='none'/%3E%3Ccircle cx='32' cy='53' r='1.7' fill='%232A9D8F' stroke='none'/%3E%3C/g%3E%3Crect x='31.1' y='13' width='1.8' height='19' rx='.8'/%3E%3Crect x='28.8' y='30' width='6.4' height='24' rx='3.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
@@ -42,16 +44,13 @@
 <p class="page-label">
                     TECHNICIAN SERVICES
                 </p>
-<h1>Live Service</h1>
+<h1>Request Service</h1>
 <p class="page-description">
                     Request a qualified technician and track your service request
                     from submission to completion.
                 </p>
 </div>
-<div class="live-status">
-<span class="status-dot"></span>
-                Service Network Online
-            </div>
+
 </div>
 <link rel="stylesheet" href="~/css/live-service-fix.css" asp-append-version="true" />
 <div class="hm-live-tabs" role="group">
@@ -60,23 +59,59 @@
 </div>
 <section id="hm-live-active" class="hm-live-list" hidden>
 @foreach (var r in liveRows) {
-<article class="hm-live-card">
-<div class="hm-live-heading"><div><small>HM-@r.ServiceRequestId</small><h3>@r.Device.Name</h3></div><span class="hm-live-status" data-live-status="@r.ServiceRequestId">@r.RequestStatus</span></div>
+<article class="hm-live-card" data-service-id="@r.ServiceRequestId" data-live-version="@MaintenanceWorkflow.Version(r)">
+<div class="hm-live-heading"><div><small>HM-@r.ServiceRequestId</small><h3>@r.Device.Name</h3></div><span class="hm-live-status" data-live-status="@r.ServiceRequestId">@MaintenanceWorkflow.Label(MaintenanceWorkflow.Stage(r), arLive)</span></div>
 <p><i class="bi bi-person"></i> @(r.Technician?.User?.FullName ?? r.ServiceCenter?.Name)</p>
 <p><i class="bi bi-calendar-event"></i> @r.PreferredDate?.ToString("yyyy-MM-dd") @r.PreferredTime</p>
-<details class="hm-live-details"><summary>@(arLive ? "تفاصيل ومتابعة الخدمة" : "View & track service")</summary>
-<div class="hm-live-body"><p><strong>@(arLive ? "الموقع" : "Location"):</strong> @r.ServiceLocation</p><p><strong>@(arLive ? "المشكلة" : "Problem"):</strong> @r.ProblemDescription</p><p><strong>@(arLive ? "نوع الخدمة" : "Service type"):</strong> @r.ServiceType</p>
-@if (!string.IsNullOrWhiteSpace(r.ProblemPhotoPath)) { <a href="@r.ProblemPhotoPath" target="_blank" rel="noopener"><img src="@r.ProblemPhotoPath" class="hm-live-photo" alt="@(arLive ? "صورة المشكلة" : "Problem photo")" /></a> }
-<h4>@(arLive ? "تحديثات الخدمة" : "Service updates")</h4><ol class="hm-live-timeline" data-live-history="@r.ServiceRequestId"></ol>
-@if (r.RequestStatus == "WaitingApproval") { <a class="btn btn-outline-secondary" href="/estimate-approval?id=@r.ServiceRequestId">@(arLive ? "مراجعة عرض السعر" : "Review estimate")</a> }
-<a class="btn btn-outline-secondary" href="/services-history?details=@r.ServiceRequestId">@(arLive ? "السجل والفواتير" : "History & invoices")</a>
-</div></details></article>
+<partial name="~/Views/Shared/_MaintenanceStages.cshtml" model="r" />
+<details class="hm-live-details hm-clean-disclosure">
+    <summary>@(arLive ? "تفاصيل الطلب والتحديثات" : "Request details & updates")</summary>
+    <div class="hm-live-body">
+        <div class="hm-live-info">
+            <div><span>@(arLive ? "الموقع" : "Location")</span><p>@r.ServiceLocation</p></div>
+            <div><span>@(arLive ? "نوع الخدمة" : "Service type")</span><p>@r.ServiceType</p></div>
+            <div class="hm-live-problem"><span>@(arLive ? "المشكلة" : "Reported problem")</span><p dir="auto">@r.ProblemDescription</p></div>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(r.ProblemPhotoPath))
+        {
+            <a href="@r.ProblemPhotoPath" target="_blank" rel="noopener"><img src="@r.ProblemPhotoPath" class="hm-live-photo" alt="@(arLive ? "صورة المشكلة" : "Problem photo")" /></a>
+        }
+        <h4>@(arLive ? "سجل التحديثات" : "Service updates")</h4>
+        <ol class="hm-live-timeline" data-live-history="@r.ServiceRequestId"></ol>
+    </div>
+</details>
+<div class="hm-live-actions" role="group" aria-label="@(arLive ? "إجراءات الطلب" : "Request actions")">
+    @if (r.RequestStatus == "Pending")
+    {
+        <form method="post" action="/live-dispatch/cancel" class="hm-live-cancel">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@r.ServiceRequestId" />
+            <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> @(arLive ? "إلغاء الطلب" : "Cancel request")</button>
+        </form>
+    }
+    <div class="hm-live-action-main">
+        <a class="btn btn-outline-secondary" href="/services-history?details=@r.ServiceRequestId"><i class="bi @(r.Invoice != null ? "bi-receipt" : "bi-clock-history")" aria-hidden="true"></i> @(r.Invoice != null ? (arLive ? "السجل والفواتير" : "History & invoices") : (arLive ? "سجل الخدمة" : "Service history"))</a>
+        @if (r.RequestStatus == "WaitingApproval")
+        {
+            <a class="btn btn-primary" href="/estimate-approval?id=@r.ServiceRequestId"><i class="bi bi-clipboard-check" aria-hidden="true"></i> @(arLive ? "مراجعة التقدير" : "Review estimate")</a>
+        }
+        else if (r.Estimates.Any())
+        {
+            <a class="btn btn-outline-secondary" href="/estimate-approval?id=@r.ServiceRequestId"><i class="bi bi-clipboard-check" aria-hidden="true"></i> @(arLive ? "عرض التقدير" : "View estimate")</a>
+        }
+        @if (r.RequestStatus == "AwaitingPayment")
+        {
+            <a class="btn btn-primary" href="/invoice-payment?id=@r.ServiceRequestId"><i class="bi bi-receipt" aria-hidden="true"></i> @(arLive ? "عرض الفاتورة" : "View invoice")</a>
+        }
+    </div>
+</div>
+</article>
 }
 @if (!liveRows.Any()) { <p class="hm-live-card">@(arLive ? "لا توجد خدمات نشطة." : "No active services.")</p> }
 </section>
 <div id="hm-live-new" data-default="@((!ViewData.ModelState.IsValid || Model.RejectedRequestId.HasValue || Model.ConversationId.HasValue || Model.DeviceId > 0 || !liveRows.Any()) ? "new" : "active")">
 <!-- ================= DISPATCH HERO ================= -->
-<section class="dispatch-hero">
+<section class="dispatch-hero ind-dispatch-note">
 <div class="dispatch-hero-icon">
 <i aria-hidden="true" class="bi bi-broadcast-pin"></i>
 </div>
@@ -92,6 +127,7 @@
 </section>
 @if (!ViewData.ModelState.IsValid) { <div class="alert alert-danger" asp-validation-summary="All"></div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+@if (TempData["SummaryError"] != null) { <div class="alert alert-warning">@TempData["SummaryError"]</div> }
 <form method="post" action="/live-dispatch" enctype="multipart/form-data" id="serviceRequestForm">
 <input type="hidden" name="RejectedRequestId" value="@Model.RejectedRequestId" />
 @if (Model.RejectedRequestId.HasValue) { <p class="alert alert-info">Warranty coverage was rejected for this request. Independent repair is paid by you.</p> }
@@ -133,7 +169,7 @@
                     </label>
 <div class="service-options">
 <label class="service-option">
-<input checked="" name="ServiceType" value="Repair" type="radio"/>
+<input checked="@(Model.ServiceType != "Maintenance")" name="ServiceType" value="Repair" type="radio"/>
 <span class="option-icon">
 <i aria-hidden="true" class="bi bi-wrench-adjustable"></i>
 </span>
@@ -143,7 +179,7 @@
 </span>
 </label>
 <label class="service-option">
-<input name="ServiceType" value="Maintenance" type="radio"/>
+<input checked="@(Model.ServiceType == "Maintenance")" name="ServiceType" value="Maintenance" type="radio"/>
 <span class="option-icon">
 <i aria-hidden="true" class="bi bi-tools"></i>
 </span>
@@ -159,6 +195,7 @@
 <label for="problem">
                         Describe the Problem
                     </label>
+<p class="field-hint"><i aria-hidden="true" class="bi bi-shield-check"></i> Review the problem summary before sending the service request. This description will be shared with the technician.</p>
 <textarea id="problem" name="Problem" required maxlength="2000" placeholder="Describe what is happening with your device.." rows="5">@Model.Problem</textarea>
 <p class="field-hint">
 <i aria-hidden="true" class="bi bi-info-circle"></i>
@@ -172,12 +209,12 @@
                     </label>
 <div class="location-input">
 <i aria-hidden="true" class="bi bi-geo-alt"></i>
-<input id="location" name="Location" placeholder="Enter service location" type="text" required maxlength="250" value="@Model.Location"/>
+<input id="location" name="Location" placeholder="Area, street, building, floor and nearby landmark" type="text" required maxlength="250" value="@Model.Location"/>
 </div>
 <input type="hidden" name="Latitude" id="serviceLatitude" value="@(Model.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
 <input type="hidden" name="Longitude" id="serviceLongitude" value="@(Model.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture))" />
 <div class="location-actions"><button type="button" id="useGps"><i class="bi bi-crosshair"></i> Use my location</button><button type="button" id="pickMap"><i class="bi bi-map"></i> Select on map</button><button type="button" id="clearPin">Clear pin</button></div>
-<div id="serviceMap" hidden></div><p id="locationStatus" role="status">Enter your address or choose a pin.</p>
+<div id="serviceMap" hidden></div><p id="locationStatus" role="status">Choose a pin to suggest the area, then confirm the detailed address. Map lookup uses OpenStreetMap data.</p>
 </div>
 <!-- PREFERRED TIME -->
 <div class="form-row">
@@ -290,7 +327,7 @@
 <input class="provider-radio" type="radio" name="ServiceCenterId" value="@center.ServiceCenterId" id="center-@center.ServiceCenterId" />
 <div class="provider-head"><span class="provider-icon"><i class="bi bi-building"></i></span><div><h4>@center.Name</h4><span class="provider-tag">Authorized service center</span></div></div>
 <ul class="provider-facts"><li><span>Address</span><strong>@(center.Address ?? "Not specified")</strong></li></ul>
-<details class="mb-2"><summary>@(arLive ? "الملف والتقييمات" : "Profile & reviews")</summary><p>@center.Name · @center.Address</p>@{ var centerReviews = ((IEnumerable<HomeMindOrange1.ViewModels.PublicProviderReview>)ViewBag.PublicReviews).Where(x => x.ServiceCenterId == center.ServiceCenterId).ToList(); }<strong>★ @(centerReviews.Count == 0 ? (arLive ? "لا تقييمات" : "Not rated yet") : $"{centerReviews.Average(x => (int)x.Rating):F1}/5 ({centerReviews.Count})")</strong>@foreach(var review in centerReviews){<p>★ @review.Rating/5 — @review.Comment</p>}</details>
+<details class="mb-2 hm-clean-disclosure"><summary>@(arLive ? "الملف والتقييمات" : "Profile & reviews")</summary><p>@center.Name · @center.Address</p>@{ var centerReviews = ((IEnumerable<HomeMindOrange1.ViewModels.PublicProviderReview>)ViewBag.PublicReviews).Where(x => x.ServiceCenterId == center.ServiceCenterId).ToList(); }<strong>★ @(centerReviews.Count == 0 ? (arLive ? "لا تقييمات" : "Not rated yet") : $"{centerReviews.Average(x => (int)x.Rating):F1}/5 ({centerReviews.Count})")</strong>@foreach(var review in centerReviews){<p>★ @review.Rating/5 — @review.Comment</p>}</details>
 <label class="provider-select" for="center-@center.ServiceCenterId">Choose this center</label>
 </article>
 }
@@ -316,7 +353,7 @@
 <input class="provider-radio" type="radio" name="TechnicianId" id="tech-@tech.TechnicianId" value="@tech.TechnicianId" />
 <div class="provider-head"><span class="provider-icon independent"><i class="bi bi-person-fill"></i></span><div><h4>@(tech.User?.FullName ?? tech.StaffName ?? "Technician")</h4><span class="provider-tag independent">Independent technician</span></div></div>
 <ul class="provider-facts"><li><span>Specialty</span><strong>@(tech.Specialization ?? "General")</strong></li><li><span>Experience</span><strong>@tech.YearsOfExperience years</strong></li><li><span>Rating</span><strong>@(((Dictionary<int, double>)ViewBag.TechnicianRatings).TryGetValue(tech.TechnicianId, out double average) ? average.ToString("F1") + " / 5" : "Not rated yet")</strong></li><li><span>Location</span><strong>@(tech.ServiceArea ?? "Not specified")</strong></li><li><span>Status</span><strong class="provider-available">Available</strong></li></ul>
-<details class="mb-2"><summary>@(arLive ? "الملف والتقييمات" : "Profile & reviews")</summary><p>@tech.Specialization · @tech.YearsOfExperience · @tech.ServiceArea</p>@{ var reviews = ((IEnumerable<HomeMindOrange1.ViewModels.PublicProviderReview>)ViewBag.PublicReviews).Where(x => x.TechnicianId == tech.TechnicianId).ToList(); }<strong>★ @(reviews.Count == 0 ? (arLive ? "لا تقييمات" : "Not rated yet") : $"{reviews.Average(x => (int)x.Rating):F1}/5 ({reviews.Count})")</strong>@foreach(var review in reviews){<p>★ @review.Rating/5 — @review.Comment</p>}</details>
+<details class="mb-2 hm-clean-disclosure"><summary>@(arLive ? "الملف والتقييمات" : "Profile & reviews")</summary><p>@tech.Specialization · @tech.YearsOfExperience · @tech.ServiceArea</p>@{ var reviews = ((IEnumerable<HomeMindOrange1.ViewModels.PublicProviderReview>)ViewBag.PublicReviews).Where(x => x.TechnicianId == tech.TechnicianId).ToList(); }<strong>★ @(reviews.Count == 0 ? (arLive ? "لا تقييمات" : "Not rated yet") : $"{reviews.Average(x => (int)x.Rating):F1}/5 ({reviews.Count})")</strong>@foreach(var review in reviews){<p>★ @review.Rating/5 — @review.Comment</p>}</details>
 <label class="provider-select" for="tech-@tech.TechnicianId">Choose this technician</label>
 </article>
 }
@@ -361,7 +398,6 @@
 <a class="more-item" href="~/notifications"><i aria-hidden="true" class="bi bi-bell"></i><span>Notifications</span></a>
 <a class="more-item" href="~/management/maintenance-history"><i aria-hidden="true" class="bi bi-clock-history"></i><span>Maintenance History</span></a>
 <a class="more-item" href="~/management/warranty"><i aria-hidden="true" class="bi bi-shield-check"></i><span>Warranty Center</span></a>
-<a class="more-item" href="~/management/repair-replace"><i aria-hidden="true" class="bi bi-arrow-left-right"></i><span>Repair vs Replace</span></a>
 <a class="more-item" href="~/profile"><i aria-hidden="true" class="bi bi-person"></i><span>My Profile</span></a>
 <form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit" class="more-item danger" style="width:100%;border:none;background:none;"><i aria-hidden="true" class="bi bi-box-arrow-left"></i><span>Log out</span></button></form>
 </div>
@@ -370,7 +406,7 @@
 
 @section Scripts {
 <script src="~/js/service-history-live.js" asp-append-version="true"></script>
-<script src="~/js/animations.js"></script>
+<script src="~/js/animations.js" asp-append-version="true"></script>
 <script src="~/js/request-status.js"></script>
 <script src="https://unpkg.com/leaflet@@1.9.4/dist/leaflet.js"></script>
 <script src="~/js/service-location.js" asp-append-version="true"></script>
